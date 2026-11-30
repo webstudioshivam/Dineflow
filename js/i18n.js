@@ -10,7 +10,7 @@
     ta: 'Noto Sans Tamil', ur: 'Noto Naskh Arabic', gu: 'Noto Sans Gujarati', kn: 'Noto Sans Kannada', ml: 'Noto Sans Malayalam',
     or: 'Noto Sans Oriya', pa: 'Noto Sans Gurmukhi' };
   var TR = {
-    en: { all: 'All', veg: 'Veg only', other: 'Other', table: 'Table {l}', empty: 'No dishes available yet.', items: '{n} items', item1: '{n} item', cart: 'View cart', contains: 'Contains', add: 'ADD',
+    en: { c_clear: 'Clear all', c_clearQ: 'Remove everything from your cart?', c_more: '+ Add more items', c_cancel: 'Cancel order', c_cancelQ: 'Cancel this order?', c_cancelNA: 'Too late to cancel - the kitchen has started.', c_empty: 'Your cart is empty', c_emptyD: 'Add something tasty from the menu.', c_sub: 'Subtotal', c_bill: 'Your bill', c_remove: 'Remove', all: 'All', veg: 'Veg only', other: 'Other', table: 'Table {l}', empty: 'No dishes available yet.', items: '{n} items', item1: '{n} item', cart: 'View cart', contains: 'Contains', add: 'ADD',
       yourOrder: 'Your order', note: 'Special instructions (optional)', coupon: 'Coupon code', apply: 'Apply', discount: 'Discount', total: 'Total',
       payUpi: 'You can pay by UPI after ordering, or at the counter.', payCounter: 'Pay at the counter or to the waiter after your meal.', place: 'Place order', back: 'Back to menu',
       cpNA: 'Coupons are not available right now.', cpOk: 'Coupon applied ✓', badQr: 'This QR code is not valid. Please ask the staff for help.', closed: 'This restaurant is not taking orders right now.',
