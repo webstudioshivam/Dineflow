@@ -27,39 +27,40 @@
 <div class="split">
   <aside class="brand">
     <a href="index.html" class="logo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a><div class="bcoin" data-coin="110"></div>
-    <div><h2>Back to running your restaurant.</h2>
-      <ul><li><b>Guests order from the table</b> by scanning a QR code</li><li><b>The kitchen sees orders live</b> with a beep for each new one</li><li><b>You see sales</b> for today, this week and this month</li></ul></div>
-    <small>One platform. Every restaurant.</small>
+    <div><h2 data-i18n="a_tagReset">Back to running your restaurant.</h2>
+      <ul><li><b data-i18n="a_b1">Guests order from the table</b><span data-i18n="a_b1d"> by scanning a QR code</span></li><li><b data-i18n="a_b2">The kitchen sees orders live</b><span data-i18n="a_b2d"> with a beep for each new one</span></li><li><b data-i18n="a_b3">You see sales</b><span data-i18n="a_b3d"> for today, this week and this month</span></li></ul></div>
+    <small data-i18n="a_foot">One platform. Every restaurant.</small>
   </aside>
   <main class="side"><div class="box">
     <a href="index.html" class="mlogo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a>
-    <h1>Set a new password</h1>
-    <p class="sub" id="sub">Open this page from the link in your reset email.</p>
+    <h1 data-i18n="a_resetTitle">Set a new password</h1>
+    <p class="sub" id="sub" data-i18n="a_resetOpen">Open this page from the link in your reset email.</p>
     <form id="f" hidden>
-      <label for="pw">New password</label>
-      <div class="pw"><input id="pw" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><button type="button">Show</button></div>
-      <button class="btn" id="btn">Save password</button>
+      <label for="pw" data-i18n="a_newPw">New password</label>
+      <div class="pw"><input id="pw" type="password" required minlength="8" autocomplete="new-password" data-i18n-ph="a_pw8" placeholder="At least 8 characters"><button type="button" data-i18n="a_show">Show</button></div>
+      <button class="btn" id="btn" data-i18n="a_savePw">Save password</button>
     </form>
     <div class="msg" id="msg" role="alert"></div>
-    <p class="alt"><a href="login.html">Back to log in</a></p>
+    <p class="alt"><a href="login.html" data-i18n="a_backLogin">Back to log in</a></p>
   </div></main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-function say(t, c){ $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); }
+function say(m, c){ $('msg').textContent = m; $('msg').className = 'msg ' + (c || ''); }
 function busy(on){ $('btn').disabled = on; $('btn').classList.toggle('loading', on); }
 document.querySelectorAll('.pw button').forEach(b => b.addEventListener('click', () => {
   const i = b.parentElement.querySelector('input'); const show = i.type === 'password';
-  i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show';
+  i.type = show ? 'text' : 'password'; b.textContent = show ? t('a_hide') : t('a_show');
 }));
-dfClient.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { $('f').hidden = false; $('sub').textContent = 'Choose a new password for your account.'; } });
+dfClient.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { $('f').hidden = false; $('sub').textContent = t('a_resetChoose'); } });
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); busy(true); say('');
   const { error } = await dfClient.auth.updateUser({ password: $('pw').value });
   if (error) { say(error.message, 'err'); busy(false); return; }
-  say('Password updated. Taking you to your dashboard…', 'ok'); setTimeout(() => location.href = 'dashboard.html', 1200);
+  say(t('a_pwSaved'), 'ok'); setTimeout(() => location.href = 'dashboard.html', 1200);
 });
 </script>
 

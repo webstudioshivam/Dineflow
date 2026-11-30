@@ -27,49 +27,50 @@
 <div class="split">
   <aside class="brand">
     <a href="index.html" class="logo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a><div class="bcoin" data-coin="110"></div>
-    <div><h2>Run your restaurant from your phone.</h2>
-      <ul><li><b>Guests order from the table</b> by scanning a QR code</li><li><b>The kitchen sees orders live</b> with a beep for each new one</li><li><b>You see sales</b> for today, this week and this month</li></ul></div>
-    <small>One platform. Every restaurant.</small>
+    <div><h2 data-i18n="a_tagLogin">Run your restaurant from your phone.</h2>
+      <ul><li><b data-i18n="a_b1">Guests order from the table</b><span data-i18n="a_b1d"> by scanning a QR code</span></li><li><b data-i18n="a_b2">The kitchen sees orders live</b><span data-i18n="a_b2d"> with a beep for each new one</span></li><li><b data-i18n="a_b3">You see sales</b><span data-i18n="a_b3d"> for today, this week and this month</span></li></ul></div>
+    <small data-i18n="a_foot">One platform. Every restaurant.</small>
   </aside>
   <main class="side"><div class="box">
     <a href="index.html" class="mlogo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a>
-    <h1>Welcome back</h1>
-    <p class="sub">Log in to your restaurant dashboard.</p>
+    <h1 data-i18n="a_welcome">Welcome back</h1>
+    <p class="sub" data-i18n="a_loginSub">Log in to your restaurant dashboard.</p>
     <form id="f">
-      <label for="email">Email</label>
+      <label for="email" data-i18n="a_email">Email</label>
       <input id="email" type="email" required autocomplete="email" placeholder="you@restaurant.com">
-      <label for="pw">Password</label>
-      <div class="pw"><input id="pw" type="password" required autocomplete="current-password"><button type="button">Show</button></div>
-      <div class="row2"><span></span><a href="#" id="forgot">Forgot password?</a></div>
-      <button class="btn" id="btn">Log in</button>
+      <label for="pw" data-i18n="a_pw">Password</label>
+      <div class="pw"><input id="pw" type="password" required autocomplete="current-password"><button type="button" data-i18n="a_show">Show</button></div>
+      <div class="row2"><span></span><a href="#" id="forgot" data-i18n="a_forgot">Forgot password?</a></div>
+      <button class="btn" id="btn" data-i18n="a_login">Log in</button>
       <div class="msg" id="msg" role="alert"></div>
     </form>
-    <p class="alt">New restaurant? <a href="register.html">Register</a> · Staff? <a href="join.html">Join your team</a></p>
+    <p class="alt"><span data-i18n="a_newRest">New restaurant?</span> <a href="register.html" data-i18n="a_register">Register</a> · <span data-i18n="a_staffQ">Staff?</span> <a href="join.html" data-i18n="a_join">Join your team</a></p>
   </div></main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-function say(t, c){ $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); }
+function say(m, c){ $('msg').textContent = m; $('msg').className = 'msg ' + (c || ''); }
 function busy(on){ $('btn').disabled = on; $('btn').classList.toggle('loading', on); }
 document.querySelectorAll('.pw button').forEach(b => b.addEventListener('click', () => {
   const i = b.parentElement.querySelector('input'); const show = i.type === 'password';
-  i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show';
+  i.type = show ? 'text' : 'password'; b.textContent = show ? t('a_hide') : t('a_show');
 }));
 dfClient.auth.getSession().then(({data}) => { if (data.session) location.href = 'dashboard.html'; });
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); busy(true); say('');
   const { error } = await dfClient.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
-  if (error) { say(error.message === 'Invalid login credentials' ? 'Wrong email or password. Check them and try again.' : error.message, 'err'); busy(false); return; }
+  if (error) { say(error.message === 'Invalid login credentials' ? t('a_wrong') : error.message, 'err'); busy(false); return; }
   location.href = 'dashboard.html';
 });
 $('forgot').addEventListener('click', async e => {
   e.preventDefault();
   const email = $('email').value.trim();
-  if (!email) { say('Type your email above, then tap "Forgot password?" again.', 'err'); $('email').focus(); return; }
+  if (!email) { say(t('a_typeEmail'), 'err'); $('email').focus(); return; }
   const { error } = await dfClient.auth.resetPasswordForEmail(email, { redirectTo: location.href.replace(/[^/]*$/, '') + 'reset.html' });
-  say(error ? error.message : 'Password reset link sent. Check your email.', error ? 'err' : 'ok');
+  say(error ? error.message : t('a_resetSent'), error ? 'err' : 'ok');
 });
 </script>
 

@@ -47,32 +47,33 @@
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
 </head><body class="df-app">
-<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out">Log out</button></div>
+<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out" data-i18n="logout">Log out</button></div>
 <div class="nav" id="nav"></div>
 <div class="wrap" style="max-width:1200px">
-  <div class="bar2" style="justify-content:space-between"><h2>Floor</h2>
-    <div class="bar2"><button class="btn sm" id="duty" style="display:none">🟢 On duty</button><span id="live" class="tag u">connecting…</span><button class="btn sm ghost" id="snd">🔇 Enable sound</button></div></div>
-  <div id="offb" style="display:none;background:#2a1d10;border:1px solid #6b4a1f;color:#f0c987;padding:10px 12px;border-radius:12px;font-size:14px;margin:8px 0">You are off duty. Alert sounds are muted, but you can still see the board.</div>
-  <p style="color:var(--muted);font-size:14px">Only what needs a waiter: table calls, food ready to serve, and bills to collect.</p>
+  <div class="bar2" style="justify-content:space-between"><h2 data-i18n="nav_floor">Floor</h2>
+    <div class="bar2"><button class="btn sm" id="duty" style="display:none">🟢 On duty</button><span id="live" class="tag u" data-i18n="connecting">connecting…</span><button class="btn sm ghost" id="snd" data-i18n="k_soundOff">🔇 Enable sound</button></div></div>
+  <div id="offb" style="display:none;background:#2a1d10;border:1px solid #6b4a1f;color:#f0c987;padding:10px 12px;border-radius:12px;font-size:14px;margin:8px 0" data-i18n="f_banner">You are off duty. Alert sounds are muted, but you can still see the board.</div>
+  <p style="color:var(--muted);font-size:14px" data-i18n="f_hint">Only what needs a waiter: table calls, food ready to serve, and bills to collect.</p>
   <div class="board">
-    <div class="col"><h3>TABLE CALLS <span id="n1">0</span></h3><div id="c1"></div></div>
-    <div class="col"><h3>READY TO SERVE <span id="n2">0</span></h3><div id="c2"></div></div>
-    <div class="col"><h3>PAYMENT DUE <span id="n3">0</span></h3><div id="c3"></div></div>
+    <div class="col"><h3><span data-i18n="f_calls">TABLE CALLS</span> <span id="n1">0</span></h3><div id="c1"></div></div>
+    <div class="col"><h3><span data-i18n="f_ready">READY TO SERVE</span> <span id="n2">0</span></h3><div id="c2"></div></div>
+    <div class="col"><h3><span data-i18n="f_due">PAYMENT DUE</span> <span id="n3">0</span></h3><div id="c3"></div></div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, tables = {}, seen = null, sound = false, actx, onDuty = true, dutyOk = false;
-const RL = { water: '💧 Water', napkin: '🧻 Napkins', assistance: '🙋 Needs waiter', bill: '🧾 Bill please' };
-const label = id => tables[id] ? 'Table ' + tables[id] : 'No table';
+const RL = { water: t('r_water'), napkin: t('r_napkin'), assistance: t('r_assist'), bill: t('r_bill') };
+const label = id => tables[id] ? t('table', { l: tables[id] }) : t('noTableLbl');
 const age = ts => { const sec = Math.max(0, Math.floor((Date.now() - new Date(ts)) / 1000)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
 function tick(){ document.querySelectorAll('[data-ts]').forEach(e => { const m = Math.floor((Date.now() - new Date(e.dataset.ts)) / 60000); e.textContent = '⏱ ' + age(e.dataset.ts); e.className = 'tm ' + (m >= 10 ? 'late' : m >= 5 ? 'warn' : ''); }); }
 setInterval(tick, 1000);
 function beep(){ if (!sound || !onDuty) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); o.stop(actx.currentTime + .25); } catch(e){} }
-$('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? '🔔 Sound on' : '🔇 Enable sound'; if (sound) beep(); };
-function paintDuty(){ $('duty').style.display = dutyOk ? '' : 'none'; $('duty').textContent = onDuty ? '🟢 On duty' : '⚪ Off duty'; $('duty').className = 'btn sm' + (onDuty ? '' : ' ghost'); $('offb').style.display = dutyOk && !onDuty ? '' : 'none'; }
+$('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? t('k_soundOn') : t('k_soundOff'); if (sound) beep(); };
+function paintDuty(){ $('duty').style.display = dutyOk ? '' : 'none'; $('duty').textContent = onDuty ? t('f_on') : t('f_off'); $('duty').className = 'btn sm' + (onDuty ? '' : ' ghost'); $('offb').style.display = dutyOk && !onDuty ? '' : 'none'; }
 async function loadDuty(){
   const { data, error } = await dfClient.rpc('my_duty', { p_restaurant: R.id });
   if (error) return; // SQL not run yet: hide the toggle
@@ -85,24 +86,24 @@ $('duty').onclick = async () => {
   if (error) return alert(error.message);
   onDuty = want; paintDuty();
 };
-const pay = o => o.payment_status === 'paid' ? '<span class="tag">Paid</span>' : `<button class="btn sm" data-paid="${o.id}" data-method="cash">Paid · Cash</button><button class="btn sm ghost" data-paid="${o.id}" data-method="upi">Paid · UPI</button>`;
+const pay = o => o.payment_status === 'paid' ? '<span class="tag">' + esc(t('paid')) + '</span>' : `<button class="btn sm" data-paid="${o.id}" data-method="cash">${esc(t('k_cash'))}</button><button class="btn sm ghost" data-paid="${o.id}" data-method="upi">${esc(t('k_upi'))}</button>`;
 const oCard = (o, serve) => `<div class="o"><div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ₹${Number(o.total).toFixed(0)}</span></div>
   <ul>${(o.order_items || []).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}</li>`).join('')}</ul>
-  <div class="acts">${serve ? `<button class="btn sm" data-id="${o.id}" data-to="served">Mark served</button>` : ''}${pay(o)}</div></div>`;
+  <div class="acts">${serve ? `<button class="btn sm" data-id="${o.id}" data-to="served">${esc(t('k_markServed'))}</button>` : ''}${pay(o)}</div></div>`;
 async function load(){
-  const [o, c, t] = await Promise.all([
+  const [o, c, tb] = await Promise.all([
     dfClient.from('orders').select('*, order_items(*)').eq('restaurant_id', R.id).in('status', ['ready', 'served']).neq('payment_status', 'paid').order('created_at'),
     dfClient.from('waiter_calls').select('*').eq('restaurant_id', R.id).eq('is_resolved', false).order('created_at'),
     dfClient.from('dining_tables').select('id,label').eq('restaurant_id', R.id)
   ]);
   if (o.error) { $('live').textContent = o.error.message; return; }
-  (t.data || []).forEach(x => tables[x.id] = x.label);
+  (tb.data || []).forEach(x => tables[x.id] = x.label);
   const orders = o.data || [], calls = c.data || [];
   const ready = orders.filter(x => x.status === 'ready'), due = orders.filter(x => x.status === 'served');
   const keys = new Set([...ready.map(x => 'o' + x.id), ...calls.map(x => 'c' + x.id)]);
   if (seen && [...keys].some(k => !seen.has(k))) beep(); seen = keys;
   const none = '<div style="color:var(--muted);font-size:13px">—</div>';
-  $('c1').innerHTML = calls.map(x => `<div class="o"><div class="h"><b>${esc(label(x.table_id))}</b><span class="age"><span class="tm" data-ts="${x.created_at}"></span></span></div><div style="margin:4px 0 10px">${esc(RL[x.reason] || x.reason)}</div><div class="acts"><button class="btn sm" data-call="${x.id}">Done</button></div></div>`).join('') || none;
+  $('c1').innerHTML = calls.map(x => `<div class="o"><div class="h"><b>${esc(label(x.table_id))}</b><span class="age"><span class="tm" data-ts="${x.created_at}"></span></span></div><div style="margin:4px 0 10px">${esc(RL[x.reason] || x.reason)}</div><div class="acts"><button class="btn sm" data-call="${x.id}">${esc(t('k_done'))}</button></div></div>`).join('') || none;
   $('c2').innerHTML = ready.map(x => oCard(x, true)).join('') || none;
   $('c3').innerHTML = due.map(x => oCard(x, false)).join('') || none;
   $('n1').textContent = calls.length; $('n2').textContent = ready.length; $('n3').textContent = due.length; tick();
@@ -119,7 +120,7 @@ adminInit('floor.html').then(x => {
   dfClient.channel('floor-' + R.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: f }, load)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'waiter_calls', filter: f }, load)
-    .subscribe(st => { $('live').textContent = st === 'SUBSCRIBED' ? '● Live' : st.toLowerCase(); $('live').className = 'tag' + (st === 'SUBSCRIBED' ? '' : ' u'); });
+    .subscribe(st => { $('live').textContent = st === 'SUBSCRIBED' ? '● ' + t('live') : st.toLowerCase(); $('live').className = 'tag' + (st === 'SUBSCRIBED' ? '' : ' u'); });
   setInterval(load, 20000);
 });
 </script>

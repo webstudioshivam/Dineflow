@@ -26,18 +26,18 @@
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
 </head><body class="df-app">
-<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out">Log out</button></div>
+<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out" data-i18n="logout">Log out</button></div>
 <div class="nav" id="nav"></div>
 <div class="wrap">
-  <h2>Tables &amp; QR codes</h2>
+  <h2 data-i18n="nav_tables">Tables &amp; QR codes</h2>
   <div class="panel noprint">
     <form id="f" class="row" style="align-items:flex-end">
-      <div><label>Table name / number</label><input id="label" placeholder="5 or Window 2" required maxlength="20"></div>
-      <button class="btn sm" style="flex:0">Add table</button>
+      <div><label data-i18n="tb_label">Table name / number</label><input id="label" data-i18n-ph="tb_labelPh" placeholder="5 or Window 2" required maxlength="20"></div>
+      <button class="btn sm" style="flex:0" data-i18n="tb_add">Add table</button>
     </form>
     <div class="row" style="margin-top:14px">
-      <button class="btn sm ghost" id="bulk" style="flex:0">Quick add tables 1–10</button>
-      <button class="btn sm ghost" id="print" style="flex:0">Print all QR</button>
+      <button class="btn sm ghost" id="bulk" style="flex:0" data-i18n="tb_bulk">Quick add tables 1–10</button>
+      <button class="btn sm ghost" id="print" style="flex:0" data-i18n="tb_print">Print all QR</button>
     </div>
     <div class="msg" id="msg"></div>
   </div>
@@ -46,10 +46,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, tables = [];
+const tr = (k, v) => window.t(k, v);
 const base = location.href.replace(/[^/]*$/, '');
 const urlFor = t => `${base}order.html?r=${encodeURIComponent(R.slug)}&t=${t.id}`;
 
@@ -59,22 +61,22 @@ async function load(){
   tables = (data || []).sort((a,b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
   $('grid').innerHTML = tables.map(t => `
     <div class="qrcard">
-      <h4>Table ${esc(t.label)}</h4>
+      <h4>${esc(tr('table', { l: t.label }))}</h4>
       <div class="qrbox" id="qr-${t.id}"></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px">${t.status === 'occupied' ? '🟠 Occupied' : '🟢 Free'}</div>
-      <div class="acts noprint" style="margin-bottom:6px"><a class="btn sm" style="text-decoration:none;display:inline-block;text-align:center" href="${urlFor(t)}" target="_blank">Open menu</a></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(tr(t.status === 'occupied' ? 'tb_occ' : 'tb_free'))}</div>
+      <div class="acts noprint" style="margin-bottom:6px"><a class="btn sm" style="text-decoration:none;display:inline-block;text-align:center" href="${urlFor(t)}" target="_blank">${esc(tr('tb_open'))}</a></div>
       <div class="acts noprint">
-        <button class="btn sm ghost" data-st="${t.id}">${t.status === 'occupied' ? 'Mark free' : 'Mark busy'}</button>
-        <button class="btn sm danger" data-del="${t.id}">Delete</button>
+        <button class="btn sm ghost" data-st="${t.id}">${esc(tr(t.status === 'occupied' ? 'tb_markFree' : 'tb_markBusy'))}</button>
+        <button class="btn sm danger" data-del="${t.id}">${esc(tr('m_delete'))}</button>
       </div>
-    </div>`).join('') || '<p style="color:var(--muted)">No tables yet.</p>';
+    </div>`).join('') || '<p style="color:var(--muted)">' + esc(tr('tb_none')) + '</p>';
   tables.forEach(t => new QRCode($('qr-' + t.id), { text: urlFor(t), width: 130, height: 130 }));
 }
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   const { error } = await dfClient.from('dining_tables').insert({ restaurant_id: R.id, label: $('label').value.trim() });
-  if (error) { $('msg').textContent = error.message.includes('duplicate') ? 'That table already exists.' : error.message; $('msg').className = 'msg err'; return; }
+  if (error) { $('msg').textContent = error.message.includes('duplicate') ? tr('tb_exists') : error.message; $('msg').className = 'msg err'; return; }
   $('label').value = ''; $('msg').textContent = ''; load();
 });
 $('bulk').onclick = async () => {
@@ -87,7 +89,7 @@ $('print').onclick = () => window.print();
 
 document.addEventListener('click', async e => {
   const t = e.target;
-  if (t.dataset.del && confirm('Delete this table?')) { await dfClient.from('dining_tables').delete().eq('id', t.dataset.del); load(); }
+  if (t.dataset.del && confirm(tr('tb_delQ'))) { await dfClient.from('dining_tables').delete().eq('id', t.dataset.del); load(); }
   if (t.dataset.st) { const x = tables.find(a => a.id === t.dataset.st); await dfClient.from('dining_tables').update({ status: x.status === 'occupied' ? 'free' : 'occupied' }).eq('id', x.id); load(); }
 });
 

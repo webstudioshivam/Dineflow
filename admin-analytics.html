@@ -42,32 +42,35 @@
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
 </head><body class="df-app">
-<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out">Log out</button></div>
+<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out" data-i18n="logout">Log out</button></div>
 <div class="nav" id="nav"></div>
 <div class="wrap">
-  <h2>Analytics</h2>
+  <h2 data-i18n="nav_analytics">Analytics</h2>
   <div class="rng">
-    <button class="btn sm ghost" data-d="1">Today</button>
+    <button class="btn sm ghost" data-d="1" data-i18n="n_today">Today</button>
     <button class="btn sm ghost on" data-d="7">7 days</button>
     <button class="btn sm ghost" data-d="30">30 days</button>
     <button class="btn sm" id="csv" style="margin-left:auto">⬇ CSV</button>
   </div>
   <div class="grid">
-    <div class="stat"><b id="rev">–</b><span>Sales</span></div>
-    <div class="stat"><b id="cnt">–</b><span>Orders</span></div>
-    <div class="stat"><b id="avg">–</b><span>Average order</span></div>
-    <div class="stat"><b id="peak">–</b><span>Busiest hour</span></div>
+    <div class="stat"><b id="rev">–</b><span data-i18n="n_sales">Sales</span></div>
+    <div class="stat"><b id="cnt">–</b><span data-i18n="n_orders">Orders</span></div>
+    <div class="stat"><b id="avg">–</b><span data-i18n="avgOrder">Average order</span></div>
+    <div class="stat"><b id="peak">–</b><span data-i18n="n_peak">Busiest hour</span></div>
   </div>
-  <div class="panel"><b>Sales by day</b><div class="bars" id="bars"></div><div class="lbls" id="lbls"></div></div>
-  <div class="panel"><b>Most ordered dishes</b><div id="top" style="margin-top:6px"></div></div>
-  <p style="color:var(--muted);font-size:12px;margin-top:14px">Sales = all orders except cancelled. The CSV includes every order in the selected period, cancelled ones too, with their status.</p>
+  <div class="panel"><b data-i18n="n_byDay">Sales by day</b><div class="bars" id="bars"></div><div class="lbls" id="lbls"></div></div>
+  <div class="panel"><b data-i18n="n_top">Most ordered dishes</b><div id="top" style="margin-top:6px"></div></div>
+  <p style="color:var(--muted);font-size:12px;margin-top:14px" data-i18n="n_note">Sales = all orders except cancelled. The CSV includes every order in the selected period, cancelled ones too, with their status.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, days = 7;
+const tr = (k, v) => window.t(k, v);
+document.querySelectorAll('.rng [data-d]').forEach(b => { if (b.dataset.d !== '1') b.textContent = tr('n_days', { n: b.dataset.d }); });
 const rupee = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 
@@ -92,12 +95,12 @@ async function load(){
 
   const cnt = {}; o.forEach(x => (x.order_items || []).forEach(i => cnt[i.name] = (cnt[i.name] || 0) + i.qty));
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8), tm = top.length ? top[0][1] : 1;
-  $('top').innerHTML = top.map(([n, q]) => `<div class="tr"><span class="n">${esc(n)}</span><span class="meter"><i style="width:${q / tm * 100}%"></i></span><b>${q}</b></div>`).join('') || '<p style="color:var(--muted);font-size:14px">No orders in this period yet.</p>';
+  $('top').innerHTML = top.map(([n, q]) => `<div class="tr"><span class="n">${esc(n)}</span><span class="meter"><i style="width:${q / tm * 100}%"></i></span><b>${q}</b></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(tr('n_noOrders')) + '</p>';
 }
 const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
 const two = n => String(n).padStart(2, '0');
 async function exportCsv(){
-  const btn = $('csv'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Preparing…';
+  const btn = $('csv'); btn.disabled = true; const old = btn.textContent; btn.textContent = tr('n_preparing');
   try {
     const from = new Date(); from.setHours(0,0,0,0); from.setDate(from.getDate() - (days - 1));
     const [o, t] = await Promise.all([
@@ -119,8 +122,8 @@ async function exportCsv(){
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'orders-' + R.slug + '-' + dkey(from) + '-to-' + dkey(new Date()) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    if (!rows.length) alert('No orders in this period, so the file only has headers.');
-  } catch (e) { alert(e.message || 'Export failed'); }
+    if (!rows.length) alert(tr('n_emptyCsv'));
+  } catch (e) { alert(e.message || tr('n_fail')); }
   btn.disabled = false; btn.textContent = old;
 }
 $('csv').onclick = exportCsv;

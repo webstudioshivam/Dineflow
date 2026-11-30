@@ -28,12 +28,13 @@
 </head><body class="df-app">
 <div class="top">
   <a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a>
-  <button class="btn ghost" id="out">Log out</button>
+  <button class="btn ghost" id="out" data-i18n="logout">Log out</button>
 </div>
 <div class="nav" id="nav"></div>
-<div class="wrap" id="app"><p style="color:var(--muted)">Loading…</p></div>
+<div class="wrap" id="app"><p style="color:var(--muted)" data-i18n="loading">Loading…</p></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
@@ -67,10 +68,10 @@ async function init(){
 
   if (!dfLive(mem[0].restaurants)) {
     const x = mem[0].restaurants;
-    const [h, t] = !x.is_active && !x.paid_until ? ['Waiting for activation', 'Your restaurant is registered. It will go live once your plan is activated.']
-      : x.paid_until && x.paid_until < dfToday() ? ['Subscription ended', 'Your plan ended on ' + x.paid_until + '. Renew to keep taking orders.']
-      : ['Account suspended', 'Your account is currently suspended.'];
-    $('app').innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>${h}</h2><p style="color:var(--muted);margin:10px 0">${esc(t)}</p><p><b>${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</b></p></div>`;
+    const [h, msg] = !x.is_active && !x.paid_until ? [t('waitAct'), t('waitActD')]
+      : x.paid_until && x.paid_until < dfToday() ? [t('subEnd'), t('subEndD', { d: x.paid_until })]
+      : [t('suspended'), t('suspendedD')];
+    $('app').innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>${h}</h2><p style="color:var(--muted);margin:10px 0">${esc(msg)}</p><p><b>${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</b></p></div>`;
     return;
   }
   if (mem[0].role === 'waiter') { location.href = 'floor.html'; return; }
@@ -78,30 +79,30 @@ async function init(){
   const r = mem[0].restaurants;
   $('app').innerHTML = `
     <h2>${esc(r.name)}</h2>
-    <p style="color:var(--muted)">Plan: ${esc(r.plan_id)} · Role: ${esc(mem[0].role)}</p>
-    <div class="panel">Your public page: <code>caffcrew.in/${esc(r.slug)}</code></div>
+    <p style="color:var(--muted)">${esc(t('plan'))}: ${esc(r.plan_id)} · ${esc(t('role'))}: ${esc(mem[0].role)}</p>
+    <div class="panel">${esc(t('publicPage'))}: <code>caffcrew.in/${esc(r.slug)}</code></div>
     <div class="grid">
-      <div class="stat"><b>0</b><span>Orders today</span></div>
-      <div class="stat"><b>₹0</b><span>Revenue today</span></div>
-      <div class="stat"><b>0</b><span>Pending now</span></div>
-      <div class="stat"><b>₹0</b><span>Average order</span></div>
-      <div class="stat"><b>0</b><span>Tables</span></div>
-      <div class="stat"><b>0</b><span>Menu items</span></div>
+      <div class="stat"><b>0</b><span>${esc(t('ordersToday'))}</span></div>
+      <div class="stat"><b>₹0</b><span>${esc(t('revenueToday'))}</span></div>
+      <div class="stat"><b>0</b><span>${esc(t('pendingNow'))}</span></div>
+      <div class="stat"><b>₹0</b><span>${esc(t('avgOrder'))}</span></div>
+      <div class="stat"><b>0</b><span>${esc(t('tablesN'))}</span></div>
+      <div class="stat"><b>0</b><span>${esc(t('menuItems'))}</span></div>
     </div>
-    <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>Live activity</b><span id="lv" class="tag u">connecting…</span></div><div id="feed" style="margin-top:6px"><p style="color:var(--muted);font-size:14px">Loading…</p></div></div>
-    <div class="panel"><b>Quick links</b>
+    <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('liveActivity'))}</b><span id="lv" class="tag u">${esc(t('connecting'))}</span></div><div id="feed" style="margin-top:6px"><p style="color:var(--muted);font-size:14px">${esc(t('loading'))}</p></div></div>
+    <div class="panel"><b>${esc(t('quickLinks'))}</b>
       <div class="row" style="margin-top:10px">
-        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-menu.html">Menu</a>
-        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-tables.html">Tables &amp; QR</a>
-        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="kitchen.html">Kitchen</a>
-        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="floor.html">Floor</a>
-        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-analytics.html">Analytics</a>
+        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-menu.html">${esc(t('nav_menu'))}</a>
+        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-tables.html">${esc(t('nav_tables'))}</a>
+        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="kitchen.html">${esc(t('nav_kitchen'))}</a>
+        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="floor.html">${esc(t('nav_floor'))}</a>
+        <a class="btn sm ghost" style="text-decoration:none;text-align:center" href="admin-analytics.html">${esc(t('nav_analytics'))}</a>
       </div></div>`;
   renderNav('dashboard.html', mem[0].role);
-  dfClient.rpc('is_platform_admin').then(({ data }) => { if (data) $('nav').insertAdjacentHTML('beforeend', '<a href="super-admin.html">Super Admin</a>'); });
+  dfClient.rpc('is_platform_admin').then(({ data }) => { if (data) $('nav').insertAdjacentHTML('beforeend', '<a href="super-admin.html">' + esc(t('nav_super')) + '</a>'); });
   const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
-  const ST = { pending: 'New', preparing: 'Preparing', ready: 'Ready', served: 'Served', cancelled: 'Cancelled' };
-  const ago = ts => { const m = Math.floor((Date.now() - new Date(ts)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ago'; };
+  const ST = { pending: t('st_pending'), preparing: t('st_preparing'), ready: t('st_ready'), served: t('st_served'), cancelled: t('st_cancelled') };
+  const ago = ts => { const m = Math.floor((Date.now() - new Date(ts)) / 60000); return m < 1 ? t('justNow') : m < 60 ? t('minAgo', { n: m }) : t('hAgo', { n: Math.floor(m / 60) }); };
   const st = document.querySelectorAll('.stat b');
   dfClient.from('menu_items').select('id', { count: 'exact', head: true }).eq('restaurant_id', r.id).then(x => st[5].textContent = x.count || 0);
   async function refresh(){
@@ -115,12 +116,12 @@ async function init(){
     const lab = {}; (tb.data || []).forEach(x => lab[x.id] = x.label); st[4].textContent = (tb.data || []).length;
     if (td.data) { const sum = td.data.reduce((a, x) => a + Number(x.total), 0); st[0].textContent = td.data.length; st[1].textContent = money(sum); st[3].textContent = td.data.length ? money(sum / td.data.length) : '₹0'; }
     st[2].textContent = pd.count || 0;
-    $('feed').innerHTML = (fd.data || []).map(o => `<div class="item"><div class="info"><b>${lab[o.table_id] ? 'Table ' + esc(lab[o.table_id]) : 'No table'}</b> · ${money(o.total)}<small>${ago(o.created_at)}${o.payment_status === 'paid' ? ' · Paid' : ''}</small></div><span class="tag ${o.status === 'pending' ? 'u' : ''}">${ST[o.status] || o.status}</span></div>`).join('') || '<p style="color:var(--muted);font-size:14px">No orders yet. They will appear here live.</p>';
+    $('feed').innerHTML = (fd.data || []).map(o => `<div class="item"><div class="info"><b>${lab[o.table_id] ? esc(t('table', { l: lab[o.table_id] })) : esc(t('noTableLbl'))}</b> · ${money(o.total)}<small>${ago(o.created_at)}${o.payment_status === 'paid' ? ' · ' + esc(t('paid')) : ''}</small></div><span class="tag ${o.status === 'pending' ? 'u' : ''}">${ST[o.status] || o.status}</span></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(t('noOrders')) + '</p>';
   }
   refresh();
   dfClient.channel('dash-' + r.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: 'restaurant_id=eq.' + r.id }, refresh)
-    .subscribe(s => { $('lv').textContent = s === 'SUBSCRIBED' ? '● Live' : s.toLowerCase(); $('lv').className = 'tag' + (s === 'SUBSCRIBED' ? '' : ' u'); });
+    .subscribe(s => { $('lv').textContent = s === 'SUBSCRIBED' ? '● ' + t('live') : s.toLowerCase(); $('lv').className = 'tag' + (s === 'SUBSCRIBED' ? '' : ' u'); });
   setInterval(refresh, 30000);
 }
 init();

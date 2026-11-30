@@ -26,32 +26,35 @@
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
 </head><body class="df-app">
-<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out">Log out</button></div>
+<div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="btn ghost" id="out" data-i18n="logout">Log out</button></div>
 <div class="nav" id="nav"></div>
 <div class="wrap">
-  <h2>Staff</h2>
+  <h2 data-i18n="nav_staff">Staff</h2>
   <div class="panel">
-    <b>Invite staff</b>
+    <b data-i18n="s_invite">Invite staff</b>
     <form id="f">
       <div class="row">
-        <div><label>Email</label><input id="email" type="email" required placeholder="chef@example.com"></div>
-        <div><label>Role</label>
-          <select id="role"><option value="kitchen">Kitchen (sees orders)</option><option value="waiter">Waiter (orders + tables)</option><option value="manager">Manager (menu, analytics)</option></select></div>
+        <div><label data-i18n="a_email">Email</label><input id="email" type="email" required placeholder="chef@example.com"></div>
+        <div><label data-i18n="role">Role</label>
+          <select id="role"><option value="kitchen" data-i18n="s_roleK">Kitchen (sees orders)</option><option value="waiter" data-i18n="s_roleW">Waiter (orders + tables)</option><option value="manager" data-i18n="s_roleM">Manager (menu, analytics)</option></select></div>
       </div>
-      <button class="btn" id="btn">Send invite</button>
+      <button class="btn" id="btn" data-i18n="s_send">Send invite</button>
       <div class="msg" id="msg"></div>
     </form>
-    <p class="hint" style="margin-top:10px">Ask them to open <b>join.html</b> on your site, create an account with this same email, and they will get access automatically.</p>
+    <p class="hint" id="hint" style="margin-top:10px"></p>
   </div>
-  <div class="panel"><b>Team</b><div id="team" style="margin-top:6px"></div></div>
-  <div class="panel"><b>Pending invites</b><div id="inv" style="margin-top:6px"></div></div>
+  <div class="panel"><b data-i18n="s_team">Team</b><div id="team" style="margin-top:6px"></div></div>
+  <div class="panel"><b data-i18n="s_pending">Pending invites</b><div id="inv" style="margin-top:6px"></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, me;
+const tr = (k, v) => window.t(k, v);
+$('hint').innerHTML = tr('s_hint', { p: '<b>join.html</b>' });
 const say = (t, c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); };
 async function load(){
   const [s, i, d] = await Promise.all([
@@ -60,23 +63,23 @@ async function load(){
     dfClient.rpc('team_duty', { p_restaurant: R.id })
   ]);
   const duty = {}; (d.data || []).forEach(x => duty[x.user_id] = x.on_duty);
-  const dTag = id => d.error || !(id in duty) ? '' : duty[id] ? '<span class="tag">🟢 On duty</span> ' : '<span class="tag u">⚪ Off duty</span> ';
+  const dTag = id => d.error || !(id in duty) ? '' : duty[id] ? '<span class="tag">' + esc(tr('f_on')) + '</span> ' : '<span class="tag u">' + esc(tr('f_off')) + '</span> ';
   if (s.error) { $('team').innerHTML = `<p class="msg err">${esc(s.error.message)}</p>`; return; }
   $('team').innerHTML = (s.data || []).map(m => `<div class="item"><div class="info"><b>${esc(m.email)}</b><small>${esc(m.role)}</small></div>
-    <div class="acts">${dTag(m.user_id)}${m.role === 'owner' ? '<span class="tag">Owner</span>' : `<button class="btn sm danger" data-rm="${m.user_id}">Remove</button>`}</div></div>`).join('');
-  $('inv').innerHTML = (i.data || []).map(x => `<div class="item"><div class="info">${esc(x.email)}<small>${esc(x.role)} · waiting to sign up</small></div>
-    <div class="acts"><button class="btn sm danger" data-cancel="${esc(x.email)}">Cancel</button></div></div>`).join('') || '<p style="color:var(--muted);font-size:14px">None.</p>';
+    <div class="acts">${dTag(m.user_id)}${m.role === 'owner' ? '<span class="tag">' + esc(tr('s_owner')) + '</span>' : `<button class="btn sm danger" data-rm="${m.user_id}">${esc(tr('s_remove'))}</button>`}</div></div>`).join('');
+  $('inv').innerHTML = (i.data || []).map(x => `<div class="item"><div class="info">${esc(x.email)}<small>${esc(x.role)} · ${esc(tr('s_waiting'))}</small></div>
+    <div class="acts"><button class="btn sm danger" data-cancel="${esc(x.email)}">${esc(tr('k_cancel'))}</button></div></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(tr('s_none')) + '</p>';
 }
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); $('btn').disabled = true;
   const { error } = await dfClient.from('staff_invites').upsert({ restaurant_id: R.id, email: $('email').value.trim().toLowerCase(), role: $('role').value });
   $('btn').disabled = false;
   if (error) return say(error.message, 'err');
-  say('Invite saved ✓', 'ok'); $('email').value = ''; load();
+  say(tr('s_invSaved'), 'ok'); $('email').value = ''; load();
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.rm && confirm('Remove this person?')) { await dfClient.from('restaurant_members').delete().eq('restaurant_id', R.id).eq('user_id', b.dataset.rm); load(); }
+  if (b.dataset.rm && confirm(tr('s_removeQ'))) { await dfClient.from('restaurant_members').delete().eq('restaurant_id', R.id).eq('user_id', b.dataset.rm); load(); }
   if (b.dataset.cancel) { await dfClient.from('staff_invites').delete().eq('restaurant_id', R.id).eq('email', b.dataset.cancel); load(); }
 });
 adminInit('admin-staff.html').then(x => { if (x) { R = x.r; load(); } });

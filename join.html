@@ -27,41 +27,42 @@
 <div class="split">
   <aside class="brand">
     <a href="index.html" class="logo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a><div class="bcoin" data-coin="110"></div>
-    <div><h2>Your team is already on CaffCrew.</h2>
-      <ul><li><b>Guests order from the table</b> by scanning a QR code</li><li><b>The kitchen sees orders live</b> with a beep for each new one</li><li><b>You see sales</b> for today, this week and this month</li></ul></div>
-    <small>One platform. Every restaurant.</small>
+    <div><h2 data-i18n="a_tagJoin">Your team is already on CaffCrew.</h2>
+      <ul><li><b data-i18n="a_b1">Guests order from the table</b><span data-i18n="a_b1d"> by scanning a QR code</span></li><li><b data-i18n="a_b2">The kitchen sees orders live</b><span data-i18n="a_b2d"> with a beep for each new one</span></li><li><b data-i18n="a_b3">You see sales</b><span data-i18n="a_b3d"> for today, this week and this month</span></li></ul></div>
+    <small data-i18n="a_foot">One platform. Every restaurant.</small>
   </aside>
   <main class="side"><div class="box">
     <a href="index.html" class="mlogo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a>
-    <h1>Join your team</h1>
-    <p class="sub">Use the same email your owner invited.</p>
+    <h1 data-i18n="a_joinTitle">Join your team</h1>
+    <p class="sub" data-i18n="a_joinSub">Use the same email your owner invited.</p>
     <form id="f">
-      <label for="email">Email</label>
+      <label for="email" data-i18n="a_email">Email</label>
       <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
-      <label for="pw">Create a password</label>
-      <div class="pw"><input id="pw" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><button type="button">Show</button></div>
-      <button class="btn" id="btn">Create account</button>
+      <label for="pw" data-i18n="a_createPw">Create a password</label>
+      <div class="pw"><input id="pw" type="password" required minlength="8" autocomplete="new-password" data-i18n-ph="a_pw8" placeholder="At least 8 characters"><button type="button" data-i18n="a_show">Show</button></div>
+      <button class="btn" id="btn" data-i18n="a_create">Create account</button>
       <div class="msg" id="msg" role="alert"></div>
     </form>
-    <p class="alt">Already have an account? <a href="login.html">Log in</a></p>
+    <p class="alt"><span data-i18n="a_haveAcc">Already have an account?</span> <a href="login.html" data-i18n="a_login">Log in</a></p>
   </div></main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-function say(t, c){ $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); }
+function say(m, c){ $('msg').textContent = m; $('msg').className = 'msg ' + (c || ''); }
 function busy(on){ $('btn').disabled = on; $('btn').classList.toggle('loading', on); }
 document.querySelectorAll('.pw button').forEach(b => b.addEventListener('click', () => {
   const i = b.parentElement.querySelector('input'); const show = i.type === 'password';
-  i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show';
+  i.type = show ? 'text' : 'password'; b.textContent = show ? t('a_hide') : t('a_show');
 }));
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); busy(true); say('');
   const { data, error } = await dfClient.auth.signUp({ email: $('email').value.trim(), password: $('pw').value });
   if (error) { say(error.message, 'err'); busy(false); return; }
   if (data.session) location.href = 'dashboard.html';
-  else { say('Check your email to confirm your account, then log in.', 'ok'); busy(false); }
+  else { say(t('a_checkMail'), 'ok'); busy(false); }
 });
 </script>
 
