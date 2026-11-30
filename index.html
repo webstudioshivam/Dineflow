@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#121110; --raise:#1c1a17; --line:#2f2b26;
-    --text:#f4efe8; --muted:#a59c90; --saffron:#ff7a1a; --saffron-d:#e8650a;
-    --ok:#5fd68a; --veg:#3fbf6b; --nonveg:#e5534b;
+    --ink:#FFF5E1; --head:#D1A450; --foot:#A66B2E; --raise:#FFFAEE; --line:#E2CD9F;
+    --text:#2B1D0E; --muted:#6B5436; --saffron:#ff7a1a; --saffron-d:#e8650a; --saffron-t:#B34A00;
+    --ok:#1F7A3F; --veg:#3fbf6b; --nonveg:#e5534b;
     --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
     --body:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
   }
@@ -25,11 +25,11 @@
   h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.025em}
 
   /* nav */
-  nav{position:sticky;top:0;z-index:20;background:rgba(18,17,16,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{position:sticky;top:0;z-index:20;background:rgba(209,164,80,.95);backdrop-filter:blur(10px);border-bottom:1px solid #B88A38}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
   .logo{font:800 24px var(--display);letter-spacing:-.04em}
-  .logo b{color:var(--saffron)}
-  .nl{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .logo b{color:#7A3300}
+  .nl{display:flex;align-items:center;gap:26px;font-size:15px;color:#3d2a12}
   .nl a:hover{color:var(--text)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--saffron);color:#1a1006;font:700 16px var(--body);padding:14px 24px;border-radius:12px;border:0;cursor:pointer;transition:background .2s,transform .2s}
   .btn:hover{background:#ff8d3a;transform:translateY(-2px)}
@@ -81,11 +81,11 @@
   .ticket.show{opacity:1;transform:translateX(0) translateZ(70px) rotate(2deg)}
   .ticket .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .ticket .top b{font:700 17px var(--display)}
-  .tag{font:700 11px var(--body);padding:3px 10px;border-radius:99px;background:rgba(255,122,26,.16);color:var(--saffron);transition:all .3s}
-  .tag.prep{background:rgba(255,210,77,.16);color:#ffd24d}
+  .tag{font:700 11px var(--body);padding:3px 10px;border-radius:99px;background:rgba(255,122,26,.16);color:var(--saffron-t);transition:all .3s}
+  .tag.prep{background:rgba(255,210,77,.3);color:#7a5600}
   .tag.ready{background:rgba(95,214,138,.16);color:var(--ok)}
   .ticket li{list-style:none;font-size:14px;padding:2px 0}
-  .ticket li b{color:var(--saffron)}
+  .ticket li b{color:var(--saffron-t)}
   .ticket .ft{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
   .stagelabel{position:absolute;left:0;bottom:-4px;font-size:12px;color:var(--muted)}
 
@@ -134,7 +134,7 @@
   .amt small{font:500 15px var(--body);color:var(--muted);letter-spacing:0}
   .plan ul{list-style:none;margin:18px 0 24px;flex:1}
   .plan li{padding:8px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:10px}
-  .plan li::before{content:"✓";color:var(--saffron);font-weight:700}
+  .plan li::before{content:"✓";color:var(--saffron-t);font-weight:700}
   .plan .btn{width:100%}
   .note{color:var(--muted);font-size:14px;margin-top:18px}
 
@@ -152,10 +152,10 @@
   .band{background:var(--saffron);color:#1a1006;border-radius:28px;padding:56px 36px;text-align:center}
   .band h2{font-size:clamp(30px,5vw,54px);max-width:14em;margin:0 auto}
   .band p{margin:14px auto 28px;max-width:32em;color:#4a2a0c}
-  .band .btn{background:#1a1006;color:var(--text)}
+  .band .btn{background:#1a1006;color:#FFF5E1}
   .band .btn:hover{background:#000}
   .band .btn.line{background:transparent;color:#1a1006;border-color:#1a1006}
-  footer{padding:36px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:84px}
+  footer{padding:36px 0 50px;background:var(--foot);color:#FFF5E1;font-size:14px;margin-top:84px}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
   @media(max-width:920px){
@@ -180,7 +180,7 @@
 
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#121110">
+<meta name="theme-color" content="#D1A450">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">

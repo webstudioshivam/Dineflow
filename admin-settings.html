@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#121110">
+<meta name="theme-color" content="#D1A450">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -101,7 +101,7 @@ document.addEventListener('click', async e => {
 });
 function paint(){
   const light = $('theme').value === 'light', pv = $('pv'), lg = $('logo').value.trim();
-  [['--bg', light ? '#faf6ef' : '#121110'], ['--text', light ? '#1d1812' : '#f4efe8'], ['--line', light ? '#e6dccb' : '#2f2b26']].forEach(([k, v]) => pv.style.setProperty(k, v));
+  [['--bg', '#FFF5E1'], ['--text', '#2B1D0E'], ['--line', '#E2CD9F']].forEach(([k, v]) => pv.style.setProperty(k, v));
   $('pvname').textContent = $('name').value || tr('g_yourRest'); $('pvbtn').style.background = $('color').value;
   $('pvlogo').style.display = lg ? 'block' : 'none'; if (lg) $('pvlogo').src = lg;
 }

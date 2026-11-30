@@ -11,7 +11,7 @@
   } catch (e) { return; }
 
   var css = '' +
-  '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#121110;' +
+  '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFF5E1;' +
     'background-image:radial-gradient(560px 360px at 50% 46%,rgba(255,122,26,.20),transparent 70%);transition:opacity .5s ease;overflow:hidden}' +
   '#dfsplash.out{opacity:0;pointer-events:none}' +
   '#dfsplash .stage{perspective:900px;padding:30px}' +
@@ -23,7 +23,7 @@
   '@keyframes dfflip{0%{opacity:0;transform:rotateX(-115deg) translateY(70px) translateZ(-320px)}25%{opacity:1}100%{opacity:1;transform:none}}' +
   '#dfsplash .l b{font:inherit;display:block}' +
   '#dfsplash .l i{font:inherit;font-style:normal;position:absolute;left:0;top:0;transform:translateZ(var(--z));color:var(--c)}' +
-  '#dfsplash .tag{margin-top:26px;color:#a59c90;font:500 clamp(14px,3.6vw,18px) "Instrument Sans",ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;opacity:0}' +
+  '#dfsplash .tag{margin-top:26px;color:#6B5436;font:500 clamp(14px,3.6vw,18px) "Instrument Sans",ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;opacity:0}' +
   '#dfsplash.go .tag{animation:dftag .7s ease 1.25s both}' +
   '#dfsplash .bar{margin-top:22px;width:64px;height:3px;border-radius:3px;background:#ff7a1a;transform:scaleX(0);transform-origin:left}' +
   '#dfsplash.go .bar{animation:dfbar 1.1s cubic-bezier(.3,.7,.2,1) 1.1s both}' +
@@ -43,7 +43,7 @@
   var text = 'DineFlow', DEPTH = 16, STEP = 2.6;
   function mix(a, b, t) { return [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * t); }); }
   for (var n = 0; n < text.length; n++) {
-    var flow = n >= 4, front = flow ? [255, 122, 26] : [244, 239, 232], back = flow ? [92, 36, 4] : [74, 68, 60];
+    var flow = n >= 4, front = flow ? [255, 122, 26] : [43, 29, 14], back = flow ? [92, 36, 4] : [201, 170, 120];
     var l = document.createElement('span'); l.className = 'l'; l.style.setProperty('--i', n);
     for (var d = DEPTH; d >= 1; d--) {                       // extrusion layers, darkest furthest back
       var layer = document.createElement('i'); layer.textContent = text[n]; layer.setAttribute('aria-hidden', 'true');
