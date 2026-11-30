@@ -14,7 +14,7 @@
     sessionStorage.setItem('df_splash_pending', '1');
     rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) { return; }
-  var css = '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#121110 radial-gradient(520px 380px at 50% 40%,rgba(255,122,26,.22),transparent 70%);transition:opacity .5s;overflow:hidden}' +
+  var css = '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFF5E1 radial-gradient(520px 380px at 50% 40%,rgba(255,122,26,.22),transparent 70%);transition:opacity .5s;overflow:hidden}' +
   '#dfsplash.out{opacity:0;pointer-events:none}' +
   '#dfsplash.rm .coin,#dfsplash.rm .dfl,#dfsplash.rm .dftg{animation:none!important;opacity:1!important;transform:none}#dfsplash.rm .dfw{transform:none}' +
   '#dfsplash .dfc{perspective:900px;margin-bottom:34px}' +
@@ -28,7 +28,7 @@
   '@keyframes dfflip{0%{opacity:0;transform:rotateX(-110deg) translateY(60px) translateZ(-280px)}30%{opacity:1}100%{opacity:1;transform:none}}' +
   '#dfsplash .dfl b{font:inherit;display:block}' +
   '#dfsplash .dfl i{font:inherit;font-style:normal;position:absolute;left:0;top:0;transform:translateZ(var(--z));color:var(--c)}' +
-  '#dfsplash .dftg{margin-top:20px;color:#a59c90;font:500 clamp(14px,3.6vw,17px) "Instrument Sans",ui-sans-serif,system-ui,sans-serif;opacity:0}' +
+  '#dfsplash .dftg{margin-top:20px;color:#6B5436;font:500 clamp(14px,3.6vw,17px) "Instrument Sans",ui-sans-serif,system-ui,sans-serif;opacity:0}' +
   '#dfsplash.go .dftg{animation:dftag .7s ease 1.9s both}@keyframes dftag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var box = document.createElement('div'); box.id = 'dfsplash'; if (rm) box.className = 'rm'; box.setAttribute('role', 'presentation');
@@ -40,7 +40,7 @@
   var text = 'CaffCrew', DEPTH = 10, STEP = 2.2;
   function mix(a, b, t) { return [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * t); }); }
   for (var n = 0; n < text.length; n++) {
-    var flow = n >= 4, front = flow ? [255, 122, 26] : [244, 239, 232], back = flow ? [92, 36, 4] : [74, 68, 60];
+    var flow = n >= 4, front = flow ? [255, 122, 26] : [43, 29, 14], back = flow ? [92, 36, 4] : [201, 170, 120];
     var l = document.createElement('span'); l.className = 'dfl'; l.style.setProperty('--i', n);
     for (var d = DEPTH; d >= 1; d--) {
       var ly = document.createElement('i'); ly.textContent = text[n]; ly.setAttribute('aria-hidden', 'true');
