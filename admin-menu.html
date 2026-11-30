@@ -50,7 +50,7 @@
       <label data-i18n="m_category">Category</label><select id="cat"></select>
       <label data-i18n="m_station">Kitchen station</label><input id="station" list="stlist" placeholder="Kitchen" maxlength="30" autocomplete="off"><datalist id="stlist"></datalist>
       <label data-i18n="m_desc">Description</label><textarea id="desc" rows="2" maxlength="300"></textarea>
-      <label data-i18n="m_img">Image URL (optional)</label><input id="img" type="url" placeholder="https://...">
+      <label data-i18n="m_img">Dish photo (upload or paste link)</label><input id="img" type="url" placeholder="https://...">
       <label data-i18n="m_alg">Allergens (comma separated)</label><input id="alg" data-i18n-ph="m_algPh" placeholder="nuts, dairy, gluten">
       <div class="chk"><input type="checkbox" id="veg" checked><label for="veg" style="margin:0" data-i18n="m_veg">Vegetarian</label></div>
       <div class="chk"><input type="checkbox" id="avail" checked><label for="avail" style="margin:0" data-i18n="m_avail">Available</label></div>
@@ -69,6 +69,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/upload.js"></script>
 <script>
 let R, cats = [], items = [], editId = null;
 const tr = (k, v) => window.t(k, v);
@@ -135,14 +136,14 @@ document.addEventListener('click', async e => {
   if (t.dataset.edit) {
     const m = items.find(x => x.id === t.dataset.edit); editId = m.id;
     $('name').value = m.name; $('price').value = m.price; $('cat').value = m.category_id || '';
-    $('desc').value = m.description || ''; $('img').value = m.image_url || ''; $('alg').value = (m.allergens || []).join(', '); $('station').value = m.station || '';
+    $('desc').value = m.description || ''; $('img').value = m.image_url || ''; $('img').dispatchEvent(new Event('input')); $('alg').value = (m.allergens || []).join(', '); $('station').value = m.station || '';
     $('veg').checked = m.is_veg; $('avail').checked = m.is_available;
     $('formTitle').textContent = tr('m_editDish'); $('cancel').style.display = 'block';
     $('itemForm').scrollIntoView({ behavior: 'smooth' });
   }
 });
 
-adminInit('admin-menu.html').then(x => { if (x) { R = x.r; load(); } });
+adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); } });
 </script>
 
 </body></html>

@@ -38,7 +38,7 @@
       <label data-i18n="g_upi">UPI ID (for customer payments)</label>
       <input id="upi" placeholder="yourname@okhdfcbank" autocapitalize="none">
       <div class="hint" data-i18n="g_upiHint">Customers will pay directly to this UPI ID. Leave empty to accept cash only.</div>
-      <label data-i18n="g_logo">Logo URL (optional)</label><input id="logo" type="url" placeholder="https://.../logo.png">
+      <label data-i18n="g_logo">Logo (upload or paste link)</label><input id="logo" type="url" placeholder="https://.../logo.png">
       <label data-i18n="g_theme">Menu theme</label><select id="theme"><option value="dark" data-i18n="g_dark">Dark</option><option value="light" data-i18n="g_light">Light</option></select>
       <div class="hint" id="bhint" style="display:none" data-i18n="g_dbHint">Logo and theme need one-time database setup (supabase-update.sql).</div>
       <button class="btn" id="btn" data-i18n="g_save">Save settings</button>
@@ -58,6 +58,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/upload.js"></script>
 <script>
 let R, extra = false;
 const tr = (k, v) => window.t(k, v);
@@ -68,7 +69,7 @@ async function load(){
   if (error) return say(error.message, 'err');
   $('name').value = data.name; $('phone').value = data.phone || ''; $('color').value = data.brand_color || '#ff7a1a'; $('upi').value = data.upi_id || '';
   extra = 'logo_url' in data && 'menu_theme' in data;
-  if (extra) { $('logo').value = data.logo_url || ''; $('theme').value = data.menu_theme || 'dark'; } else { $('logo').disabled = $('theme').disabled = true; $('bhint').style.display = 'block'; }
+  if (extra) { $('logo').value = data.logo_url || ''; $('logo').dispatchEvent(new Event('input')); $('theme').value = data.menu_theme || 'dark'; } else { $('logo').disabled = $('theme').disabled = true; $('bhint').style.display = 'block'; }
   paint(); loadCoupons();
 }
 $('f').addEventListener('submit', async e => {
@@ -106,7 +107,7 @@ function paint(){
   $('pvlogo').style.display = lg ? 'block' : 'none'; if (lg) $('pvlogo').src = lg;
 }
 ['name', 'logo', 'theme', 'color'].forEach(i => $(i).addEventListener('input', paint));
-adminInit('admin-settings.html').then(x => { if (x) { R = x.r; load(); } });
+adminInit('admin-settings.html').then(x => { if (x) { R = x.r; dfAttachUpload($('logo'), R.id); load(); } });
 </script>
 
 </body></html>
