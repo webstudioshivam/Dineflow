@@ -2,21 +2,21 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const NAV = [
-  ['dashboard.html','Home',['owner','manager']],
-  ['admin-menu.html','Menu',['owner','manager']],
-  ['admin-tables.html','Tables & QR',['owner','manager','waiter']],
-  ['floor.html','Floor',['owner','manager','waiter']],
-  ['kitchen.html','Kitchen',['owner','manager','kitchen','waiter']],
-  ['admin-analytics.html','Analytics',['owner','manager']],
-  ['admin-staff.html','Staff',['owner']],
-  ['admin-settings.html','Settings',['owner']]
+  ['dashboard.html','nav_home',['owner','manager']],
+  ['admin-menu.html','nav_menu',['owner','manager']],
+  ['admin-tables.html','nav_tables',['owner','manager','waiter']],
+  ['floor.html','nav_floor',['owner','manager','waiter']],
+  ['kitchen.html','nav_kitchen',['owner','manager','kitchen','waiter']],
+  ['admin-analytics.html','nav_analytics',['owner','manager']],
+  ['admin-staff.html','nav_staff',['owner']],
+  ['admin-settings.html','nav_settings',['owner']]
 ];
 const dfToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // yyyy-mm-dd
 const dfLive = r => !!r && r.is_active && (!r.paid_until || r.paid_until >= dfToday());
 
 function renderNav(active, role){
   $('nav').innerHTML = NAV.filter(n => n[2].includes(role))
-    .map(([h,t]) => `<a href="${h}" class="${h===active?'on':''}">${t}</a>`).join('');
+    .map(([h,k]) => `<a href="${h}" class="${h===active?'on':''}">${t(k)}</a>`).join('');
 }
 
 async function adminInit(active){
