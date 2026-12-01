@@ -1,7 +1,7 @@
 // CaffCrew service worker v2: pages/assets network-first (live data stays fresh), shell cached for offline.
-const CACHE = 'caffcrew-v4';
+const CACHE = 'caffcrew-v5';
 const SHELL = ['./', 'index.html', 'login.html', 'offline.html', 'manifest.json', 'favicon.ico',
-  'css/auth.css', 'css/entry.css', 'css/brand.css', 'js/config.js', 'js/admin.js', 'js/splash.js', 'js/coin.js', 'js/pwa.js',
+  'css/auth.css', 'css/entry.css', 'css/brand.css', 'css/motion.css', 'js/motion.js', 'js/upload.js', 'js/config.js', 'js/admin.js', 'js/splash.js', 'js/coin.js', 'js/pwa.js',
   'icons/logo-96.png', 'icons/logo-256.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
