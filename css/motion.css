@@ -1,0 +1,75 @@
+/* CaffCrew motion layer: 3D + motion graphics for every page except the customer order page (which has its own).
+   Pure additions: no layout, logic or data is touched. Everything stops under prefers-reduced-motion and in print. */
+:root{--mo-spring:cubic-bezier(.34,1.56,.64,1);--mo-snap:cubic-bezier(.2,.9,.3,1)}
+
+/* ambient aurora + scroll progress */
+.mo-aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.mo-aurora i{position:absolute;border-radius:50%;width:56vmax;height:56vmax;translate:calc(var(--px,0)*38px) calc(var(--py,0)*38px);transition:translate .9s var(--mo-snap)}
+.mo-aurora i:nth-child(1){left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(255,122,26,.20),transparent 66%);animation:moDrift1 22s ease-in-out infinite alternate}
+.mo-aurora i:nth-child(2){right:-24vmax;top:18vh;background:radial-gradient(circle,rgba(209,164,80,.34),transparent 66%);animation:moDrift2 27s ease-in-out infinite alternate}
+.mo-aurora i:nth-child(3){left:12vw;bottom:-34vmax;background:radial-gradient(circle,rgba(166,107,46,.16),transparent 66%);animation:moDrift3 31s ease-in-out infinite alternate}
+@keyframes moDrift1{to{transform:translate(14vmax,10vmax) scale(1.18)}}
+@keyframes moDrift2{to{transform:translate(-12vmax,-8vmax) scale(.9) rotate(30deg)}}
+@keyframes moDrift3{to{transform:translate(10vmax,-14vmax) scale(1.25)}}
+.mo-prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ff7a1a,#ffb04d,#ff7a1a);box-shadow:0 0 10px rgba(255,122,26,.7)}
+
+/* page-to-page cross-fade (Chromium/Safari; ignored elsewhere) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:moVOut .16s ease-in both}
+::view-transition-new(root){animation:moVIn .42s var(--mo-spring) both}
+@keyframes moVOut{to{opacity:0;transform:scale(.985)}}
+@keyframes moVIn{from{opacity:0;transform:translateY(14px) scale(.99)}}
+
+/* entrance (class added by motion.js, removed when finished so no transform is left behind) */
+.mo-in{animation:moRise .65s var(--mo-spring) backwards;animation-delay:calc(var(--mi,0)*60ms)}
+.top.mo-in{animation-name:moDrop;animation-delay:0s}
+.nav a.mo-in{animation-name:moPop;animation-delay:calc(var(--mi,0)*45ms + .1s)}
+.stat.mo-in{animation-name:moFlip}
+.o.mo-in{animation-name:moSlam}
+@keyframes moRise{0%{opacity:0;transform:translateY(34px) scale(.95)}60%{opacity:1;transform:translateY(-6px) scale(1.01)}100%{transform:none}}
+@keyframes moDrop{0%{opacity:0;transform:translateY(-100%)}60%{opacity:1;transform:translateY(6px)}100%{transform:none}}
+@keyframes moPop{0%{opacity:0;transform:scale(.4) translateY(8px)}65%{transform:scale(1.14)}100%{transform:none}}
+@keyframes moFlip{0%{opacity:0;transform:perspective(700px) rotateX(-70deg) translateY(20px)}60%{opacity:1;transform:perspective(700px) rotateX(10deg)}100%{transform:none}}
+@keyframes moSlam{0%{opacity:0;transform:perspective(800px) translateZ(220px) rotateX(18deg) scale(1.1)}55%{opacity:1;transform:perspective(800px) translateZ(-24px) scale(.985)}100%{transform:none}}
+
+/* 3D headline letters */
+.mo-w{display:inline-block;white-space:nowrap;perspective:600px}
+.mo-c{display:inline-block;transform-origin:50% 100%;animation:moLetter .8s var(--mo-spring) backwards;animation-delay:calc(var(--ci)*26ms + .12s)}
+@keyframes moLetter{0%{opacity:0;transform:rotateX(-100deg) translateY(.55em) scale(.8)}100%{transform:none}}
+.df-entry .box h1,.df-entry .brand h2{text-shadow:1px 1px 0 rgba(209,164,80,.95),2px 2px 0 rgba(184,138,56,.7),3px 4px 0 rgba(166,107,46,.4),4px 7px 10px rgba(43,29,14,.18)}
+.df-entry .brand h2{text-shadow:1px 1px 0 rgba(255,245,225,.55),2px 2px 0 rgba(166,107,46,.55),3px 4px 0 rgba(122,51,0,.35),4px 8px 12px rgba(43,29,14,.25)}
+.df-app .stat b{text-shadow:1px 1px 0 rgba(209,164,80,.55),2px 2px 0 rgba(166,107,46,.2)}
+
+/* pointer tilt + glare (JS toggles .mo-tilt) */
+.mo-rel{position:relative}
+.mo-tilt{transform:perspective(900px) rotateX(var(--mrx,0deg)) rotateY(var(--mry,0deg)) translateZ(0)!important;transition:transform .5s var(--mo-spring),box-shadow .3s!important;will-change:transform;box-shadow:0 18px 34px -16px rgba(43,29,14,.4)}
+.mo-tilt.mo-live{transition:box-shadow .3s!important}
+.mo-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--mgx,50%) var(--mgy,50%),rgba(255,255,255,.34),transparent 62%)}
+
+/* buttons: squash press, sheen sweep, ripple */
+.btn{transition:transform .18s var(--mo-spring),background .2s,color .2s,border-color .2s}
+.btn:active:not(:disabled){transform:scale(.95,.9)}
+.mo-host{position:relative;overflow:hidden}
+.btn.mo-host::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%)}
+.btn.mo-host:not(.ghost):not(.plain):hover::before{transform:translateX(130%);transition:transform .75s var(--mo-snap)}
+.mo-rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:moRip .6s ease-out forwards}
+.btn.ghost .mo-rip{background:rgba(255,122,26,.3)}
+@keyframes moRip{to{transform:scale(1);opacity:0}}
+
+/* inputs, nav, logo, status */
+input,select,textarea{transition:border-color .2s,box-shadow .25s,transform .25s var(--mo-spring)}
+input:focus,select:focus,textarea:focus{transform:translateY(-2px)}
+.df-app .nav a.on{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:250% 100%;animation:moSheen 3.6s ease-in-out infinite}
+@keyframes moSheen{0%{background-position:130% 0}55%,100%{background-position:-70% 0}}
+.logo .lg{animation:moBob 4.5s ease-in-out infinite}
+@keyframes moBob{50%{translate:0 -3px}}
+#live,#lv{animation:moLive 2.2s ease-out infinite}
+@keyframes moLive{0%{box-shadow:0 0 0 0 rgba(31,122,63,.45)}70%,100%{box-shadow:0 0 0 9px rgba(31,122,63,0)}}
+.tag.u{animation:moUrg 1.4s ease-in-out infinite}
+@keyframes moUrg{50%{transform:scale(1.09)}}
+.o.new{animation:moGlow 1.8s ease-in-out infinite}
+@keyframes moGlow{50%{box-shadow:0 0 0 5px rgba(255,122,26,.12),0 0 26px rgba(255,122,26,.5)}}
+.col h3 span{display:inline-block}
+
+@media(prefers-reduced-motion:reduce){.mo-aurora,.mo-prog{display:none}.mo-in,.mo-c,.logo .lg,#live,#lv,.tag.u,.o.new,.df-app .nav a.on{animation:none!important}.mo-tilt{transform:none!important}}
+@media print{.mo-aurora,.mo-prog,.mo-rip{display:none!important}*{animation:none!important;transition:none!important}.mo-tilt{transform:none!important;box-shadow:none!important}.mo-tilt::after{display:none}}
