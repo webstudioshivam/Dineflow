@@ -164,6 +164,7 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/loyalty.css">
 <script src="js/coin.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
@@ -175,6 +176,8 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/i18n-loyalty.js"></script>
+<script src="js/loyalty.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,6 +192,7 @@ async function init(){
   if (re) ({ data: r } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id').eq('slug', slug).eq('is_active', true).maybeSingle());
   if (!r) return fail(t('closed'));
   R = r; document.title = R.name + ' – Menu';
+  try { window.Loyalty && Loyalty.start(R); } catch (e) {}
   if (R.menu_theme === 'light') { const st = document.documentElement.style; [['--bg','#FFF5E1'],['--card','#FFFAEE'],['--line','#E2CD9F'],['--text','#2B1D0E'],['--muted','#6B5436']].forEach(([k,v]) => st.setProperty(k, v)); }
   if (R.brand_color && /^#[0-9a-fA-F]{6}$/.test(R.brand_color)) document.documentElement.style.setProperty('--accent', R.brand_color);
   if (tableId) { const { data: t } = await dfClient.from('dining_tables').select('id,label').eq('id', tableId).eq('restaurant_id', R.id).maybeSingle(); T = t; }
@@ -310,7 +314,7 @@ function paintCart(first){
   const ap = $('cpApply'); if (!ap) return;
   ap.onclick = async () => {
     const code = $('cp').value.trim(); if (!code) return; ap.disabled = true;
-    const { data, error } = await dfClient.rpc('validate_coupon', { p_restaurant: R.id, p_code: code, p_subtotal: sub });
+    const { data, error } = await (window.Loyalty ? Loyalty.validateCoupon(R.id, code, sub, Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }))) : dfClient.rpc('validate_coupon', { p_restaurant: R.id, p_code: code, p_subtotal: sub }));
     ap.disabled = false;
     if (error || !data || !data.ok) { coupon = null; $('discRow').style.display = 'none'; $('totv').textContent = '₹' + sub.toFixed(2); $('cpmsg').textContent = error ? t('cpNA') : data.message; $('cpmsg').className = 'msg err'; return; }
     coupon = { code: code.toUpperCase(), discount: +data.discount };
@@ -331,9 +335,10 @@ async function place(){
   const payload = Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }));
   const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: $('note').value.trim() || null };
   if (coupon) args.p_coupon = coupon.code;
-  const { data, error } = await dfClient.rpc('place_order', args);
+  const { data, error } = await (window.Loyalty ? Loyalty.placeOrder(args) : dfClient.rpc('place_order', args));
   if (error) { $('cerr').textContent = error.message; b.disabled = false; b.classList.remove('load'); return; }
   orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); cart = {}; celebrate = true;
+  try { window.Loyalty && Loyalty.afterOrder(orderId); } catch (e) {}
   $('sheet').classList.remove('show'); track();
 }
 
@@ -349,6 +354,7 @@ async function track(){
     const key = [o.status, o.payment_status, o.total].join('|');
     if (key === lastKey) return;                 // nothing changed: keep animations running
     lastKey = key;
+    try { window.Loyalty && Loyalty.nudge(o.status, o.payment_status); } catch (e) {}
     const idx = STEPS.findIndex(s => s[0] === o.status), fin = o.status === 'ready' || o.status === 'served', h = headOf(o.status);
     let bl = null; try { bl = JSON.parse(localStorage.getItem('df_bill_' + R.id) || 'null'); } catch (e) {}
     const bsub = bl ? bl.lines.reduce((s, l) => s + l.q * l.p, 0) : 0;
