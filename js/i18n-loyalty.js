@@ -1,0 +1,68 @@
+/* Loyalty strings. Merges into DF_TR (js/i18n.js must load first). English + Hindi; every other language falls back to English. */
+(function () {
+  if (!window.DF_TR) return;
+  var EN = {
+    loy_pill: 'Rewards', loy_title: 'Welcome to our Rewards Club!', loy_msg: 'Follow us on Instagram and get a follow-back from our team.',
+    loy_collect: 'Collect {n} stamps on {n} different visit days and unlock: {r}', loy_valid_to: 'Valid until {d}',
+    loy_s1: 'Follow {h} on Instagram', loy_s2: 'Type your Instagram username', loy_s3: 'Come back and tap “I have followed”',
+    loy_open_ig: 'Open Instagram', loy_user: 'Your Instagram username', loy_wa: 'WhatsApp number (optional)',
+    loy_wa_c: 'I agree to receive loyalty updates and offers from {n} on WhatsApp. I can opt out any time.',
+    loy_already: 'I already follow {h}', loy_followed: 'I have followed', loy_notnow: 'Not now',
+    loy_needorder: 'Place your first order to join. Orders from the last 24 hours count.',
+    loy_verify_note: 'Our team will check your follow and activate your card, usually within a few minutes.',
+    loy_recover_link: 'Already a member on another phone?', loy_recover_t: 'Get back into your rewards',
+    loy_recover_d: 'Ask our staff for a one-time recovery code, then enter it here.', loy_code: 'Recovery code', loy_recover_btn: 'Recover access',
+    loy_pending_t: 'Almost there!', loy_pending_d: 'Waiting for our team to verify your Instagram follow.',
+    loy_rejected_d: 'We could not find your follow. Please follow {h} and ask our staff to check again.',
+    loy_step_joined: 'Joined as {u}', loy_step_verify: 'Our team checks your follow', loy_step_fb: 'Follow-back from our team',
+    loy_member_id: 'Your membership ID', loy_show_staff: 'Show this to our staff to speed things up.', loy_refresh: 'Check status',
+    loy_welcome: 'Welcome back, {u}', loy_stamps: '{a}/{b} visits', loy_more: '{n} more visits to unlock your {r}', loy_one_more: 'Just one more visit to unlock your {r}!',
+    loy_complete: 'Card complete 🎉', loy_hist: 'Visit history', loy_nohist: 'No visits yet. Your next paid and served order earns a stamp.',
+    loy_rewards: 'My rewards', loy_norewards: 'No rewards yet. Keep collecting stamps!',
+    loy_st_unlocked: 'Ready to use', loy_st_available: 'Ready to use', loy_st_redeemed: 'Used', loy_st_expired: 'Expired', loy_st_revoked: 'Withdrawn', loy_st_counted: 'Counted', loy_st_reversed: 'Reversed',
+    loy_expires: 'Expires {d}', loy_copy: 'Copy code', loy_copied: 'Code copied', loy_use: 'Use at checkout', loy_use_hint: 'Code copied. Paste it in the Coupon box in your cart.',
+    loy_show_code: 'Show this code to our staff to redeem', loy_notifs: 'Updates', loy_terms: 'Terms & conditions',
+    loy_signout: 'Not you? Sign out on this phone', loy_signout_q: 'Sign out of rewards on this phone? Your stamps stay safe.',
+    loy_susp: 'Your membership is paused', loy_susp_d: 'Please speak to our staff.',
+    loy_unlocked_t: 'Reward unlocked!', loy_unlocked_d: 'You earned: {r}', loy_view: 'View reward', loy_stamp_toast: 'Stamp added! {a}/{b}', loy_fb_done: 'Followed back ✓',
+    loy_err_taken: 'This Instagram username is already registered. Ask our staff for a recovery code.',
+    loy_err_order: 'Please place an order first (orders from the last 24 hours count).', loy_err_used: 'This order has already been used to join.',
+    loy_err_user: 'Enter a valid Instagram username (letters, numbers, . and _).', loy_err_wa: 'Enter the WhatsApp number with country code, e.g. +919876543210.',
+    loy_err_gen: 'Something went wrong. Please try again.', loy_err_code: 'That code is not valid or has expired.', loy_err_off: 'Rewards are not available right now.',
+    loy_close: 'Close', loy_loading: 'Loading your rewards…', loy_retry: 'Try again', loy_noig: 'This restaurant has not added its Instagram page yet. Please ask our staff.',
+    loy_notifs_none: 'No updates yet.', loy_joining: 'Joining…', loy_scan: 'Scan or show this code', loy_verified_toast: 'Your Instagram follow is verified! 🎉'
+  };
+  var HI = {
+    loy_pill: 'रिवॉर्ड्स', loy_title: 'हमारे रिवॉर्ड्स क्लब में स्वागत है!', loy_msg: 'हमें Instagram पर फ़ॉलो करें और हमारी टीम से फ़ॉलो-बैक पाएँ।',
+    loy_collect: '{n} अलग-अलग दिनों पर {n} स्टैंप जमा करें और पाएँ: {r}', loy_valid_to: '{d} तक मान्य',
+    loy_s1: 'Instagram पर {h} को फ़ॉलो करें', loy_s2: 'अपना Instagram यूज़रनेम लिखें', loy_s3: 'वापस आकर “मैंने फ़ॉलो कर लिया” दबाएँ',
+    loy_open_ig: 'Instagram खोलें', loy_user: 'आपका Instagram यूज़रनेम', loy_wa: 'WhatsApp नंबर (वैकल्पिक)',
+    loy_wa_c: 'मैं {n} से WhatsApp पर लॉयल्टी अपडेट और ऑफ़र पाने के लिए सहमत हूँ। मैं कभी भी रोक सकता/सकती हूँ।',
+    loy_already: 'मैं पहले से {h} को फ़ॉलो करता/करती हूँ', loy_followed: 'मैंने फ़ॉलो कर लिया', loy_notnow: 'अभी नहीं',
+    loy_needorder: 'जुड़ने के लिए पहले अपना ऑर्डर दें। पिछले 24 घंटे के ऑर्डर मान्य हैं।',
+    loy_verify_note: 'हमारी टीम आपका फ़ॉलो जाँचकर कार्ड चालू करेगी, आमतौर पर कुछ ही मिनटों में।',
+    loy_recover_link: 'किसी दूसरे फ़ोन पर पहले से सदस्य हैं?', loy_recover_t: 'अपने रिवॉर्ड्स वापस पाएँ',
+    loy_recover_d: 'हमारे स्टाफ़ से एक बार वाला रिकवरी कोड माँगें और यहाँ डालें।', loy_code: 'रिकवरी कोड', loy_recover_btn: 'एक्सेस वापस पाएँ',
+    loy_pending_t: 'बस थोड़ा इंतज़ार!', loy_pending_d: 'हमारी टीम आपका Instagram फ़ॉलो जाँच रही है।',
+    loy_rejected_d: 'हमें आपका फ़ॉलो नहीं मिला। कृपया {h} को फ़ॉलो करें और स्टाफ़ से दोबारा जाँचने को कहें।',
+    loy_step_joined: '{u} के रूप में जुड़े', loy_step_verify: 'हमारी टीम आपका फ़ॉलो जाँचती है', loy_step_fb: 'हमारी टीम से फ़ॉलो-बैक',
+    loy_member_id: 'आपकी मेंबरशिप आईडी', loy_show_staff: 'जल्दी काम के लिए यह स्टाफ़ को दिखाएँ।', loy_refresh: 'स्थिति देखें',
+    loy_welcome: 'वापसी पर स्वागत है, {u}', loy_stamps: '{a}/{b} विज़िट', loy_more: '{r} पाने के लिए {n} विज़िट और', loy_one_more: '{r} पाने के लिए बस एक विज़िट और!',
+    loy_complete: 'कार्ड पूरा 🎉', loy_hist: 'विज़िट इतिहास', loy_nohist: 'अभी कोई विज़िट नहीं। आपके अगले पेड और सर्व्ड ऑर्डर पर स्टैंप मिलेगा।',
+    loy_rewards: 'मेरे रिवॉर्ड्स', loy_norewards: 'अभी कोई रिवॉर्ड नहीं। स्टैंप जमा करते रहें!',
+    loy_st_unlocked: 'इस्तेमाल के लिए तैयार', loy_st_available: 'इस्तेमाल के लिए तैयार', loy_st_redeemed: 'इस्तेमाल हो चुका', loy_st_expired: 'समाप्त', loy_st_revoked: 'वापस लिया गया', loy_st_counted: 'गिना गया', loy_st_reversed: 'रद्द',
+    loy_expires: '{d} को समाप्त', loy_copy: 'कोड कॉपी करें', loy_copied: 'कोड कॉपी हुआ', loy_use: 'चेकआउट पर इस्तेमाल करें', loy_use_hint: 'कोड कॉपी हो गया। इसे कार्ट के कूपन बॉक्स में चिपकाएँ।',
+    loy_show_code: 'रिडीम करने के लिए यह कोड हमारे स्टाफ़ को दिखाएँ', loy_notifs: 'अपडेट', loy_terms: 'नियम और शर्तें',
+    loy_signout: 'आप नहीं हैं? इस फ़ोन से साइन आउट करें', loy_signout_q: 'इस फ़ोन पर रिवॉर्ड्स से साइन आउट करें? आपके स्टैंप सुरक्षित रहेंगे।',
+    loy_susp: 'आपकी मेंबरशिप रोकी गई है', loy_susp_d: 'कृपया हमारे स्टाफ़ से बात करें।',
+    loy_unlocked_t: 'रिवॉर्ड अनलॉक!', loy_unlocked_d: 'आपने कमाया: {r}', loy_view: 'रिवॉर्ड देखें', loy_stamp_toast: 'स्टैंप जुड़ गया! {a}/{b}', loy_fb_done: 'फ़ॉलो-बैक हो गया ✓',
+    loy_err_taken: 'यह Instagram यूज़रनेम पहले से रजिस्टर है। स्टाफ़ से रिकवरी कोड माँगें।',
+    loy_err_order: 'कृपया पहले ऑर्डर दें (पिछले 24 घंटे के ऑर्डर मान्य हैं)।', loy_err_used: 'इस ऑर्डर से पहले ही जुड़ा जा चुका है।',
+    loy_err_user: 'सही Instagram यूज़रनेम लिखें (अक्षर, अंक, . और _)।', loy_err_wa: 'देश कोड के साथ WhatsApp नंबर लिखें, जैसे +919876543210।',
+    loy_err_gen: 'कुछ गड़बड़ हो गई। कृपया दोबारा कोशिश करें।', loy_err_code: 'यह कोड सही नहीं है या समाप्त हो गया है।', loy_err_off: 'रिवॉर्ड्स अभी उपलब्ध नहीं हैं।',
+    loy_close: 'बंद करें', loy_loading: 'आपके रिवॉर्ड्स लोड हो रहे हैं…', loy_retry: 'दोबारा कोशिश करें', loy_noig: 'इस रेस्टोरेंट ने अभी Instagram पेज नहीं जोड़ा है। कृपया स्टाफ़ से पूछें।',
+    loy_notifs_none: 'अभी कोई अपडेट नहीं।', loy_joining: 'जोड़ रहे हैं…', loy_scan: 'यह कोड स्कैन करें या दिखाएँ', loy_verified_toast: 'आपका Instagram फ़ॉलो वेरिफ़ाई हो गया! 🎉'
+  };
+  function merge(lang, obj) { window.DF_TR[lang] = window.DF_TR[lang] || {}; for (var k in obj) window.DF_TR[lang][k] = obj[k]; }
+  merge('en', EN); merge('hi', HI);
+})();
