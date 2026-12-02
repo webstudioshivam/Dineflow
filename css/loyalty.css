@@ -1,0 +1,104 @@
+/* CaffCrew Loyalty & Rewards — customer UI. Uses the page's existing tokens (--accent, --card, --line, --text, --muted, --ok, --err, --display, --body). */
+.loy-pill{position:relative;background:transparent;cursor:pointer;font-family:inherit;margin-left:6px;color:inherit}
+.loy-pill .loy-dot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--err);color:#fff;font:700 10px/16px var(--body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--head,#D1A450)}
+.loy-pill.pulse{animation:loyPulse 1.2s ease-out 2}
+@keyframes loyPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+.loy-ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
+.loy-ov.show{display:flex}
+.loy-sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+  animation:loyRise .5s cubic-bezier(.2,.9,.3,1);outline:none;font:400 16px/1.45 var(--body);-webkit-overflow-scrolling:touch}
+@keyframes loyRise{from{transform:translateY(60px);opacity:.2}}
+.loy-sheet h2,.loy-sheet h3{font-family:var(--display);letter-spacing:-.02em}
+.loy-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.loy-top img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+.loy-top b{flex:1;font:700 15px var(--body);color:var(--muted)}
+.loy-x{background:none;border:0;font-size:22px;line-height:1;width:40px;height:40px;border-radius:50%;cursor:pointer;color:var(--muted)}
+.loy-x:focus-visible,.loy-btn:focus-visible,.loy-link:focus-visible,.loy-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.loy-hero{text-align:center;padding:6px 0 4px}
+.loy-gift{font-size:56px;display:inline-block;animation:loyBounce 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes loyBounce{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+.loy-hero h2{font-size:26px;line-height:1.1;margin-top:4px}
+.loy-hero p{color:var(--muted);margin-top:6px}
+.loy-offer{margin:14px 0;padding:12px 14px;border:1px dashed var(--accent);border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));font-size:15px}
+.loy-offer+.loy-offer{margin-top:8px}
+.loy-offer small{display:block;color:var(--muted);margin-top:2px}
+.loy-steps{list-style:none;counter-reset:s;margin:14px 0}
+.loy-steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:15px}
+.loy-steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a1006;font:800 13px/26px var(--display);text-align:center}
+.loy-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 16px;font:800 16px var(--body);cursor:pointer;background:var(--accent);color:#1a1006;text-decoration:none;transition:transform .15s cubic-bezier(.34,1.56,.64,1),opacity .15s}
+.loy-btn:active{transform:scale(.97)}
+.loy-btn:disabled{opacity:.45;cursor:not-allowed}
+.loy-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.loy-btn.ig{background:linear-gradient(45deg,#f09433,#e6683c 30%,#dc2743 60%,#bc1888);color:#fff;margin-top:6px}
+.loy-btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
+.loy-btn.load{color:transparent;position:relative}
+.loy-btn.load::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border:3px solid #1a1006;border-top-color:transparent;border-radius:50%;animation:loySp .7s linear infinite}
+@keyframes loySp{to{transform:rotate(360deg)}}
+.loy-field{display:block;margin-top:12px}
+.loy-field>span{display:block;font:600 13px var(--body);color:var(--muted);margin-bottom:4px}
+.loy-field input[type=text],.loy-field input[type=tel]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:13px 12px;border-radius:12px;font:inherit;font-size:16px}
+.loy-field input:focus{outline:none;border-color:var(--accent)}
+.loy-at{position:relative}.loy-at input{padding-left:30px!important}.loy-at::before{content:"@";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:1}
+.loy-chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--text)}
+.loy-chk input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.loy-chk.off{opacity:.5}
+.loy-msg{font-size:14px;margin-top:10px;min-height:1px}.loy-msg.err{color:var(--err)}.loy-msg.ok{color:var(--ok)}
+.loy-note{font-size:13px;color:var(--muted);margin-top:10px}
+.loy-link{background:none;border:0;color:var(--accent-t,var(--accent));font:600 14px var(--body);cursor:pointer;padding:10px 4px;text-decoration:underline;display:block;margin:6px auto 0}
+.loy-sheet details{margin-top:12px;font-size:13px;color:var(--muted)}.loy-sheet summary{cursor:pointer;font-weight:600}
+
+/* status / steps */
+.loy-status{display:flex;flex-direction:column;gap:2px;margin:16px 0}
+.loy-st{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15px;color:var(--muted)}
+.loy-st i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;background:var(--bg)}
+.loy-st.done{color:var(--text)}.loy-st.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.loy-st.cur{color:var(--text)}.loy-st.cur i{border-color:var(--accent);animation:loyPulse 1.6s ease-out infinite}
+.loy-id{text-align:center;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.loy-id small{display:block;color:var(--muted);font-size:12px}.loy-id b{font:800 28px var(--display);letter-spacing:.06em}
+
+/* stamp card */
+.loy-card{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--accent) 8%,var(--card)))}
+.loy-card h3{font-size:19px}.loy-card .d{color:var(--muted);font-size:14px;margin-top:2px}
+.loy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px;margin:14px 0 8px}
+.loy-stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px var(--display);color:var(--muted);position:relative;background:var(--bg)}
+.loy-stamp.on{border:2px solid var(--accent);border-style:solid;background:var(--accent);color:#1a1006;font-size:22px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 40%,transparent);transform:rotate(-8deg)}
+.loy-stamp.on small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:600 10px var(--body);color:var(--muted);white-space:nowrap;transform-origin:center}
+.loy-stamp.gift{border-color:var(--accent);color:var(--accent-t,var(--accent));font-size:22px}
+.loy-stamp.new{animation:loyStamp .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes loyStamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}60%{transform:scale(.9) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.loy-bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:22px}
+.loy-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#fff));transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.loy-prog{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}.loy-prog b{font-family:var(--display)}
+.loy-sec{font:700 13px var(--body);color:var(--accent-t,var(--accent));letter-spacing:.04em;text-transform:uppercase;margin:22px 0 8px}
+.loy-rw{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--card)}
+.loy-rw.live{border-color:var(--accent);box-shadow:0 8px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
+.loy-rw.dead{opacity:.6}
+.loy-rw .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.loy-rw .h b{font:700 17px var(--display)}
+.loy-chip{flex:none;font:700 11px var(--body);padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.loy-chip.ok{background:color-mix(in srgb,var(--ok) 15%,var(--card));border-color:var(--ok);color:var(--ok)}
+.loy-code{font:800 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;margin:10px 0 4px;padding:10px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);user-select:all}
+.loy-qr{display:grid;place-items:center;margin:8px 0}.loy-qr svg{width:150px;height:150px;background:#fff;padding:6px;border-radius:12px}
+.loy-acts{display:flex;gap:8px;margin-top:8px}.loy-acts .loy-btn{flex:1}
+.loy-exp{font-size:13px;color:var(--muted);margin-top:4px}
+.loy-li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.loy-li span:last-child{color:var(--muted);text-align:right}
+.loy-li.rev{text-decoration:line-through;opacity:.6}
+.loy-nt{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.loy-nt.unread b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px}
+.loy-nt small{display:block;color:var(--muted);font-size:12px}
+.loy-empty{color:var(--muted);font-size:14px;padding:6px 0}
+.loy-center{text-align:center;padding:30px 0;color:var(--muted)}
+.loy-spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);margin:0 auto 12px;animation:loySp .8s linear infinite}
+
+/* toast + celebration */
+.loy-toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:60;max-width:calc(100% - 28px);background:#1f1409;color:#fff;padding:11px 16px;border-radius:14px;font:600 14px var(--body);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.loy-toast.show{transform:translate(-50%,0)}
+.loy-cel{position:fixed;inset:0;z-index:70;background:rgba(10,6,2,.82);display:none;align-items:center;justify-content:center;padding:24px}
+.loy-cel.show{display:flex}
+.loy-cel .box{background:var(--card);color:var(--text);border-radius:26px;padding:28px 22px;text-align:center;max-width:360px;width:100%;animation:loyPop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes loyPop{from{transform:scale(.5);opacity:0}}
+.loy-cel .big{font-size:78px;display:inline-block;animation:loyBounce 1.4s ease-in-out infinite}
+.loy-cel h2{font:800 28px var(--display);margin-top:4px}.loy-cel p{color:var(--muted);margin:6px 0 18px}
+.loy-cf{position:fixed;top:36vh;left:50%;width:9px;height:14px;z-index:80;pointer-events:none;animation:loyCf 1.6s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes loyCf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@media(prefers-reduced-motion:reduce){.loy-ov *,.loy-cel *,.loy-pill,.loy-toast{animation:none!important;transition:none!important}}
+.loy-qr:empty{display:none}
