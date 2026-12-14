@@ -1,6 +1,6 @@
 /* CaffCrew Loyalty & Rewards — customer UI. Uses the page's existing tokens (--accent, --card, --line, --text, --muted, --ok, --err, --display, --body). */
 .loy-pill{position:relative;background:transparent;cursor:pointer;font-family:inherit;margin-left:6px;color:inherit}
-.loy-pill .loy-dot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--err);color:#fff;font:700 10px/16px var(--body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--head,#D1A450)}
+.loy-pill .loy-dot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--err);color:#fff;font:700 10px/16px var(--body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--head,#FFFFFF)}
 .loy-pill.pulse{animation:loyPulse 1.2s ease-out 2}
 @keyframes loyPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 
@@ -25,15 +25,15 @@
 .loy-offer small{display:block;color:var(--muted);margin-top:2px}
 .loy-steps{list-style:none;counter-reset:s;margin:14px 0}
 .loy-steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:15px}
-.loy-steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a1006;font:800 13px/26px var(--display);text-align:center}
-.loy-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 16px;font:800 16px var(--body);cursor:pointer;background:var(--accent);color:#1a1006;text-decoration:none;transition:transform .15s cubic-bezier(.34,1.56,.64,1),opacity .15s}
+.loy-steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#FFFFFF;font:800 13px/26px var(--display);text-align:center}
+.loy-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 16px;font:800 16px var(--body);cursor:pointer;background:var(--accent);color:#FFFFFF;text-decoration:none;transition:transform .15s cubic-bezier(.34,1.56,.64,1),opacity .15s}
 .loy-btn:active{transform:scale(.97)}
 .loy-btn:disabled{opacity:.45;cursor:not-allowed}
 .loy-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .loy-btn.ig{background:linear-gradient(45deg,#f09433,#e6683c 30%,#dc2743 60%,#bc1888);color:#fff;margin-top:6px}
 .loy-btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
 .loy-btn.load{color:transparent;position:relative}
-.loy-btn.load::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border:3px solid #1a1006;border-top-color:transparent;border-radius:50%;animation:loySp .7s linear infinite}
+.loy-btn.load::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border:3px solid #FFFFFF;border-top-color:transparent;border-radius:50%;animation:loySp .7s linear infinite}
 @keyframes loySp{to{transform:rotate(360deg)}}
 .loy-field{display:block;margin-top:12px}
 .loy-field>span{display:block;font:600 13px var(--body);color:var(--muted);margin-bottom:4px}
@@ -62,7 +62,7 @@
 .loy-card h3{font-size:19px}.loy-card .d{color:var(--muted);font-size:14px;margin-top:2px}
 .loy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px;margin:14px 0 8px}
 .loy-stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px var(--display);color:var(--muted);position:relative;background:var(--bg)}
-.loy-stamp.on{border:2px solid var(--accent);border-style:solid;background:var(--accent);color:#1a1006;font-size:22px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 40%,transparent);transform:rotate(-8deg)}
+.loy-stamp.on{border:2px solid var(--accent);border-style:solid;background:var(--accent);color:#FFFFFF;font-size:22px;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 40%,transparent);transform:rotate(-8deg)}
 .loy-stamp.on small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:600 10px var(--body);color:var(--muted);white-space:nowrap;transform-origin:center}
 .loy-stamp.gift{border-color:var(--accent);color:var(--accent-t,var(--accent));font-size:22px}
 .loy-stamp.new{animation:loyStamp .7s cubic-bezier(.2,1.6,.4,1) both}
