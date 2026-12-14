@@ -283,6 +283,60 @@ body.dw .drawer{transform:none;visibility:visible}body.dw .shade{opacity:1;point
 <script src="js/coin.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
+<style id="glass">
+/* ===== liquid glass + neumorphism + 3D depth ===== */
+body.df-order{--bg:#EEF1F7;--card:#F6F8FC;--line:#E0E5EF;
+  --neu:8px 10px 22px #8d99b047,-6px -6px 16px #ffffffe6;
+  --glass:linear-gradient(135deg,#ffffffb8,#ffffff52 55%,#ffffff8c);
+  --rim:inset 0 1.5px 1px #fff,inset 0 -2px 6px #ffffffb3,inset 0 0 0 1px #ffffff80;
+  background:radial-gradient(40% 24% at 8% 4%,color-mix(in srgb,var(--accent) 26%,transparent),transparent),radial-gradient(45% 26% at 95% 18%,#ffb86b4d,transparent),radial-gradient(50% 30% at 50% 70%,#9fd8ff40,transparent),#EEF1F7;background-attachment:fixed}
+body.df-order header{background:transparent}
+
+/* top bar: search, language, cart, 3 dots */
+.df-order .topbar{background:transparent;isolation:isolate}
+.df-order .topbar::before{content:"";position:absolute;inset:0;z-index:-1;background:#eef1f766;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.df-order .search input,.df-order .ic{background:var(--glass);border:0;-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--rim),0 8px 20px -6px #3b4a7a52}
+.df-order .search::before{z-index:1}
+.df-order .ic{margin:0;width:42px;height:42px;aspect-ratio:1;display:grid;place-items:center;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.df-order .ic:active{transform:scale(.88)}
+.df-order .drawer,.df-order .sheet:not(.pd) .in{background:#f4f7fdd1;-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--rim),0 0 40px #1c255040}
+
+/* dine / takeaway, veg filter */
+.df-order .otype{background:#E7EBF3;box-shadow:inset 3px 3px 7px #8d99b047,inset -3px -3px 7px #fff;border-radius:16px;padding:4px}
+.df-order .otype button.on{background:var(--glass);box-shadow:var(--rim),0 5px 12px -4px #3b4a7a59}
+.df-order .vegf{border:0;background:var(--card);box-shadow:var(--neu)}
+.df-order .vegf.on{background:#E6F6EB;box-shadow:inset 2px 2px 6px #1f7a3f40,inset -2px -2px 6px #fff}
+
+/* categories: 3D glass tiles */
+.df-order .chips{background:#eef1f7b3;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);gap:6px;padding-top:12px}
+.df-order .cico i{position:relative;border-radius:22px;background:linear-gradient(145deg,#fff,#E3E8F2);box-shadow:5px 7px 13px -2px #7c89a566,-4px -4px 9px #fff;transform:perspective(300px) rotateX(8deg);transition:transform .25s,box-shadow .25s}
+.df-order .cico i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,#ffffff80,transparent 42%);box-shadow:var(--rim),inset 0 -5px 8px #00000026}
+.df-order .cico.on i{transform:perspective(300px) rotateX(0) translateY(-4px) scale(1.05);box-shadow:0 12px 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+
+/* catalogue cards */
+.df-order .rail{padding-top:10px;padding-bottom:24px;gap:16px}
+.df-order .pc,.df-order .dish{border:0;border-radius:24px;background:linear-gradient(145deg,#fff,#EDF0F7);box-shadow:var(--neu),var(--rim)}
+.df-order .pc{padding:9px 9px 11px;transition:transform .25s}
+.df-order .pc:active{transform:perspective(600px) rotateX(5deg) rotateY(-6deg) scale(.97)}
+.df-order .pc .ph,.df-order .thumb,.df-order .pbox .big,.df-order .cth{border-radius:18px;box-shadow:0 12px 18px -8px #1c25508c,0 2px 4px #1c255033}
+.df-order .dish.focus{box-shadow:var(--neu),var(--rim)}
+.df-order .add{background:var(--glass);box-shadow:var(--rim),0 5px 10px -4px #3b4a7a59}
+.df-order .card{box-shadow:var(--neu),var(--rim);border:0}
+
+/* hero / offer images: tap anywhere */
+.df-order .track{border-radius:0}
+.df-order .track>.sl,.df-order .offer{border:0;background:none;padding:6px 6px 20px;cursor:pointer;overflow:visible;font:inherit;color:inherit;width:100%}
+.df-order .offer{margin-top:6px;padding-bottom:14px}
+.fr{display:block;position:relative;width:100%;border-radius:24px;overflow:hidden;background:#F7F8FA;box-shadow:0 14px 18px -10px #1c255099,0 4px 8px -2px #1c255033;transform:perspective(900px) rotateX(2.5deg);transition:transform .25s}
+.fr::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(150deg,#ffffff4d,transparent 35%);box-shadow:inset 0 1.5px 1px #ffffffe6,inset 0 0 0 1px #ffffff66,inset 0 -5px 10px #0000001f}
+button:active>.fr{transform:perspective(900px) rotateX(0) scale(.97)}
+.df-order .fr .onow{position:absolute;z-index:1;left:50%;bottom:10px;transform:translateX(-50%);margin:0;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border-radius:99px;font:600 12px var(--body);color:#fff;background:#10182873;-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);box-shadow:inset 0 1px 1px #ffffff99,0 6px 14px #0006}
+
+/* default hero (jab koi banner na ho) */
+.df-order .hero-d{position:relative;cursor:pointer;border-radius:26px;padding-bottom:62px;background:linear-gradient(140deg,#fff,color-mix(in srgb,var(--accent) 16%,#fff));box-shadow:var(--neu),var(--rim)}
+.df-order .hero-d[hidden]{display:none}
+.df-order .hero-d button{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;white-space:nowrap;border-radius:99px;padding:8px 16px;font-size:12px;z-index:2;box-shadow:inset 0 1px 1px #ffffff99,0 8px 16px -4px #1c255080}
+</style>
 </head><body class="df-order">
 
 <div id="app"><div class="sk"><i></i><i></i><i></i><i></i></div></div>
@@ -340,7 +394,7 @@ const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph
 function listHTML(){
   const q = query.trim().toLowerCase();
   const back = q || activeCat !== 'all' ? `<button class="backm" data-back="1">← ${esc(t('back'))}</button>` : '';
-  if (!q && activeCat === 'offer') return back + (banners.map(b => `<div class="offer"><img src="${esc(b.image_url)}" alt="Offer">${slideBtn(b)}</div>`).join('') || `<div class="center">No offers right now</div>`);
+  if (!q && activeCat === 'offer') return back + (banners.map(b => `<button class="offer" ${offerAttr(b)}>${offerFrame(b)}</button>`).join('') || `<div class="center">No offers right now</div>`);
   const catName = id => (cats.find(c => c.id === id) || {}).name || '';
   const vis = items.filter(m => (!vegOnly || m.is_veg) && (!q || [m.name, m.description, catName(m.category_id)].join(' ').toLowerCase().includes(q)));
   const groups = [...cats.map(c => ({ id: c.id, name: c.name })), { id: null, name: t('other') }]
@@ -353,10 +407,18 @@ function listHTML(){
     : `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('');
 }
 const showBanner = () => banners.length && !query.trim() && activeCat === 'all';
-const slideBtn = b => `<button class="onow" data-offer="${esc(b.item_id || '')}">${g('now')}${(x => x ? ` · ${esc(x.name)} ₹${esc(x.price)}` : '')(items.find(m => m.id === b.item_id))} →</button>`;
+const slidePill = b => `<span class="onow">${g('now')}${(x => x ? ` · ${esc(x.name)} ₹${esc(x.price)}` : '')(items.find(m => m.id === b.item_id))} →</span>`;
+const offerFrame = b => `<span class="fr"><img src="${esc(b.image_url)}" alt="Offer">${slidePill(b)}</span>`;
+const offerAttr = b => `type="button" data-offer="${esc(b.item_id || '')}" data-bn="${banners.indexOf(b)}"`;
+function openOffer(b){
+  if (!b) return;
+  $('sheet').classList.remove('pd');
+  $('sheetIn').innerHTML = `<div class="offer"><span class="fr"><img src="${esc(b.image_url)}" alt="Offer"></span></div><button class="btn plain" data-gomenu="1" style="margin:14px 0 8px">${g('now')} →</button><button class="btn plain ghost" data-close="1">${esc(t('back'))}</button>`;
+  $('sheet').classList.add('show');
+}
 function bannerHTML(){
   if (!banners.length) return '';
-  return `<div class="banner" id="banner" ${showBanner() ? '' : 'hidden'}><div class="track" id="track">${banners.map(b => `<div class="sl"><img src="${esc(b.image_url)}" alt="Offer">${slideBtn(b)}</div>`).join('')}</div>${banners.length > 1 ? `<div class="dots">${banners.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+  return `<div class="banner" id="banner" ${showBanner() ? '' : 'hidden'}><div class="track" id="track">${banners.map(b => `<button class="sl" ${offerAttr(b)}>${offerFrame(b)}</button>`).join('')}</div>${banners.length > 1 ? `<div class="dots">${banners.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
 }
 function startSlider(){
   clearInterval(slideTimer);
@@ -435,7 +497,7 @@ const headHTML = extra => `<header><div class="brandrow"><img class="lg" src="${
 const catIcon = c => { const m = items.find(x => x.category_id === c.id && x.image_url); return m ? `<img src="${esc(m.image_url)}" alt="">` : icon(c.name); };
 const cico = (id, name, pic) => `<button class="cico ${activeCat === id ? 'on' : ''}" data-cat="${id}"><i>${pic}</i><span>${esc(name)}</span></button>`;
 const otypeHTML = () => `<div class="otype">${['dine','take'].map(m => `<button class="${mode === m ? 'on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">${m === 'dine' ? '🍽️' : '🛍️'} ${g(m)}</button>`).join('')}</div>`;
-const defHero = () => `<div class="hero-d" id="banner" ${!query.trim() && activeCat === 'all' ? '' : 'hidden'}><small>WELCOME TO ${esc(R.name.toUpperCase())}</small><h2>Delicious Food<em>Always Fresh</em></h2><button data-ordernow="1">${g('now')} →</button><div class="feat">🛎️ Freshly Made &nbsp;|&nbsp; ⭐ Best Quality &nbsp;|&nbsp; 🤎 Great Taste</div><span class="art" aria-hidden="true">🍔</span></div>`;
+const defHero = () => `<div class="hero-d" id="banner" data-ordernow="1" ${!query.trim() && activeCat === 'all' ? '' : 'hidden'}><small>WELCOME TO ${esc(R.name.toUpperCase())}</small><h2>Delicious Food<em>Always Fresh</em></h2><button data-ordernow="1">${g('now')} →</button><div class="feat">🛎️ Freshly Made &nbsp;|&nbsp; ⭐ Best Quality &nbsp;|&nbsp; 🤎 Great Taste</div><span class="art" aria-hidden="true">🍔</span></div>`;
 function openDrawer(){
   const nv = (k, ic, on) => `<button class="nv ${on ? 'on' : ''}" data-nav="${k}"><span>${ic}</span>${g(k)}</button>`;
   $('drawer').innerHTML = `<button class="x" data-nav="close" aria-label="Close">✕</button>${nv('your','🛒')}${nv('loy','🎁')}${nv('fb','⭐')}<hr>${nv('dine','🍽️', mode === 'dine')}${nv('take','🛍️', mode === 'take')}${nv('bill','🧾')}<hr><a class="nv" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(R ? R.name : '')}" target="_blank" rel="noopener"><span>📍</span><span>${g('find')}<small>${g('maps')}</small></span></a><hr><p>${g('thanks')} ♡</p>`;
@@ -643,7 +705,7 @@ async function track(){
 
 document.addEventListener('click', async e => {
   if (e.target === $('sheet')) return $('sheet').classList.remove('show');
-  const el = e.target.closest('button, a, .dish'); if (!el) return; const d = el.dataset;
+  const el = e.target.closest('button, a, .dish, .hero-d'); if (!el) return; const d = el.dataset;
   if (d.openlang) openLang();
   if (d.lang) { setLang(d.lang); $('sheet').classList.remove('show'); lastKey = null; if (R) { if (orderId) track(); else { enter = true; renderMenu(); } } }
   if (d.cat) { activeCat = d.cat === 'all' ? 'all' : d.cat; enter = true; renderMenu(); toTop(); }
@@ -658,7 +720,8 @@ document.addEventListener('click', async e => {
   if (d.xadd) { addItem(d.xadd); paintDetail(); }
   if (d.pdadd) { putDetail(); $('sheet').classList.remove('show'); toast('Added to cart ✓'); }
   if (d.pdorder) { putDetail(); openCart(); }
-  if (d.offer !== undefined) { if (items.some(m => m.id === d.offer)) openDetail(d.offer); else { if (activeCat !== 'all') backToMenu(); $('list').scrollIntoView({ behavior: 'smooth' }); } }
+  if (d.offer !== undefined) { if (items.some(m => m.id === d.offer)) openDetail(d.offer); else openOffer(banners[+d.bn]); }
+  if (d.gomenu) { $('sheet').classList.remove('show'); if (activeCat !== 'all') backToMenu(); $('list').scrollIntoView({ behavior: 'smooth' }); }
   if (d.back) backToMenu();
   if (d.pdf) downloadBill();
   if (d.inc) addItem(d.inc, el);
