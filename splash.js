@@ -11,11 +11,11 @@
   } catch (e) { return; }
 
   var css = '' +
-  '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFF5E1;' +
-    'background-image:radial-gradient(560px 360px at 50% 46%,rgba(255,122,26,.20),transparent 70%);transition:opacity .5s ease;overflow:hidden}' +
+  '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFFFFF;' +
+    'background-image:radial-gradient(560px 360px at 50% 46%,rgba(226,55,68,.20),transparent 70%);transition:opacity .5s ease;overflow:hidden}' +
   '#dfsplash.out{opacity:0;pointer-events:none}' +
   '#dfsplash .stage{perspective:900px;padding:30px}' +
-  '#dfsplash .word{display:flex;transform-style:preserve-3d;font:800 clamp(56px,17vw,128px)/1 "Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}' +
+  '#dfsplash .word{display:flex;transform-style:preserve-3d;font:800 clamp(56px,17vw,128px)/1 "Lexend",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}' +
   '#dfsplash.go .word{animation:dfrock 2.5s cubic-bezier(.45,.05,.2,1) both}' +
   '@keyframes dfrock{0%{transform:rotateY(-36deg) rotateX(12deg)}50%{transform:rotateY(20deg) rotateX(-6deg)}100%{transform:rotateY(-11deg) rotateX(7deg)}}' +
   '#dfsplash .l{position:relative;display:inline-block;transform-style:preserve-3d;opacity:0}' +
@@ -23,9 +23,9 @@
   '@keyframes dfflip{0%{opacity:0;transform:rotateX(-115deg) translateY(70px) translateZ(-320px)}25%{opacity:1}100%{opacity:1;transform:none}}' +
   '#dfsplash .l b{font:inherit;display:block}' +
   '#dfsplash .l i{font:inherit;font-style:normal;position:absolute;left:0;top:0;transform:translateZ(var(--z));color:var(--c)}' +
-  '#dfsplash .tag{margin-top:26px;color:#6B5436;font:500 clamp(14px,3.6vw,18px) "Instrument Sans",ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;opacity:0}' +
+  '#dfsplash .tag{margin-top:26px;color:#696F7D;font:500 clamp(14px,3.6vw,18px) "Lexend",ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;opacity:0}' +
   '#dfsplash.go .tag{animation:dftag .7s ease 1.25s both}' +
-  '#dfsplash .bar{margin-top:22px;width:64px;height:3px;border-radius:3px;background:#ff7a1a;transform:scaleX(0);transform-origin:left}' +
+  '#dfsplash .bar{margin-top:22px;width:64px;height:3px;border-radius:3px;background:#E23744;transform:scaleX(0);transform-origin:left}' +
   '#dfsplash.go .bar{animation:dfbar 1.1s cubic-bezier(.3,.7,.2,1) 1.1s both}' +
   '@keyframes dftag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
   '@keyframes dfbar{to{transform:scaleX(1)}}';
@@ -33,7 +33,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (!document.querySelector('link[href*="Bricolage"]')) {
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
-    lk.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@500&display=swap';
+    lk.href = 'https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap';
     document.head.appendChild(lk);
   }
 
@@ -65,7 +65,7 @@
   box.addEventListener('click', close);
   var started = false;
   function go() { if (started) return; started = true; box.classList.add('go'); setTimeout(close, 3000); }
-  var wait = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load('800 64px "Bricolage Grotesque"'), new Promise(function (r) { setTimeout(r, 900); })]) : Promise.resolve();
+  var wait = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load('800 64px "Lexend"'), new Promise(function (r) { setTimeout(r, 900); })]) : Promise.resolve();
   wait.then(go, go);
   setTimeout(go, 1200);
 })();

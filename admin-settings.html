@@ -9,9 +9,9 @@
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#D1A450">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,7 +55,7 @@
   <div class="cpf"><input id="cpcode" data-i18n-ph="g_cpCode" placeholder="CODE e.g. WELCOME10" maxlength="20"><select id="cptype"><option value="percent" data-i18n="g_pctOff">% off</option><option value="flat" data-i18n="g_flatOff">₹ off</option></select><input id="cpval" type="number" min="1" data-i18n-ph="g_value" placeholder="Value"><input id="cpmin" type="number" min="0" data-i18n-ph="g_min" placeholder="Min order ₹ (optional)"><input id="cpmax" type="number" min="1" data-i18n-ph="g_max" placeholder="Max discount ₹ (optional)"><input id="cpexp" type="date" title="Expires on (optional)"></div>
   <button class="btn" id="cpadd" type="button" style="margin-top:10px" data-i18n="g_addCp">Add coupon</button><div class="msg" id="cpmsg2"></div><div id="cplist" style="margin-top:8px"></div></div>
 </div>
-<style>.cpf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#pv{max-width:340px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg);color:var(--text);transition:background .3s,color .3s}.pvh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:700 20px var(--df-display)}#pvlogo{width:36px;height:36px;border-radius:50%;object-fit:cover;display:none}.pvd{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.pvdot{display:inline-block;width:9px;height:9px;border-radius:2px;background:#3fbf6b;margin-right:8px}#pvbtn{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;font:700 15px var(--df-body);color:#1a1006}</style>
+<style>.cpf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#pv{max-width:340px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg);color:var(--text);transition:background .3s,color .3s}.pvh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:700 20px var(--df-display)}#pvlogo{width:36px;height:36px;border-radius:50%;object-fit:cover;display:none}.pvd{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.pvdot{display:inline-block;width:9px;height:9px;border-radius:2px;background:#3fbf6b;margin-right:8px}#pvbtn{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;font:700 15px var(--df-body);color:#FFFFFF}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
@@ -69,7 +69,7 @@ const say = (t, c) => { $('msg').textContent = t; $('msg').className = 'msg ' + 
 async function load(){
   const { data, error } = await dfClient.from('restaurants').select('*').eq('id', R.id).single();
   if (error) return say(error.message, 'err');
-  $('name').value = data.name; $('phone').value = data.phone || ''; $('color').value = data.brand_color || '#ff7a1a'; $('upi').value = data.upi_id || '';
+  $('name').value = data.name; $('phone').value = data.phone || ''; $('color').value = data.brand_color || '#E23744'; $('upi').value = data.upi_id || '';
   extra = 'logo_url' in data && 'menu_theme' in data;
   if (extra) { $('logo').value = data.logo_url || ''; $('logo').dispatchEvent(new Event('input')); $('theme').value = data.menu_theme || 'dark'; } else { $('logo').disabled = $('theme').disabled = true; $('bhint').style.display = 'block'; }
   paint(); loadCoupons();
@@ -104,7 +104,7 @@ document.addEventListener('click', async e => {
 });
 function paint(){
   const light = $('theme').value === 'light', pv = $('pv'), lg = $('logo').value.trim();
-  [['--bg', '#FFF5E1'], ['--text', '#2B1D0E'], ['--line', '#E2CD9F']].forEach(([k, v]) => pv.style.setProperty(k, v));
+  [['--bg', '#FFFFFF'], ['--text', '#1C1C1C'], ['--line', '#ECEEF2']].forEach(([k, v]) => pv.style.setProperty(k, v));
   $('pvname').textContent = $('name').value || tr('g_yourRest'); $('pvbtn').style.background = $('color').value;
   $('pvlogo').style.display = lg ? 'block' : 'none'; if (lg) $('pvlogo').src = lg;
 }
