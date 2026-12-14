@@ -323,7 +323,7 @@
   var toastT;
   function toast(msg) { shell(); var t = q('loyToast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 4200); }
   function confetti() {
-    if (calm()) return; var cols = ['#E23744', '#ffd24d', '#5fd68a', '#f4efe8', '#ff6b5e'];
+    if (calm()) return; var cols = ['#1553D6', '#ffd24d', '#5fd68a', '#f4efe8', '#2F7BFF'];
     for (var i = 0; i < 36; i++) { var c = document.createElement('i'), a = Math.random() * Math.PI * 2, dist = 100 + Math.random() * 180; c.className = 'loy-cf'; c.style.background = cols[i % cols.length];
       c.style.setProperty('--dx', Math.cos(a) * dist + 'px'); c.style.setProperty('--dy', (Math.sin(a) * dist + 140) + 'px'); c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); document.body.appendChild(c); (function (n) { setTimeout(function () { n.remove(); }, 1700); })(c); }
   }

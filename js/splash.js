@@ -14,7 +14,7 @@
     sessionStorage.setItem('df_splash_pending', '1');
     rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) { return; }
-  var css = '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFFFFF radial-gradient(520px 380px at 50% 40%,rgba(226,55,68,.22),transparent 70%);transition:opacity .5s;overflow:hidden}' +
+  var css = '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#FFFFFF radial-gradient(520px 380px at 50% 40%,rgba(21,83,214,.22),transparent 70%);transition:opacity .5s;overflow:hidden}' +
   '#dfsplash.out{opacity:0;pointer-events:none}' +
   '#dfsplash.rm .coin,#dfsplash.rm .dfl,#dfsplash.rm .dftg{animation:none!important;opacity:1!important;transform:none}#dfsplash.rm .dfw{transform:none}' +
   '#dfsplash .dfc{perspective:900px;margin-bottom:34px}' +
