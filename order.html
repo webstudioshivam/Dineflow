@@ -229,6 +229,15 @@ body.dw .drawer{transform:none;visibility:visible}body.dw .shade{opacity:1;point
 .drawer hr{border:0;border-top:1px solid #d9b56a;margin:12px 8px}
 .drawer p{text-align:center;font:700 24px "Dancing Script",cursive;color:var(--accent-t);margin-top:18px}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:40;background:#2b1b0c;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:14px}
+body.df-order{--bg:#FFFFFF;--card:#FFFFFF;background:#FFFFFF;padding-bottom:32px}
+.df-order .dots3{position:fixed;left:auto;right:12px;top:10px;z-index:8}
+.df-order .cartbtn{position:fixed;right:56px;top:10px;z-index:8;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 10px #0001}
+.cartbtn b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#C0392B;color:#fff;font:700 11px/18px var(--body)}
+body.df-order select.lgs.lgf{left:12px;right:auto}
+.drawer{left:auto;right:0;border-right:0;border-left:3px solid #E8AE38;border-radius:26px 0 0 26px;transform:translateX(105%);background:#fff}
+.drawer .x{margin:0 auto 0 0}
+.drawer a.nv{text-decoration:none}.drawer .nv small{display:block;font-size:13px;color:var(--muted)}
+.toast{bottom:24px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#D1A450">
@@ -352,13 +361,13 @@ const G = { en: { your: 'Your Order', loy: 'Loyalty Card', fb: 'Your Feedback', 
   hi: { your: 'आपका ऑर्डर', loy: 'लॉयल्टी कार्ड', fb: 'आपका फ़ीडबैक', dine: 'यहीं खाएँ', take: 'पैक करवाएँ', bill: 'आपका बिल', thanks: 'आने के लिए धन्यवाद', items: 'आइटम', find: 'हमें खोजें', maps: 'मैप में खोलें', noLoy: 'लॉयल्टी कार्ड अभी उपलब्ध नहीं है', noBill: 'पहले ऑर्डर करें', noFb: 'ऑर्डर तैयार होने के बाद फ़ीडबैक दें', now: 'अभी ऑर्डर करें' } };
 const g = k => (G[dfLang()] || G.en)[k];
 const icon = n => [[/burger/i,'🍔'],[/pizza/i,'🍕'],[/dessert|sweet|cake|ice/i,'🍰'],[/drink|bever|shake|juice/i,'🥤'],[/coffee|tea|chai/i,'☕'],[/snack|fries|starter/i,'🍟']].find(x => x[0].test(n))?.[1] || '🍽️';
-const headHTML = extra => `<header><button class="dots3" data-drawer="1" aria-label="Menu">⋮</button><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1><div class="tag">Good Food • Good Mood</div>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}</div></div>${langBtn()}${extra}</header>`;
+const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
+const headHTML = extra => `<header><button class="cartbtn" data-nav="your" aria-label="${g('your')}">🛒${cartCount() ? `<b>${cartCount()}</b>` : ''}</button><button class="dots3" data-drawer="1" aria-label="Menu">⋮</button><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1><div class="tag">Good Food • Good Mood</div>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}</div></div>${langBtn()}${extra}</header>`;
 const otypeHTML = () => `<div class="otype">${['dine','take'].map(m => `<button class="${mode === m ? 'on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">${m === 'dine' ? '🍽️' : '🛍️'} ${g(m)}${mode === m ? ' ✓' : ''}</button>`).join('')}</div>`;
 const defHero = () => `<div class="hero-d" id="banner" ${!query.trim() && activeCat === 'all' ? '' : 'hidden'}><small>WELCOME TO ${esc(R.name.toUpperCase())}</small><h2>Delicious Food<em>Always Fresh</em></h2><button data-ordernow="1">${g('now')} →</button><div class="feat">🛎️ Freshly Made &nbsp;|&nbsp; ⭐ Best Quality &nbsp;|&nbsp; 🤎 Great Taste</div><span class="art" aria-hidden="true">🍔</span></div>`;
-const footHTML = count => `<div class="foot"><button data-nav="your">🛍️ ${g('your')}<small>(${count} ${g('items')}) ›</small></button><div class="fu">📍 ${g('find')}<small>${esc(R.name)}</small></div><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(R.name)}" target="_blank" rel="noopener">➤ ${g('maps')}</a></div>`;
 function openDrawer(){
   const nv = (k, ic, on) => `<button class="nv ${on ? 'on' : ''}" data-nav="${k}"><span>${ic}</span>${g(k)}</button>`;
-  $('drawer').innerHTML = `<button class="x" data-nav="close" aria-label="Close">✕</button>${nv('your','🛒')}${nv('loy','🎁')}${nv('fb','⭐')}<hr>${nv('dine','🍽️', mode === 'dine')}${nv('take','🛍️', mode === 'take')}${nv('bill','🧾')}<hr><p>${g('thanks')} ♡</p>`;
+  $('drawer').innerHTML = `<button class="x" data-nav="close" aria-label="Close">✕</button>${nv('your','🛒')}${nv('loy','🎁')}${nv('fb','⭐')}<hr>${nv('dine','🍽️', mode === 'dine')}${nv('take','🛍️', mode === 'take')}${nv('bill','🧾')}<hr><a class="nv" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(R ? R.name : '')}" target="_blank" rel="noopener"><span>📍</span><span>${g('find')}<small>${g('maps')}</small></span></a><hr><p>${g('thanks')} ♡</p>`;
   document.body.classList.add('dw');
 }
 function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -396,7 +405,7 @@ function renderMenu(){
     ${headHTML(`<div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div>${otypeHTML()}<div class="chips">${chips}</div>`)}
     ${banners.length ? bannerHTML() : defHero()}
     <div id="list" class="wrap ${enter ? 'enter' : ''}">${listHTML()}</div>
-    ${footHTML(count)}`;
+    `;
   justAdded = false;
   const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
   if (enter) { const on = document.querySelector('.chip.on'); if (on && !calm) on.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.22)', offset: .45 }, { transform: 'scale(.95)', offset: .72 }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
@@ -417,12 +426,12 @@ function dish(m, i){
 /* dish glides to the cart bar along a real arc (quadratic curve) */
 function fly(from){
   if (calm || !from) return;
-  const a = from.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = innerWidth / 2, y1 = innerHeight - 44, cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 170;
+  const a = from.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = innerWidth - 74, y1 = 28, cx = (x0 + x1) / 2, cy = Math.max(20, Math.min(y0, y1) - 80);
   const d = document.createElement('div'); d.className = 'fly'; document.body.appendChild(d);
   const kf = [];
   for (let i = 0; i <= 18; i++) { const u = i / 18, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, k = 1 - e;
     kf.push({ offset: u, opacity: i === 18 ? .5 : 1, transform: `translate(${k*k*x0 + 2*k*e*cx + e*e*x1 - 10}px,${k*k*y0 + 2*k*e*cy + e*e*y1 - 10}px) scale(${1.5 - 1.1 * e}) rotate(${e * 200}deg)` }); }
-  d.animate(kf, { duration: 640, easing: 'linear' }).onfinish = () => { d.remove(); const b = document.querySelector('.bar .btn');
+  d.animate(kf, { duration: 640, easing: 'linear' }).onfinish = () => { d.remove(); const b = document.querySelector('.cartbtn');
     if (b) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06,.9)', offset: .3 }, { transform: 'scale(.97,1.05)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420 }); };
 }
 /* exaggerated squash & stretch on whatever dish you touch */
