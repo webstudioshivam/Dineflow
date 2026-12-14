@@ -23,6 +23,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/admin-ui.css">
 <script src="js/motion.js" defer></script>
 <script src="js/coin.js"></script>
 <script src="js/splash.js"></script>
@@ -39,6 +40,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/upload.js"></script>
 <script>
 
 $('out').onclick = async () => { await dfClient.auth.signOut(); location.href = 'login.html'; };
@@ -80,16 +82,23 @@ async function init(){
   if (mem[0].role === 'kitchen') { location.href = 'kitchen.html'; return; }
   const r = mem[0].restaurants;
   $('app').innerHTML = `
-    <h2>${esc(r.name)}</h2>
-    <p style="color:var(--muted)">${esc(t('plan'))}: ${esc(r.plan_id)} · ${esc(t('role'))}: ${esc(mem[0].role)}</p>
+    <section class="hero-card" id="hero"><h2 id="heroT">${esc(r.name)}</h2><p id="heroS"></p>
+      <p>${esc(t('plan'))}: ${esc(r.plan_id)} · ${esc(t('role'))}: ${esc(mem[0].role)}</p>
+      ${mem[0].role === 'owner' ? '<button type="button" class="hero-edit" id="heroBtn">✎ Edit</button>' : ''}</section>
+    <form class="panel" id="heroForm" hidden>
+      <label>Heading<input id="hTitle" maxlength="60"></label>
+      <label>Tagline<input id="hSub" maxlength="100"></label>
+      <label>Background image (upload or paste link)<input id="hImg" type="url" placeholder="https://..."></label>
+      <div class="row"><button class="btn sm">Save</button><button type="button" class="btn sm ghost" id="hClear">Remove image</button></div>
+      <small id="hMsg" role="status"></small></form>
     <div class="panel">${esc(t('publicPage'))}: <code>caffcrew.in/${esc(r.slug)}</code></div>
     <div class="grid">
-      <div class="stat"><b>0</b><span>${esc(t('ordersToday'))}</span></div>
-      <div class="stat"><b>₹0</b><span>${esc(t('revenueToday'))}</span></div>
-      <div class="stat"><b>0</b><span>${esc(t('pendingNow'))}</span></div>
-      <div class="stat"><b>₹0</b><span>${esc(t('avgOrder'))}</span></div>
-      <div class="stat"><b>0</b><span>${esc(t('tablesN'))}</span></div>
-      <div class="stat"><b>0</b><span>${esc(t('menuItems'))}</span></div>
+      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M5 8h14l-1 13H6zM9 9V6a3 3 0 0 1 6 0v3"/>')}</i><div><b>0</b><span>${esc(t('ordersToday'))}</span></div></a>
+      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>')}</i><div><b>₹0</b><span>${esc(t('revenueToday'))}</span></div></a>
+      <a class="stat" href="kitchen.html"><i class="ic">${dfSvg('<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2"/>')}</i><div><b>0</b><span>${esc(t('pendingNow'))}</span></div></a>
+      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 7h16v13H3zM3 7l12-4v4M15 13h4"/>')}</i><div><b>₹0</b><span>${esc(t('avgOrder'))}</span></div></a>
+      <a class="stat" href="admin-tables.html"><i class="ic">${dfSvg('<path d="M3 9h18M6 9v11M18 9v11M9 5h6"/>')}</i><div><b>0</b><span>${esc(t('tablesN'))}</span></div></a>
+      <a class="stat" href="admin-menu.html"><i class="ic">${dfSvg('<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>')}</i><div><b>0</b><span>${esc(t('menuItems'))}</span></div></a>
     </div>
     <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('liveActivity'))}</b><span id="lv" class="tag u">${esc(t('connecting'))}</span></div><div id="feed" style="margin-top:6px"><p style="color:var(--muted);font-size:14px">${esc(t('loading'))}</p></div></div>
     <div class="panel"><b>${esc(t('quickLinks'))}</b>
@@ -105,6 +114,38 @@ async function init(){
   const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const ST = { pending: t('st_pending'), preparing: t('st_preparing'), ready: t('st_ready'), served: t('st_served'), cancelled: t('st_cancelled') };
   const ago = ts => { const m = Math.floor((Date.now() - new Date(ts)) / 60000); return m < 1 ? t('justNow') : m < 60 ? t('minAgo', { n: m }) : t('hAgo', { n: Math.floor(m / 60) }); };
+  // Editable hero. Saved in the database if hero columns exist, otherwise on this device only.
+  const hk = 'df_hero_' + r.id;
+  let hero = {}, inDb = false;
+  try { hero = JSON.parse(localStorage.getItem(hk)) || {}; } catch (e) {}
+  const paint = () => {
+    $('heroT').textContent = hero.hero_title || r.name;
+    $('heroS').textContent = hero.hero_sub || '';
+    const u = /^https?:\/\//.test(hero.hero_url || '') ? hero.hero_url.replace(/["\\\n]/g, encodeURIComponent) : '';
+    $('hero').classList.toggle('img', !!u);
+    $('hero').style.backgroundImage = u ? `linear-gradient(transparent 20%,rgba(0,0,0,.72)),url("${u}")` : '';
+  };
+  paint();
+  dfClient.from('restaurants').select('*').eq('id', r.id).single().then(({ data }) => {
+    if (data && 'hero_url' in data) { inDb = true; hero = data; paint(); }
+  });
+  if ($('heroBtn')) {
+    const up = dfAttachUpload($('hImg'), r.id);
+    $('heroBtn').onclick = () => {
+      $('heroForm').hidden = !$('heroForm').hidden;
+      $('hTitle').value = hero.hero_title || ''; $('hSub').value = hero.hero_sub || ''; $('hImg').value = hero.hero_url || ''; up.sync();
+    };
+    $('hClear').onclick = () => { $('hImg').value = ''; up.sync(); };
+    $('heroForm').onsubmit = async e => {
+      e.preventDefault();
+      const v = { hero_title: $('hTitle').value.trim() || null, hero_sub: $('hSub').value.trim() || null, hero_url: $('hImg').value.trim() || null };
+      if (inDb) {
+        const { data, error } = await dfClient.from('restaurants').update(v).eq('id', r.id).select('id');
+        if (error || !data.length) { $('hMsg').textContent = error ? error.message : 'Not saved: no permission'; return; }
+      } else localStorage.setItem(hk, JSON.stringify(v));
+      hero = v; paint(); $('hMsg').textContent = inDb ? 'Saved' : 'Saved on this device only';
+    };
+  }
   const st = document.querySelectorAll('.stat b');
   dfClient.from('menu_items').select('id', { count: 'exact', head: true }).eq('restaurant_id', r.id).then(x => st[5].textContent = x.count || 0);
   async function refresh(){
@@ -118,7 +159,8 @@ async function init(){
     const lab = {}; (tb.data || []).forEach(x => lab[x.id] = x.label); st[4].textContent = (tb.data || []).length;
     if (td.data) { const sum = td.data.reduce((a, x) => a + Number(x.total), 0); st[0].textContent = td.data.length; st[1].textContent = money(sum); st[3].textContent = td.data.length ? money(sum / td.data.length) : '₹0'; }
     st[2].textContent = pd.count || 0;
-    $('feed').innerHTML = (fd.data || []).map(o => `<div class="item"><div class="info"><b>${lab[o.table_id] ? esc(t('table', { l: lab[o.table_id] })) : esc(t('noTableLbl'))}</b> · ${money(o.total)}<small>${ago(o.created_at)}${o.payment_status === 'paid' ? ' · ' + esc(t('paid')) : ''}</small></div><span class="tag ${o.status === 'pending' ? 'u' : ''}">${ST[o.status] || o.status}</span></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(t('noOrders')) + '</p>';
+    const SI = { pending: '<path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/>', preparing: '<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM9 4v3M15 4v3"/>', ready: '<path d="M6 17v-6a6 6 0 0 1 12 0v6M4 17h16M10 21h4"/>', served: '<path d="m4 12 5 5L20 6"/>', cancelled: '<path d="M6 6l12 12M18 6 6 18"/>' };
+    $('feed').innerHTML = (fd.data || []).map(o => `<div class="item"><i class="ic">${dfSvg('<path d="M6 3v18M3 3v5a3 3 0 0 0 6 0V3M18 21V3c-4 2-4 10 0 11"/>')}</i><div class="info"><b>${lab[o.table_id] ? esc(t('table', { l: lab[o.table_id] })) : esc(t('noTableLbl'))} · ${money(o.total)}</b><small>${ago(o.created_at)}${o.payment_status === 'paid' ? ' · ' + esc(t('paid')) : ''}</small></div><span class="badge ${esc(o.status)}">${SI[o.status] ? dfSvg(SI[o.status]) : ''}${esc(ST[o.status] || o.status)}</span></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(t('noOrders')) + '</p>';
   }
   refresh();
   dfClient.channel('dash-' + r.id)
