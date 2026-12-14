@@ -177,70 +177,66 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 .sheet h2 .dot{display:inline-block;margin-right:8px}
 .info{color:var(--muted);margin:8px 0}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-<style id="gold">
-body.df-order{--bg:#FDF8F0;--card:#FFFDF9;--line:#EFE0C4;--text:#17120C;--muted:#5F574C;--accent:#E8AE38;--accent-t:#A96C0C;--display:"Source Serif 4",Georgia,serif;--body:"Source Serif 4",Georgia,serif;--gold:linear-gradient(135deg,#FFE29A,#EAB03C 55%,#C8881A);
-  background:linear-gradient(120deg,#fffdf9,#fbf3e6 45%,#fffdf9 70%,#f8eedd);color:var(--text);font-family:var(--body);padding-bottom:110px}
-body.df-order header{position:relative;background:none;border:0;backdrop-filter:none;padding:14px 14px 4px}
-.df-order .brandrow{display:flex;align-items:center;gap:10px;min-height:66px;padding-top:36px}
-.df-order .dots3{position:absolute;left:12px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--gold);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #c8881a55}
-.df-order .brandrow .lg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #E8C170;background:#fff;box-shadow:0 4px 14px #c8881a33;flex:none}
-.df-order header h1{font-size:clamp(23px,6.4vw,40px);text-shadow:none;font-weight:700}
-.tag{font:600 clamp(16px,4.2vw,23px) "Dancing Script",cursive;color:var(--accent-t)}
-.df-order header .lgb,.df-order #loyPill{display:none}
-body.df-order select.lgs.lgf{position:absolute;top:12px;right:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:99px;box-shadow:0 3px 10px #0001;margin:0}
-.df-order .search input{border:1px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 4px 14px #7a551018}
-.otype{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.otype button{position:relative;overflow:hidden;border:1.5px solid #fff;padding:13px 6px;font:700 17px var(--display);color:var(--text);cursor:pointer;
-  clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);background:linear-gradient(115deg,#fff 0 18%,#f3e8d4 19% 34%,#fffaf0 35% 62%,#eddfc6 63% 74%,#fff 75%);filter:drop-shadow(0 3px 5px #7a551030)}
-.otype button.on{background:linear-gradient(115deg,#fff1c4 0 18%,#eebc52 19% 34%,#ffe6a3 35% 62%,#e2a631 63% 74%,#ffedb8 75%)}
-.df-order .chip{display:flex;align-items:center;gap:5px;background:#fff;border-color:var(--line);box-shadow:0 3px 8px #7a551014;font-family:var(--display);font-weight:600}
-.df-order .chip.on{background:var(--gold);border-color:#d69a2c}
-.hero-d{margin:12px 14px 0;border-radius:18px;padding:18px;position:relative;overflow:hidden;background:linear-gradient(100deg,#fffaf0 40%,#f3c96c);border:1px solid var(--line);box-shadow:0 8px 20px #7a551022}
-.hero-d small{display:block;font-weight:600;font-size:11px}
-.hero-d h2{font-size:clamp(25px,7vw,44px);font-style:italic;line-height:1.05;margin-top:6px}
-.hero-d em{display:block;font:700 clamp(30px,8.5vw,52px) "Dancing Script",cursive;color:#d18a0c}
-.hero-d button{margin-top:8px;background:var(--gold);border:0;border-radius:99px;padding:9px 22px;font:700 15px var(--display);cursor:pointer}
-.hero-d .art{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:clamp(70px,22vw,150px);filter:drop-shadow(0 10px 10px #0003)}
-.hero-d .feat{margin-top:12px;font-size:11.5px;font-weight:600}
-.df-order .banner{margin-top:12px}.df-order .track img{aspect-ratio:2.1/1}
-.df-order .sec{align-items:center;margin-top:18px}
-.df-order .sec .cat,.df-order .wrap .cat{display:flex;align-items:center;gap:8px;flex:1;margin:0;font:700 clamp(22px,6vw,32px) var(--display);color:var(--text);text-shadow:none}
-.df-order .sec .cat::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d99a1e,transparent)}
-.df-order .sec button{border:1px solid #E2B452;border-radius:99px;background:#fff;padding:6px 14px;white-space:nowrap}
-.df-order .pc{flex:0 0 clamp(136px,31%,220px);padding:0;overflow:hidden;border-radius:14px;box-shadow:0 5px 14px #7a55101c}
-.df-order .pc .open{padding:0}.df-order .pc .ph{aspect-ratio:1.35;border-radius:0}
-.df-order .pc b.n,.df-order .pc .sub{padding:0 8px}
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="clean">
+html{scroll-snap-type:none}
+body.df-order{--bg:#fff;--card:#fff;--line:#ECEEF2;--text:#1C1C1C;--muted:#696F7D;--accent:#E23744;--accent-t:#D12E3B;--display:"Lexend",system-ui,sans-serif;--body:"Lexend",system-ui,sans-serif;background:#fff;color:var(--text);font-family:var(--body);padding-bottom:32px}
+body.df-order header{position:static;background:#fff;border:0;backdrop-filter:none;padding:14px 14px 4px}
+.brandrow{display:flex;align-items:center;gap:10px}
+.brandrow .lg{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:none}
+.brandrow>div{flex:1;min-width:0}
+body.df-order header h1{font-size:20px;text-shadow:none;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--muted)}
+.df-order header .lgb,.df-order #loyPill,.df-order .lgs{display:none}
+.topbar{position:sticky;top:0;z-index:7;background:#fff;display:flex;gap:8px;align-items:center;padding:10px 12px}
+.df-order .search{flex:1;min-width:0;margin:0}
+.df-order .search input{height:44px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 10px 0 38px;font-size:14px;box-shadow:0 2px 10px #0000000f}
+.df-order .search::before{left:13px;font-size:13px}
+.ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--text);font:600 11px var(--body);cursor:pointer;box-shadow:0 2px 10px #0000000f}
+.ic.big{font-size:18px}
+.ic b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;line-height:18px}
+.otype{display:flex;margin:6px 14px 0;background:#F4F5F7;border-radius:12px;padding:3px}
+.otype button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font:500 14px var(--body);color:var(--muted);cursor:pointer}
+.otype button.on{background:#fff;color:var(--accent-t);box-shadow:0 1px 5px #0000001a}
+.df-order .chips{position:sticky;top:64px;z-index:6;background:#fff;gap:2px;padding:10px 8px 0;margin-top:4px;border-bottom:1px solid var(--line)}
+.cico{flex:0 0 76px;background:none;border:0;border-bottom:3px solid transparent;padding:0 2px 7px;font:400 12px var(--body);color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.cico i{width:60px;height:60px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:36px;font-style:normal;background:#F7F8FA}
+.cico img{width:100%;height:100%;object-fit:cover}
+.cico span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cico.on{color:var(--text);font-weight:600;border-color:var(--accent)}
+.vegf{margin:12px 14px 0;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:7px 12px;font:500 13px var(--body);cursor:pointer}
+.vegf.on{border-color:#1F7A3F;background:#EFFAF2}
+.hero-d{margin:12px 14px 0;border-radius:18px;padding:20px;background:#FFF1F2}
+.hero-d small{display:block;font-size:11px;color:var(--muted)}
+.hero-d h2{font-size:24px;margin-top:4px}.hero-d em{display:block;font-style:normal;color:var(--accent)}
+.hero-d button{margin-top:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;padding:9px 18px;font:600 13px var(--body);cursor:pointer}
+.df-order .banner{margin-top:12px}.df-order .track img{aspect-ratio:2.1/1}.dots i.on{background:var(--accent)}
+.df-order .sec{align-items:center;margin-top:20px}
+.df-order .wrap .cat{margin:0;font:600 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-shadow:none}
+.df-order .wrap>.cat{margin-top:20px}
+.df-order .sec button{background:none;border:0;color:var(--accent-t);font:600 13px var(--body)}
+.df-order .pc{flex:0 0 clamp(140px,40%,210px);border:0;border-radius:0;padding:0;box-shadow:none}
+.df-order .pc .open{padding:0}.df-order .pc .ph{aspect-ratio:1;border-radius:16px}
+.df-order .pc b.n{font-size:14px;font-weight:600;padding:0}
 .pc .sub{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.df-order .pc .pr{padding:6px 8px 8px}
-.df-order .add,.df-order .qty{background:var(--gold);border:0;color:var(--text);border-radius:9px}
-.df-order .pc .add{padding:7px 10px;font-size:13px}
-.df-order .dish{border-radius:14px}
-.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#3a2410,#1c1006);border-top:3px solid #E8AE38;border-radius:22px 22px 0 0;color:#fff}
-.foot button,.foot .fu{background:none;border:0;color:#fff;text-align:left;font:700 14px var(--display);flex:1;min-width:0;cursor:pointer}
-.foot small{display:block;font-weight:400;font-size:12px;color:#e9dcc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.foot a{background:var(--gold);color:#1c1006;text-decoration:none;font:700 13px var(--display);padding:11px 12px;border-radius:99px;white-space:nowrap}
+.df-order .pc .pr{padding-top:6px}.df-order .pr b{font-size:15px;font-weight:600}
+.df-order .add{background:#fff;border:1px solid var(--accent);color:var(--accent-t);border-radius:9px;padding:7px 14px;font-size:13px}
+.df-order .qty,.df-order .qty button,.df-order .btn:not(.ghost),.df-order .fly{color:#fff}.df-order .btn:not(.ghost){box-shadow:none}
+.df-order .dish{border-radius:16px;box-shadow:0 2px 12px #0000000d;opacity:1;transform:none;filter:none}
+.df-order .dish h3,.df-order .dish.focus h3{text-shadow:none}
+.df-order .thumb{box-shadow:none}
 .shade{position:fixed;inset:0;background:#0007;z-index:19;opacity:0;pointer-events:none;transition:opacity .25s}
-.drawer{position:fixed;top:0;bottom:0;left:0;z-index:20;width:min(78vw,280px);overflow:auto;padding:14px 12px;background:linear-gradient(160deg,#fffdf8,#fbf0dc);border-right:3px solid #E8AE38;border-radius:0 26px 26px 0;transform:translateX(-105%);visibility:hidden;transition:transform .28s,visibility .28s}
+.drawer{position:fixed;top:0;bottom:0;right:0;z-index:20;width:min(78vw,280px);overflow:auto;padding:14px 12px;background:#fff;transform:translateX(105%);visibility:hidden;transition:transform .28s,visibility .28s}
 body.dw .drawer{transform:none;visibility:visible}body.dw .shade{opacity:1;pointer-events:auto}
-.drawer .x{display:block;margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:#A96C0C;color:#fff;font-size:16px}
-.drawer .nv{display:flex;gap:14px;width:100%;background:none;border:0;border-radius:99px;padding:14px;font:600 18px var(--body);color:var(--text);text-align:left;cursor:pointer}
-.drawer .nv.on{background:var(--gold)}
-.drawer hr{border:0;border-top:1px solid #d9b56a;margin:12px 8px}
-.drawer p{text-align:center;font:700 24px "Dancing Script",cursive;color:var(--accent-t);margin-top:18px}
-.toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:40;background:#2b1b0c;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:14px}
-body.df-order{--bg:#FFFFFF;--card:#FFFFFF;background:#FFFFFF;padding-bottom:32px}
-.df-order .dots3{position:fixed;left:auto;right:12px;top:10px;z-index:8}
-.df-order .cartbtn{position:fixed;right:56px;top:10px;z-index:8;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 10px #0001}
-.cartbtn b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#C0392B;color:#fff;font:700 11px/18px var(--body)}
-body.df-order select.lgs.lgf{left:12px;right:auto}
-.drawer{left:auto;right:0;border-right:0;border-left:3px solid #E8AE38;border-radius:26px 0 0 26px;transform:translateX(105%);background:#fff}
-.drawer .x{margin:0 auto 0 0}
-.drawer a.nv{text-decoration:none}.drawer .nv small{display:block;font-size:13px;color:var(--muted)}
-.toast{bottom:24px}
+.drawer .x{width:36px;height:36px;border-radius:50%;border:0;background:#F4F5F7;font-size:15px}
+.drawer .nv{display:flex;gap:14px;width:100%;background:none;border:0;border-radius:12px;padding:14px;font:500 16px var(--body);color:var(--text);text-align:left;text-decoration:none;cursor:pointer}
+.drawer .nv.on{background:#FFF1F2;color:var(--accent-t)}.drawer .nv small{display:block;font-size:12px;color:var(--muted)}
+.drawer hr{border:0;border-top:1px solid var(--line);margin:10px 8px}
+.drawer p{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:40;background:#1C1C1C;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:14px}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#D1A450">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,7 +347,8 @@ function openDetail(id){ detailId = id; paintDetail(); $('sheet').classList.add(
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   query = e.target.value; $('list').innerHTML = listHTML();
-  if ($('banner')) $('banner').hidden = !showBanner();
+  if ($('banner')) $('banner').hidden = !!query.trim() || activeCat !== 'all';
+  toTop();
   stage();
 });
 
@@ -362,14 +359,19 @@ const G = { en: { your: 'Your Order', loy: 'Loyalty Card', fb: 'Your Feedback', 
 const g = k => (G[dfLang()] || G.en)[k];
 const icon = n => [[/burger/i,'🍔'],[/pizza/i,'🍕'],[/dessert|sweet|cake|ice/i,'🍰'],[/drink|bever|shake|juice/i,'🥤'],[/coffee|tea|chai/i,'☕'],[/snack|fries|starter/i,'🍟']].find(x => x[0].test(n))?.[1] || '🍽️';
 const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const headHTML = extra => `<header><button class="cartbtn" data-nav="your" aria-label="${g('your')}">🛒${cartCount() ? `<b>${cartCount()}</b>` : ''}</button><button class="dots3" data-drawer="1" aria-label="Menu">⋮</button><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1><div class="tag">Good Food • Good Mood</div>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}</div></div>${langBtn()}${extra}</header>`;
-const otypeHTML = () => `<div class="otype">${['dine','take'].map(m => `<button class="${mode === m ? 'on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">${m === 'dine' ? '🍽️' : '🛍️'} ${g(m)}${mode === m ? ' ✓' : ''}</button>`).join('')}</div>`;
+const topBtns = () => `<button class="ic big cartbtn" data-nav="your" aria-label="${g('your')}">🛒${cartCount() ? `<b>${cartCount()}</b>` : ''}</button><button class="ic big" data-drawer="1" aria-label="Menu">⋮</button>`;
+const langIc = () => `<button class="ic" data-openlang="1" aria-label="Language">🌐${dfLang().toUpperCase()}</button>`;
+const headHTML = extra => `<header><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1>${T ? `<div class="tag">${esc(t('table', { l: T.label }))}</div>` : ''}</div>${extra}</div></header>`;
+const catIcon = c => { const m = items.find(x => x.category_id === c.id && x.image_url); return m ? `<img src="${esc(m.image_url)}" alt="">` : icon(c.name); };
+const cico = (id, name, pic) => `<button class="cico ${activeCat === id ? 'on' : ''}" data-cat="${id}"><i>${pic}</i><span>${esc(name)}</span></button>`;
+const otypeHTML = () => `<div class="otype">${['dine','take'].map(m => `<button class="${mode === m ? 'on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">${m === 'dine' ? '🍽️' : '🛍️'} ${g(m)}</button>`).join('')}</div>`;
 const defHero = () => `<div class="hero-d" id="banner" ${!query.trim() && activeCat === 'all' ? '' : 'hidden'}><small>WELCOME TO ${esc(R.name.toUpperCase())}</small><h2>Delicious Food<em>Always Fresh</em></h2><button data-ordernow="1">${g('now')} →</button><div class="feat">🛎️ Freshly Made &nbsp;|&nbsp; ⭐ Best Quality &nbsp;|&nbsp; 🤎 Great Taste</div><span class="art" aria-hidden="true">🍔</span></div>`;
 function openDrawer(){
   const nv = (k, ic, on) => `<button class="nv ${on ? 'on' : ''}" data-nav="${k}"><span>${ic}</span>${g(k)}</button>`;
   $('drawer').innerHTML = `<button class="x" data-nav="close" aria-label="Close">✕</button>${nv('your','🛒')}${nv('loy','🎁')}${nv('fb','⭐')}<hr>${nv('dine','🍽️', mode === 'dine')}${nv('take','🛍️', mode === 'take')}${nv('bill','🧾')}<hr><a class="nv" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(R ? R.name : '')}" target="_blank" rel="noopener"><span>📍</span><span>${g('find')}<small>${g('maps')}</small></span></a><hr><p>${g('thanks')} ♡</p>`;
   document.body.classList.add('dw');
 }
+function toTop(){ const c = document.querySelector('.chips'); if (!c) return; const y = $('list').offsetTop - c.offsetHeight - 110; if (scrollY > y) scrollTo(0, Math.max(0, y)); }
 function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 function setMode(m){ mode = m; localStorage.setItem('df_type_' + R.id, m); if (!orderId) renderMenu(); }
 async function showOrder(sel, miss){
@@ -396,16 +398,17 @@ $('shade').onclick = () => document.body.classList.remove('dw');
 function renderMenu(){
   const y = scrollY, cl = document.querySelector('.chips'), cx = cl ? cl.scrollLeft : 0;
   const rx = {}; document.querySelectorAll('.rail').forEach(r => rx[r.dataset.rail] = r.scrollLeft);
-  const chips = `<button class="chip ${activeCat==='all'?'on':''}" data-cat="all">▦ ${esc(t('all'))}</button>` +
-    cats.map(c => `<button class="chip ${activeCat===c.id?'on':''}" data-cat="${c.id}">${icon(c.name)} ${esc(c.name)}</button>`).join('') +
-    `<button class="chip ${vegOnly?'on':''}" data-veg="1">🟢 ${esc(t('veg'))}</button>`;
+  const chips = cico('all', t('all'), '🍽️') + cats.map(c => cico(c.id, c.name, catIcon(c))).join('');
   const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +items.find(m => m.id === id).price, 0);
   const count = Object.values(cart).reduce((a,b) => a + b, 0);
   $('app').innerHTML = `
-    ${headHTML(`<div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div>${otypeHTML()}<div class="chips">${chips}</div>`)}
+    ${headHTML('')}
+    <div class="topbar"><div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div>${langIc()}${topBtns()}</div>
+    ${otypeHTML()}
     ${banners.length ? bannerHTML() : defHero()}
-    <div id="list" class="wrap ${enter ? 'enter' : ''}">${listHTML()}</div>
-    `;
+    <div class="chips">${chips}</div>
+    <button class="vegf ${vegOnly ? 'on' : ''}" data-veg="1">🟢 ${esc(t('veg'))}</button>
+    <div id="list" class="wrap ${enter ? 'enter' : ''}">${listHTML()}</div>`;
   justAdded = false;
   const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
   if (enter) { const on = document.querySelector('.chip.on'); if (on && !calm) on.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.22)', offset: .45 }, { transform: 'scale(.95)', offset: .72 }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
@@ -426,7 +429,7 @@ function dish(m, i){
 /* dish glides to the cart bar along a real arc (quadratic curve) */
 function fly(from){
   if (calm || !from) return;
-  const a = from.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = innerWidth - 74, y1 = 28, cx = (x0 + x1) / 2, cy = Math.max(20, Math.min(y0, y1) - 80);
+  const a = from.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, to = document.querySelector('.cartbtn')?.getBoundingClientRect(), x1 = to ? to.left + 20 : innerWidth - 74, y1 = to ? to.top + 20 : 28, cx = (x0 + x1) / 2, cy = Math.max(20, Math.min(y0, y1) - 80);
   const d = document.createElement('div'); d.className = 'fly'; document.body.appendChild(d);
   const kf = [];
   for (let i = 0; i <= 18; i++) { const u = i / 18, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, k = 1 - e;
@@ -450,7 +453,7 @@ let io;
 function stage(){
   if (io) io.disconnect(); if (calm || !('IntersectionObserver' in window)) return;
   io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('focus', e.isIntersecting)), { rootMargin: '-22% 0px -34% 0px' });
-  document.querySelectorAll('.dish').forEach(d => io.observe(d)); document.body.classList.add('staging');
+  document.querySelectorAll('.dish').forEach(d => io.observe(d));
 }
 function addItem(id, el){ fly(el); cart[id] = (cart[id] || 0) + 1; justAdded = true; renderMenu(); feedback(id, true); }
 function decItem(id){ cart[id] = (cart[id] || 1) - 1; if (cart[id] <= 0) delete cart[id]; renderMenu(); feedback(id, false); }
@@ -544,7 +547,7 @@ async function track(){
     const cancelH = o.status === 'pending' ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
     const upi = o.payment_status !== 'paid' && R.upi_id && o.status !== 'cancelled'
       ? `<a class="btn plain" style="margin-top:12px" href="${esc('upi://pay?pa=' + encodeURIComponent(R.upi_id) + '&pn=' + encodeURIComponent(R.name) + '&am=' + Number(o.total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order ' + (T ? 'Table ' + T.label : '')))}">${esc(t('payWith', { a: Number(o.total).toFixed(2) }))}</a><div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">${esc(t('afterPay'))}</div>` : '';
-    $('app').innerHTML = `${headHTML('')}
+    $('app').innerHTML = `${headHTML(langIc() + topBtns())}
       <div class="wrap">
       <div class="hero">${o.status === 'cancelled' ? '' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
         <h2>${h[0]}</h2><p>${h[1]}</p></div>
@@ -568,7 +571,7 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('button, a, .dish'); if (!el) return; const d = el.dataset;
   if (d.openlang) openLang();
   if (d.lang) { setLang(d.lang); $('sheet').classList.remove('show'); lastKey = null; if (R) { if (orderId) track(); else { enter = true; renderMenu(); } } }
-  if (d.cat) { activeCat = d.cat === 'all' ? 'all' : d.cat; enter = true; renderMenu(); scrollTo(0, 0); }
+  if (d.cat) { activeCat = d.cat === 'all' ? 'all' : d.cat; enter = true; renderMenu(); toTop(); }
   if (d.veg) { vegOnly = !vegOnly; enter = true; renderMenu(); }
   if (d.drawer) openDrawer();
   if (d.nav) nav(d.nav);
