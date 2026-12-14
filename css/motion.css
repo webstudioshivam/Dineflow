@@ -5,13 +5,13 @@
 /* ambient aurora + scroll progress */
 .mo-aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .mo-aurora i{position:absolute;border-radius:50%;width:56vmax;height:56vmax;translate:calc(var(--px,0)*38px) calc(var(--py,0)*38px);transition:translate .9s var(--mo-snap)}
-.mo-aurora i:nth-child(1){left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(226,55,68,.20),transparent 66%);animation:moDrift1 22s ease-in-out infinite alternate}
+.mo-aurora i:nth-child(1){left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(21,83,214,.20),transparent 66%);animation:moDrift1 22s ease-in-out infinite alternate}
 .mo-aurora i:nth-child(2){right:-24vmax;top:18vh;background:radial-gradient(circle,rgba(0,0,0,.34),transparent 66%);animation:moDrift2 27s ease-in-out infinite alternate}
 .mo-aurora i:nth-child(3){left:12vw;bottom:-34vmax;background:radial-gradient(circle,rgba(0,0,0,.16),transparent 66%);animation:moDrift3 31s ease-in-out infinite alternate}
 @keyframes moDrift1{to{transform:translate(14vmax,10vmax) scale(1.18)}}
 @keyframes moDrift2{to{transform:translate(-12vmax,-8vmax) scale(.9) rotate(30deg)}}
 @keyframes moDrift3{to{transform:translate(10vmax,-14vmax) scale(1.25)}}
-.mo-prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#E23744,#ffb04d,#E23744);box-shadow:0 0 10px rgba(226,55,68,.7)}
+.mo-prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#1553D6,#2F7BFF,#1553D6);box-shadow:0 0 10px rgba(21,83,214,.7)}
 
 /* page-to-page cross-fade (Chromium/Safari; ignored elsewhere) */
 @view-transition{navigation:auto}
@@ -53,7 +53,7 @@
 .btn.mo-host::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%)}
 .btn.mo-host:not(.ghost):not(.plain):hover::before{transform:translateX(130%);transition:transform .75s var(--mo-snap)}
 .mo-rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:moRip .6s ease-out forwards}
-.btn.ghost .mo-rip{background:rgba(226,55,68,.3)}
+.btn.ghost .mo-rip{background:rgba(21,83,214,.3)}
 @keyframes moRip{to{transform:scale(1);opacity:0}}
 
 /* inputs, nav, logo, status */
@@ -68,7 +68,7 @@ input:focus,select:focus,textarea:focus{transform:translateY(-2px)}
 .tag.u{animation:moUrg 1.4s ease-in-out infinite}
 @keyframes moUrg{50%{transform:scale(1.09)}}
 .o.new{animation:moGlow 1.8s ease-in-out infinite}
-@keyframes moGlow{50%{box-shadow:0 0 0 5px rgba(226,55,68,.12),0 0 26px rgba(226,55,68,.5)}}
+@keyframes moGlow{50%{box-shadow:0 0 0 5px rgba(21,83,214,.12),0 0 26px rgba(21,83,214,.5)}}
 .col h3 span{display:inline-block}
 
 @media(prefers-reduced-motion:reduce){.mo-aurora,.mo-prog{display:none}.mo-in,.mo-c,.logo .lg,#live,#lv,.tag.u,.o.new,.df-app .nav a.on{animation:none!important}.mo-tilt{transform:none!important}}
