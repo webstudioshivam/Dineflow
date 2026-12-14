@@ -34,6 +34,14 @@
   <h2 data-i18n="nav_menu">Menu</h2>
 
   <div class="panel">
+    <b>Offer banners (menu page slider)</b>
+    <p style="color:var(--muted);font-size:14px;margin:6px 0">Add at least 4 wide (16:9) photos, up to 8. They slide automatically.</p>
+    <button type="button" class="btn sm ghost" id="banBtn">📷 Upload images</button><input type="file" id="banFile" accept="image/*" multiple hidden>
+    <div class="msg" id="banMsg"></div>
+    <div id="banList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px"></div>
+  </div>
+
+  <div class="panel">
     <b data-i18n="m_cats">Categories</b>
     <form id="catForm" class="row" style="margin-top:10px;align-items:flex-end">
       <input id="catName" data-i18n-ph="m_catPh" placeholder="e.g. Starters, Main Course" required maxlength="40">
@@ -145,7 +153,38 @@ document.addEventListener('click', async e => {
   }
 });
 
-adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); } });
+let banners = [];
+const banSay = (m, c) => { $('banMsg').textContent = m; $('banMsg').className = 'msg ' + (c || ''); };
+async function loadBanners(){
+  const { data, error } = await dfClient.from('menu_banners').select('id,image_url').eq('restaurant_id', R.id).order('created_at');
+  if (error) return banSay('Run supabase-banners.sql in Supabase first. (' + error.message + ')', 'err');
+  banners = data;
+  $('banList').innerHTML = data.map(b => `<div><img src="${esc(b.image_url)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px"><button type="button" class="btn sm danger" data-delban="${b.id}">${esc(tr('m_delete'))}</button></div>`).join('');
+}
+$('banBtn').onclick = () => $('banFile').click();
+$('banFile').onchange = async () => {
+  const files = [...$('banFile').files].slice(0, 8 - banners.length);
+  if (!files.length) { $('banFile').value = ''; return banSay('Maximum 8 banners. Delete one first.', 'err'); }
+  $('banBtn').disabled = true;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      banSay(`Uploading ${i + 1}/${files.length}…`);
+      const image_url = await dfUpload(files[i], R.id);
+      const { error } = await dfClient.from('menu_banners').insert({ restaurant_id: R.id, image_url });
+      if (error) throw error;
+    }
+    banSay('✓ Uploaded', 'ok');
+  } catch (e) { banSay(e.message || 'Upload failed', 'err'); }
+  $('banBtn').disabled = false; $('banFile').value = ''; loadBanners();
+};
+document.addEventListener('click', async e => {
+  const id = e.target.dataset.delban; if (!id || !confirm('Delete this banner?')) return;
+  const { error } = await dfClient.from('menu_banners').delete().eq('id', id);
+  if (error) return banSay(error.message, 'err');
+  loadBanners();
+});
+
+adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); loadBanners(); } });
 </script>
 
 </body></html>

@@ -152,6 +152,31 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 .card.billbox{border-style:solid}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.staging .dish{opacity:1;transform:none}}
 </style>
+<style id="home">
+.search{position:relative;margin-top:12px}
+.search input{width:100%;border:1px solid #B88A38;background:var(--card);color:var(--text);border-radius:14px;padding:12px 14px 12px 42px;font:inherit;font-size:16px}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px}
+.banner{margin:14px 16px 0;position:relative}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.track::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;background:var(--card)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:width .2s}
+.dots i.on{width:20px;background:var(--accent)}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.sec button{background:none;border:0;color:var(--accent-t);font:700 14px var(--body);cursor:pointer;padding:8px 0}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -16px;padding:8px 16px 14px;scroll-padding:0 16px}
+.pc{flex:0 0 158px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column}
+.pc .open{background:none;border:0;text-align:left;color:var(--text);cursor:pointer;flex:1}
+.pc .ph,.big{width:100%;aspect-ratio:1;border-radius:13px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#3a2a1c,#221810);color:var(--accent);font:700 40px var(--display)}
+.pc b.n{display:flex;gap:6px;font:700 15px/1.2 var(--display);margin-top:8px}
+.pc .pr{gap:4px;padding-top:8px}.pc .add{padding:6px 14px}.pc .qty button{width:26px;height:28px}
+.dish[data-open]{cursor:pointer}
+.big{aspect-ratio:4/3;margin-bottom:14px}
+.sheet h2 .dot{display:inline-block;margin-right:8px}
+.info{color:var(--muted);margin:8px 0}
+</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#D1A450">
 <meta name="application-name" content="CaffCrew">
@@ -201,6 +226,8 @@ async function init(){
     dfClient.from('menu_items').select('*').eq('restaurant_id', R.id).eq('is_available', true).order('name')
   ]);
   cats = c.data || []; items = i.data || [];
+  const b = await dfClient.from('menu_banners').select('image_url').eq('restaurant_id', R.id).order('created_at');
+  banners = (b.data || []).map(x => x.image_url);
   const saved = localStorage.getItem('df_order_' + R.id);
   if (saved) { orderId = saved; return track(); }
   renderMenu();
@@ -211,30 +238,84 @@ function openLang(){
 }
 function fail(m){ $('app').innerHTML = `<div class="center">${esc(m)}</div>`; }
 
+/* ===== home: search, offer slider, category rails, product details ===== */
+let query = '', banners = [], slide = 0, slideTimer, holdUntil = 0;
+const L2 = { en: { search: 'Search dishes…', see: 'See all', none: 'No dish found', cat: 'Category' }, hi: { search: 'डिश खोजें…', see: 'सभी देखें', none: 'कोई डिश नहीं मिली', cat: 'श्रेणी' } };
+const tx = k => (L2[dfLang()] || L2.en)[k];
+const ph = (m, cls) => m.image_url ? `<img class="${cls}" src="${esc(m.image_url)}" alt="" loading="lazy">` : `<div class="${cls}">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</div>`;
+const priceRow = (m, pre = '') => { const q = cart[m.id] || 0; return `<div class="pr"><b>₹${esc(m.price)}</b>${q ? `<div class="qty"><button data-${pre}dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-${pre}inc="${m.id}" aria-label="Add one">+</button></div>` : `<button class="add" data-${pre}inc="${m.id}">${esc(t('add'))}</button>`}</div>`; };
+const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph(m, 'ph')}<b class="n"><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</b></button>${priceRow(m)}</div>`;
+function listHTML(){
+  const q = query.trim().toLowerCase();
+  const catName = id => (cats.find(c => c.id === id) || {}).name || '';
+  const vis = items.filter(m => (!vegOnly || m.is_veg) && (!q || [m.name, m.description, catName(m.category_id)].join(' ').toLowerCase().includes(q)));
+  const groups = [...cats.map(c => ({ id: c.id, name: c.name })), { id: null, name: t('other') }]
+    .map(g => ({ ...g, key: g.id || 'other', list: vis.filter(m => (m.category_id || null) === g.id) }))
+    .filter(g => g.list.length && (q || activeCat === 'all' || activeCat === g.key));
+  if (!groups.length) return `<div class="center">${esc(q ? tx('none') : t('empty'))}</div>`;
+  const rails = !q && activeCat === 'all';
+  return groups.map(g => rails
+    ? `<div class="sec"><div class="cat">${esc(g.name)}</div><button data-cat="${g.key}">${esc(tx('see'))}</button></div><div class="rail" data-rail="${g.key}">${g.list.map(card).join('')}</div>`
+    : `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('');
+}
+const showBanner = () => banners.length && !query.trim() && activeCat === 'all';
+function bannerHTML(){
+  if (!banners.length) return '';
+  return `<div class="banner" id="banner" ${showBanner() ? '' : 'hidden'}><div class="track" id="track">${banners.map(u => `<img src="${esc(u)}" alt="Offer">`).join('')}</div>${banners.length > 1 ? `<div class="dots">${banners.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+}
+function startSlider(){
+  clearInterval(slideTimer);
+  const tr = $('track'); if (!tr || banners.length < 2) return;
+  tr.scrollLeft = slide * tr.clientWidth;
+  tr.onscroll = () => { if (!tr.clientWidth) return; slide = Math.round(tr.scrollLeft / tr.clientWidth); document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === slide)); };
+  tr.ontouchstart = tr.onpointerdown = () => holdUntil = Date.now() + 6000;
+  slideTimer = setInterval(() => {
+    if (!tr.isConnected) return clearInterval(slideTimer);
+    if (calm || document.hidden || Date.now() < holdUntil || !tr.clientWidth) return;
+    tr.scrollTo({ left: ((slide + 1) % banners.length) * tr.clientWidth, behavior: 'smooth' });
+  }, 3500);
+}
+let detailId = null;
+function paintDetail(){
+  const m = items.find(x => x.id === detailId); if (!m) return;
+  const c = cats.find(x => x.id === m.category_id);
+  $('sheetIn').innerHTML = `${ph(m, 'big')}<h2><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</h2>
+    ${c ? `<div class="info">${esc(tx('cat'))}: ${esc(c.name)}</div>` : ''}${m.description ? `<p>${esc(m.description)}</p>` : ''}
+    ${(m.allergens || []).length ? `<p class="info">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</p>` : ''}
+    <div style="margin:14px 0">${priceRow(m, 'd')}</div><button class="btn plain ghost" data-close="1">${esc(t('back'))}</button>`;
+}
+function openDetail(id){ detailId = id; paintDetail(); $('sheet').classList.add('show'); $('sheetIn').scrollTop = 0; }
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  query = e.target.value; $('list').innerHTML = listHTML();
+  if ($('banner')) $('banner').hidden = !showBanner();
+  stage();
+});
+
 function renderMenu(){
   const y = scrollY, cl = document.querySelector('.chips'), cx = cl ? cl.scrollLeft : 0;
-  const vis = items.filter(m => (!vegOnly || m.is_veg));
-  const groups = [...cats.map(c => ({ id: c.id, name: c.name })), { id: null, name: t('other') }]
-    .map(g => ({ ...g, list: vis.filter(m => (m.category_id || null) === g.id) })).filter(g => g.list.length && (activeCat === 'all' || activeCat === g.id));
+  const rx = {}; document.querySelectorAll('.rail').forEach(r => rx[r.dataset.rail] = r.scrollLeft);
   const chips = `<button class="chip ${activeCat==='all'?'on':''}" data-cat="all">${esc(t('all'))}</button>` +
     cats.map(c => `<button class="chip ${activeCat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('') +
     `<button class="chip ${vegOnly?'on':''}" data-veg="1">🟢 ${esc(t('veg'))}</button>`;
   const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +items.find(m => m.id === id).price, 0);
   const count = Object.values(cart).reduce((a,b) => a + b, 0);
   $('app').innerHTML = `
-    <header>${R.logo_url ? `<img class="rlg" src="${esc(R.logo_url)}" alt="">` : ''}<img class="olg" src="icons/logo-96.png" alt="CaffCrew" width="32" height="32"><h1>${esc(R.name)}</h1>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}${langBtn()}<div class="chips">${chips}</div></header>
-    <div class="wrap ${enter ? 'enter' : ''}">${groups.map(g => `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('') || `<div class="center">${esc(t('empty'))}</div>`}</div>
+    <header>${R.logo_url ? `<img class="rlg" src="${esc(R.logo_url)}" alt="">` : ''}<img class="olg" src="icons/logo-96.png" alt="CaffCrew" width="32" height="32"><h1>${esc(R.name)}</h1>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}${langBtn()}<div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div><div class="chips">${chips}</div></header>
+    ${bannerHTML()}
+    <div id="list" class="wrap ${enter ? 'enter' : ''}">${listHTML()}</div>
     ${count ? `<div class="bar ${justAdded ? 'bump' : ''}"><button class="btn" data-cart="1"><span>${esc(t(count === 1 ? 'item1' : 'items', { n: count }))}</span><span>${esc(t('cart'))} · ₹${total.toFixed(2)}</span></button></div>` : ''}`;
   justAdded = false;
   const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
   if (enter) { const on = document.querySelector('.chip.on'); if (on && !calm) on.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.22)', offset: .45 }, { transform: 'scale(.95)', offset: .72 }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
   else scrollTo(0, y);
-  enter = false; stage();
+  document.querySelectorAll('.rail').forEach(r => r.scrollLeft = rx[r.dataset.rail] || 0);
+  enter = false; stage(); startSlider();
 }
 function dish(m, i){
   const q = cart[m.id] || 0;
   const thumb = m.image_url ? `<img class="thumb" src="${esc(m.image_url)}" alt="" loading="lazy">` : `<div class="thumb">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</div>`;
-  return `<div class="dish" data-id="${m.id}" style="--i:${Math.min(i, 9)}">${thumb}
+  return `<div class="dish" data-id="${m.id}" data-open="${m.id}" style="--i:${Math.min(i, 9)}">${thumb}
     <div class="in"><h3><span class="dot ${m.is_veg?'veg':'nv'}"></span>${esc(m.name)}</h3>
     ${m.description ? `<p>${esc(m.description)}</p>` : ''}
     ${(m.allergens||[]).length ? `<div class="al">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</div>` : ''}
@@ -382,11 +463,15 @@ async function track(){
 }
 
 document.addEventListener('click', async e => {
-  const el = e.target.closest('button, a'); if (!el) return; const d = el.dataset;
+  if (e.target === $('sheet')) return $('sheet').classList.remove('show');
+  const el = e.target.closest('button, a, .dish'); if (!el) return; const d = el.dataset;
   if (d.openlang) openLang();
   if (d.lang) { setLang(d.lang); $('sheet').classList.remove('show'); lastKey = null; if (R) { if (orderId) track(); else { enter = true; renderMenu(); } } }
   if (d.cat) { activeCat = d.cat === 'all' ? 'all' : d.cat; enter = true; renderMenu(); scrollTo(0, 0); }
   if (d.veg) { vegOnly = !vegOnly; enter = true; renderMenu(); }
+  if (d.open) openDetail(d.open);
+  if (d.dinc) { addItem(d.dinc, el); paintDetail(); }
+  if (d.ddec) { decItem(d.ddec); paintDetail(); }
   if (d.inc) addItem(d.inc, el);
   if (d.dec) decItem(d.dec);
   if (d.cart) openCart();
