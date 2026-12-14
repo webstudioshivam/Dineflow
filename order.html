@@ -177,6 +177,59 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 .sheet h2 .dot{display:inline-block;margin-right:8px}
 .info{color:var(--muted);margin:8px 0}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style id="gold">
+body.df-order{--bg:#FDF8F0;--card:#FFFDF9;--line:#EFE0C4;--text:#17120C;--muted:#5F574C;--accent:#E8AE38;--accent-t:#A96C0C;--display:"Source Serif 4",Georgia,serif;--body:"Source Serif 4",Georgia,serif;--gold:linear-gradient(135deg,#FFE29A,#EAB03C 55%,#C8881A);
+  background:linear-gradient(120deg,#fffdf9,#fbf3e6 45%,#fffdf9 70%,#f8eedd);color:var(--text);font-family:var(--body);padding-bottom:110px}
+body.df-order header{position:relative;background:none;border:0;backdrop-filter:none;padding:14px 14px 4px}
+.df-order .brandrow{display:flex;align-items:center;gap:10px;min-height:66px;padding-top:36px}
+.df-order .dots3{position:absolute;left:12px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--gold);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #c8881a55}
+.df-order .brandrow .lg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #E8C170;background:#fff;box-shadow:0 4px 14px #c8881a33;flex:none}
+.df-order header h1{font-size:clamp(23px,6.4vw,40px);text-shadow:none;font-weight:700}
+.tag{font:600 clamp(16px,4.2vw,23px) "Dancing Script",cursive;color:var(--accent-t)}
+.df-order header .lgb,.df-order #loyPill{display:none}
+body.df-order select.lgs.lgf{position:absolute;top:12px;right:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:99px;box-shadow:0 3px 10px #0001;margin:0}
+.df-order .search input{border:1px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 4px 14px #7a551018}
+.otype{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.otype button{position:relative;overflow:hidden;border:1.5px solid #fff;padding:13px 6px;font:700 17px var(--display);color:var(--text);cursor:pointer;
+  clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);background:linear-gradient(115deg,#fff 0 18%,#f3e8d4 19% 34%,#fffaf0 35% 62%,#eddfc6 63% 74%,#fff 75%);filter:drop-shadow(0 3px 5px #7a551030)}
+.otype button.on{background:linear-gradient(115deg,#fff1c4 0 18%,#eebc52 19% 34%,#ffe6a3 35% 62%,#e2a631 63% 74%,#ffedb8 75%)}
+.df-order .chip{display:flex;align-items:center;gap:5px;background:#fff;border-color:var(--line);box-shadow:0 3px 8px #7a551014;font-family:var(--display);font-weight:600}
+.df-order .chip.on{background:var(--gold);border-color:#d69a2c}
+.hero-d{margin:12px 14px 0;border-radius:18px;padding:18px;position:relative;overflow:hidden;background:linear-gradient(100deg,#fffaf0 40%,#f3c96c);border:1px solid var(--line);box-shadow:0 8px 20px #7a551022}
+.hero-d small{display:block;font-weight:600;font-size:11px}
+.hero-d h2{font-size:clamp(25px,7vw,44px);font-style:italic;line-height:1.05;margin-top:6px}
+.hero-d em{display:block;font:700 clamp(30px,8.5vw,52px) "Dancing Script",cursive;color:#d18a0c}
+.hero-d button{margin-top:8px;background:var(--gold);border:0;border-radius:99px;padding:9px 22px;font:700 15px var(--display);cursor:pointer}
+.hero-d .art{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:clamp(70px,22vw,150px);filter:drop-shadow(0 10px 10px #0003)}
+.hero-d .feat{margin-top:12px;font-size:11.5px;font-weight:600}
+.df-order .banner{margin-top:12px}.df-order .track img{aspect-ratio:2.1/1}
+.df-order .sec{align-items:center;margin-top:18px}
+.df-order .sec .cat,.df-order .wrap .cat{display:flex;align-items:center;gap:8px;flex:1;margin:0;font:700 clamp(22px,6vw,32px) var(--display);color:var(--text);text-shadow:none}
+.df-order .sec .cat::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d99a1e,transparent)}
+.df-order .sec button{border:1px solid #E2B452;border-radius:99px;background:#fff;padding:6px 14px;white-space:nowrap}
+.df-order .pc{flex:0 0 clamp(136px,31%,220px);padding:0;overflow:hidden;border-radius:14px;box-shadow:0 5px 14px #7a55101c}
+.df-order .pc .open{padding:0}.df-order .pc .ph{aspect-ratio:1.35;border-radius:0}
+.df-order .pc b.n,.df-order .pc .sub{padding:0 8px}
+.pc .sub{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.df-order .pc .pr{padding:6px 8px 8px}
+.df-order .add,.df-order .qty{background:var(--gold);border:0;color:var(--text);border-radius:9px}
+.df-order .pc .add{padding:7px 10px;font-size:13px}
+.df-order .dish{border-radius:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#3a2410,#1c1006);border-top:3px solid #E8AE38;border-radius:22px 22px 0 0;color:#fff}
+.foot button,.foot .fu{background:none;border:0;color:#fff;text-align:left;font:700 14px var(--display);flex:1;min-width:0;cursor:pointer}
+.foot small{display:block;font-weight:400;font-size:12px;color:#e9dcc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot a{background:var(--gold);color:#1c1006;text-decoration:none;font:700 13px var(--display);padding:11px 12px;border-radius:99px;white-space:nowrap}
+.shade{position:fixed;inset:0;background:#0007;z-index:19;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer{position:fixed;top:0;bottom:0;left:0;z-index:20;width:min(78vw,280px);overflow:auto;padding:14px 12px;background:linear-gradient(160deg,#fffdf8,#fbf0dc);border-right:3px solid #E8AE38;border-radius:0 26px 26px 0;transform:translateX(-105%);visibility:hidden;transition:transform .28s,visibility .28s}
+body.dw .drawer{transform:none;visibility:visible}body.dw .shade{opacity:1;pointer-events:auto}
+.drawer .x{display:block;margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:#A96C0C;color:#fff;font-size:16px}
+.drawer .nv{display:flex;gap:14px;width:100%;background:none;border:0;border-radius:99px;padding:14px;font:600 18px var(--body);color:var(--text);text-align:left;cursor:pointer}
+.drawer .nv.on{background:var(--gold)}
+.drawer hr{border:0;border-top:1px solid #d9b56a;margin:12px 8px}
+.drawer p{text-align:center;font:700 24px "Dancing Script",cursive;color:var(--accent-t);margin-top:18px}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:40;background:#2b1b0c;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:14px}
+</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#D1A450">
 <meta name="application-name" content="CaffCrew">
@@ -196,6 +249,7 @@ header h1{text-shadow:1px 1px 0 #b88a38,2px 2px 0 #a97d30,3px 3px 0 rgba(90,38,0
 </head><body class="df-order">
 
 <div id="app"><div class="sk"><i></i><i></i><i></i><i></i></div></div>
+<div class="shade" id="shade"></div><nav class="drawer" id="drawer" aria-label="Menu"></nav>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -216,7 +270,7 @@ async function init(){
   let { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme').eq('slug', slug).eq('is_active', true).maybeSingle();
   if (re) ({ data: r } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id').eq('slug', slug).eq('is_active', true).maybeSingle());
   if (!r) return fail(t('closed'));
-  R = r; document.title = R.name + ' – Menu';
+  R = r; mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
   try { window.Loyalty && Loyalty.start(R); } catch (e) {}
   if (R.menu_theme === 'light') { const st = document.documentElement.style; [['--bg','#FFF5E1'],['--card','#FFFAEE'],['--line','#E2CD9F'],['--text','#2B1D0E'],['--muted','#6B5436']].forEach(([k,v]) => st.setProperty(k, v)); }
   if (R.brand_color && /^#[0-9a-fA-F]{6}$/.test(R.brand_color)) document.documentElement.style.setProperty('--accent', R.brand_color);
@@ -244,7 +298,7 @@ const L2 = { en: { search: 'Search dishes…', see: 'See all', none: 'No dish fo
 const tx = k => (L2[dfLang()] || L2.en)[k];
 const ph = (m, cls) => m.image_url ? `<img class="${cls}" src="${esc(m.image_url)}" alt="" loading="lazy">` : `<div class="${cls}">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</div>`;
 const priceRow = (m, pre = '') => { const q = cart[m.id] || 0; return `<div class="pr"><b>₹${esc(m.price)}</b>${q ? `<div class="qty"><button data-${pre}dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-${pre}inc="${m.id}" aria-label="Add one">+</button></div>` : `<button class="add" data-${pre}inc="${m.id}">${esc(t('add'))}</button>`}</div>`; };
-const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph(m, 'ph')}<b class="n"><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</b></button>${priceRow(m)}</div>`;
+const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph(m, 'ph')}<b class="n"><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</b><span class="sub">${esc(m.description || '')}</span></button>${priceRow(m)}</div>`;
 function listHTML(){
   const q = query.trim().toLowerCase();
   const catName = id => (cats.find(c => c.id === id) || {}).name || '';
@@ -255,7 +309,7 @@ function listHTML(){
   if (!groups.length) return `<div class="center">${esc(q ? tx('none') : t('empty'))}</div>`;
   const rails = !q && activeCat === 'all';
   return groups.map(g => rails
-    ? `<div class="sec"><div class="cat">${esc(g.name)}</div><button data-cat="${g.key}">${esc(tx('see'))}</button></div><div class="rail" data-rail="${g.key}">${g.list.map(card).join('')}</div>`
+    ? `<div class="sec"><div class="cat">${icon(g.name)} ${esc(g.name)}</div><button data-cat="${g.key}">${esc(tx('see'))} →</button></div><div class="rail" data-rail="${g.key}">${g.list.map(card).join('')}</div>`
     : `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('');
 }
 const showBanner = () => banners.length && !query.trim() && activeCat === 'all';
@@ -292,19 +346,57 @@ document.addEventListener('input', e => {
   stage();
 });
 
+/* ===== gold theme: header, order type, side drawer, footer ===== */
+let mode = 'dine';
+const G = { en: { your: 'Your Order', loy: 'Loyalty Card', fb: 'Your Feedback', dine: 'Dine In', take: 'Take Away', bill: 'Your Bill', thanks: 'Thank you for visiting', items: 'items', find: 'Find Us', maps: 'Open in Maps', noLoy: 'Loyalty card is not available here yet', noBill: 'Place an order first', noFb: 'You can give feedback once your order is ready', now: 'Order Now' },
+  hi: { your: 'आपका ऑर्डर', loy: 'लॉयल्टी कार्ड', fb: 'आपका फ़ीडबैक', dine: 'यहीं खाएँ', take: 'पैक करवाएँ', bill: 'आपका बिल', thanks: 'आने के लिए धन्यवाद', items: 'आइटम', find: 'हमें खोजें', maps: 'मैप में खोलें', noLoy: 'लॉयल्टी कार्ड अभी उपलब्ध नहीं है', noBill: 'पहले ऑर्डर करें', noFb: 'ऑर्डर तैयार होने के बाद फ़ीडबैक दें', now: 'अभी ऑर्डर करें' } };
+const g = k => (G[dfLang()] || G.en)[k];
+const icon = n => [[/burger/i,'🍔'],[/pizza/i,'🍕'],[/dessert|sweet|cake|ice/i,'🍰'],[/drink|bever|shake|juice/i,'🥤'],[/coffee|tea|chai/i,'☕'],[/snack|fries|starter/i,'🍟']].find(x => x[0].test(n))?.[1] || '🍽️';
+const headHTML = extra => `<header><button class="dots3" data-drawer="1" aria-label="Menu">⋮</button><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1><div class="tag">Good Food • Good Mood</div>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}</div></div>${langBtn()}${extra}</header>`;
+const otypeHTML = () => `<div class="otype">${['dine','take'].map(m => `<button class="${mode === m ? 'on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">${m === 'dine' ? '🍽️' : '🛍️'} ${g(m)}${mode === m ? ' ✓' : ''}</button>`).join('')}</div>`;
+const defHero = () => `<div class="hero-d" id="banner" ${!query.trim() && activeCat === 'all' ? '' : 'hidden'}><small>WELCOME TO ${esc(R.name.toUpperCase())}</small><h2>Delicious Food<em>Always Fresh</em></h2><button data-ordernow="1">${g('now')} →</button><div class="feat">🛎️ Freshly Made &nbsp;|&nbsp; ⭐ Best Quality &nbsp;|&nbsp; 🤎 Great Taste</div><span class="art" aria-hidden="true">🍔</span></div>`;
+const footHTML = count => `<div class="foot"><button data-nav="your">🛍️ ${g('your')}<small>(${count} ${g('items')}) ›</small></button><div class="fu">📍 ${g('find')}<small>${esc(R.name)}</small></div><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(R.name)}" target="_blank" rel="noopener">➤ ${g('maps')}</a></div>`;
+function openDrawer(){
+  const nv = (k, ic, on) => `<button class="nv ${on ? 'on' : ''}" data-nav="${k}"><span>${ic}</span>${g(k)}</button>`;
+  $('drawer').innerHTML = `<button class="x" data-nav="close" aria-label="Close">✕</button>${nv('your','🛒')}${nv('loy','🎁')}${nv('fb','⭐')}<hr>${nv('dine','🍽️', mode === 'dine')}${nv('take','🛍️', mode === 'take')}${nv('bill','🧾')}<hr><p>${g('thanks')} ♡</p>`;
+  document.body.classList.add('dw');
+}
+function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function setMode(m){ mode = m; localStorage.setItem('df_type_' + R.id, m); if (!orderId) renderMenu(); }
+async function showOrder(sel, miss){
+  if (!orderId) {
+    let last = null; try { last = JSON.parse(localStorage.getItem('df_last_' + R.id) || 'null'); } catch (e) {}
+    if (!last) return toast(miss);
+    orderId = last.id; localStorage.setItem('df_order_' + R.id, last.id); localStorage.setItem('df_bill_' + R.id, last.bill);
+    await track();
+  }
+  const el = document.querySelector(sel); if (!el) return toast(miss);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function nav(k){
+  document.body.classList.remove('dw');
+  if (!R) return;
+  if (k === 'your') { if (orderId) scrollTo({ top: 0, behavior: 'smooth' }); else openCart(); }
+  if (k === 'loy') { if (window.Loyalty && $('loyPill')) Loyalty.open(); else toast(g('noLoy')); }
+  if (k === 'fb') showOrder('#stars', g('noFb'));
+  if (k === 'bill') showOrder('.billbox', g('noBill'));
+  if (k === 'dine' || k === 'take') { setMode(k); toast(g(k) + ' ✓'); }
+}
+$('shade').onclick = () => document.body.classList.remove('dw');
+
 function renderMenu(){
   const y = scrollY, cl = document.querySelector('.chips'), cx = cl ? cl.scrollLeft : 0;
   const rx = {}; document.querySelectorAll('.rail').forEach(r => rx[r.dataset.rail] = r.scrollLeft);
-  const chips = `<button class="chip ${activeCat==='all'?'on':''}" data-cat="all">${esc(t('all'))}</button>` +
-    cats.map(c => `<button class="chip ${activeCat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('') +
+  const chips = `<button class="chip ${activeCat==='all'?'on':''}" data-cat="all">▦ ${esc(t('all'))}</button>` +
+    cats.map(c => `<button class="chip ${activeCat===c.id?'on':''}" data-cat="${c.id}">${icon(c.name)} ${esc(c.name)}</button>`).join('') +
     `<button class="chip ${vegOnly?'on':''}" data-veg="1">🟢 ${esc(t('veg'))}</button>`;
   const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +items.find(m => m.id === id).price, 0);
   const count = Object.values(cart).reduce((a,b) => a + b, 0);
   $('app').innerHTML = `
-    <header>${R.logo_url ? `<img class="rlg" src="${esc(R.logo_url)}" alt="">` : ''}<img class="olg" src="icons/logo-96.png" alt="CaffCrew" width="32" height="32"><h1>${esc(R.name)}</h1>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}${langBtn()}<div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div><div class="chips">${chips}</div></header>
-    ${bannerHTML()}
+    ${headHTML(`<div class="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(query)}" placeholder="${esc(tx('search'))}" aria-label="${esc(tx('search'))}"></div>${otypeHTML()}<div class="chips">${chips}</div>`)}
+    ${banners.length ? bannerHTML() : defHero()}
     <div id="list" class="wrap ${enter ? 'enter' : ''}">${listHTML()}</div>
-    ${count ? `<div class="bar ${justAdded ? 'bump' : ''}"><button class="btn" data-cart="1"><span>${esc(t(count === 1 ? 'item1' : 'items', { n: count }))}</span><span>${esc(t('cart'))} · ₹${total.toFixed(2)}</span></button></div>` : ''}`;
+    ${footHTML(count)}`;
   justAdded = false;
   const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
   if (enter) { const on = document.querySelector('.chip.on'); if (on && !calm) on.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.22)', offset: .45 }, { transform: 'scale(.95)', offset: .72 }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
@@ -377,7 +469,7 @@ function cartHTML(){
   const rows = L.map(({ m, q }, i) => `<div class="cl" data-row="${m.id}" style="--i:${i}"><div class="cth">${th(m)}</div><div class="cn"><b>${esc(m.name)}</b><small>₹${esc(m.price)} each</small></div>
     <button class="rm" data-crm="${m.id}" aria-label="${esc(t('c_remove'))}">✕</button>
     <div class="qty"><button data-cdec="${m.id}" aria-label="−">−</button><span>${q}</span><button data-cinc="${m.id}" aria-label="+">+</button></div><div class="cp">₹${(q * m.price).toFixed(2)}</div></div>`).join('');
-  return `<div class="shh"><h2>${esc(t('yourOrder'))}</h2><button class="lnk" data-clear="1">${esc(t('c_clear'))}</button></div>${rows}
+  return `<div class="shh"><h2>${esc(t('yourOrder'))} · ${g(mode)}</h2><button class="lnk" data-clear="1">${esc(t('c_clear'))}</button></div>${rows}
     <button class="btn plain ghost" data-more="1" style="margin-top:12px">${esc(t('c_more'))}</button>
     <textarea id="note" rows="2" maxlength="300" placeholder="${esc(t('note'))}">${esc(cnote)}</textarea>
     <div class="cprow"><input id="cp" placeholder="${esc(t('coupon'))}" maxlength="20" autocapitalize="characters" autocomplete="off"><button type="button" class="btn plain ghost" id="cpApply">${esc(t('apply'))}</button></div><div class="msg" id="cpmsg"></div>
@@ -414,11 +506,11 @@ async function place(){
   const b = $('place'); b.disabled = true; b.classList.add('load'); $('cerr').textContent = '';
   const L = lines(), snap = { lines: L.map(l => ({ n: l.m.name, q: l.q, p: +l.m.price })), disc: coupon ? coupon.discount : 0, code: coupon ? coupon.code : '' };
   const payload = Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }));
-  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: $('note').value.trim() || null };
+  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: ((mode === 'take' ? '[TAKE AWAY] ' : '') + $('note').value.trim()).trim().slice(0, 300) || null };
   if (coupon) args.p_coupon = coupon.code;
   const { data, error } = await (window.Loyalty ? Loyalty.placeOrder(args) : dfClient.rpc('place_order', args));
   if (error) { $('cerr').textContent = error.message; b.disabled = false; b.classList.remove('load'); return; }
-  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); cart = {}; celebrate = true;
+  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); localStorage.setItem('df_last_' + R.id, JSON.stringify({ id: data, bill: JSON.stringify(snap) })); cart = {}; celebrate = true;
   try { window.Loyalty && Loyalty.afterOrder(orderId); } catch (e) {}
   $('sheet').classList.remove('show'); track();
 }
@@ -443,7 +535,7 @@ async function track(){
     const cancelH = o.status === 'pending' ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
     const upi = o.payment_status !== 'paid' && R.upi_id && o.status !== 'cancelled'
       ? `<a class="btn plain" style="margin-top:12px" href="${esc('upi://pay?pa=' + encodeURIComponent(R.upi_id) + '&pn=' + encodeURIComponent(R.name) + '&am=' + Number(o.total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order ' + (T ? 'Table ' + T.label : '')))}">${esc(t('payWith', { a: Number(o.total).toFixed(2) }))}</a><div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">${esc(t('afterPay'))}</div>` : '';
-    $('app').innerHTML = `<header>${R.logo_url ? `<img class="rlg" src="${esc(R.logo_url)}" alt="">` : ''}<img class="olg" src="icons/logo-96.png" alt="CaffCrew" width="32" height="32"><h1>${esc(R.name)}</h1>${T ? `<span class="tb">${esc(t('table', { l: T.label }))}</span>` : ''}${langBtn()}</header>
+    $('app').innerHTML = `${headHTML('')}
       <div class="wrap">
       <div class="hero">${o.status === 'cancelled' ? '' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
         <h2>${h[0]}</h2><p>${h[1]}</p></div>
@@ -469,6 +561,10 @@ document.addEventListener('click', async e => {
   if (d.lang) { setLang(d.lang); $('sheet').classList.remove('show'); lastKey = null; if (R) { if (orderId) track(); else { enter = true; renderMenu(); } } }
   if (d.cat) { activeCat = d.cat === 'all' ? 'all' : d.cat; enter = true; renderMenu(); scrollTo(0, 0); }
   if (d.veg) { vegOnly = !vegOnly; enter = true; renderMenu(); }
+  if (d.drawer) openDrawer();
+  if (d.nav) nav(d.nav);
+  if (d.mode) setMode(d.mode);
+  if (d.ordernow) $('list').scrollIntoView({ behavior: 'smooth' });
   if (d.open) openDetail(d.open);
   if (d.dinc) { addItem(d.dinc, el); paintDetail(); }
   if (d.ddec) { decItem(d.ddec); paintDetail(); }
