@@ -455,18 +455,21 @@ function backToMenu(){ activeCat = 'all'; query = ''; enter = true; $('sheet').c
 let billData = null;
 function downloadBill(){
   const b = billData; if (!b) return;
-  const W = 600, H = 300 + b.lines.length * 34, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const W = 600, H = 260 + b.rounds.reduce((n, r) => n + 90 + r.lines.length * 34, 0), cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
   const x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#111';
   let y = 44;
   const row = (l, r, size = 16, bold = false) => { x.font = `${bold ? 700 : 400} ${size}px sans-serif`; x.textAlign = 'left'; x.fillText(l, 30, y, r ? 400 : 540); if (r) { x.textAlign = 'right'; x.fillText(r, 570, y); } y += size + 18; };
   const line = () => { x.fillRect(30, y - 22, 540, 1); y += 6; };
-  const sub = b.lines.reduce((s, l) => s + l.q * l.p, 0), extra = b.total - (sub - b.disc);
-  row(R.name, '', 24, true); row(`Order #${String(b.id).slice(0, 8)}${T ? ' · Table ' + T.label : ''}`, '', 14); row(new Date(b.at || Date.now()).toLocaleString('en-IN'), '', 14); line();
-  b.lines.forEach(l => row(`${l.q} × ${l.n}`, '₹' + (l.q * l.p).toFixed(2))); line();
-  row('Subtotal', '₹' + sub.toFixed(2));
-  if (b.disc) row('Discount ' + b.code, '−₹' + Number(b.disc).toFixed(2));
-  if (Math.abs(extra) > .009) row('Taxes / adjustments', '₹' + extra.toFixed(2));
-  row('Total', '₹' + b.total.toFixed(2), 22, true); row(b.paid ? 'PAID' : 'Payment pending', '', 14);
+  row(R.name, '', 24, true); row(`Bill #${String(b.id).slice(0, 8)}${T ? ' · Table ' + T.label : ''}`, '', 14); row(new Date().toLocaleString('en-IN'), '', 14); line();
+  b.rounds.forEach((r, i) => {
+    const sub = r.lines.reduce((s, l) => s + l.q * l.p, 0), extra = r.total - (sub - r.disc);
+    row(`Order ${i + 1} · ${r.mode === 'take' ? 'Take Away' : 'Dine In'} · ${new Date(r.at).toLocaleTimeString('en-IN')}`, r.paid ? 'PAID' : 'UNPAID', 14, true);
+    r.lines.forEach(l => row(`${l.q} × ${l.n}`, '₹' + (l.q * l.p).toFixed(2)));
+    if (r.disc) row('Discount ' + r.code, '−₹' + Number(r.disc).toFixed(2));
+    if (Math.abs(extra) > .009) row('Taxes / adjustments', '₹' + extra.toFixed(2));
+    line();
+  });
+  row('Grand Total', '₹' + b.total.toFixed(2), 22, true); row(b.due ? 'Amount due: ₹' + b.due.toFixed(2) : 'PAID', '', 14);
   const img = atob(cv.toDataURL('image/jpeg', .92).split(',')[1]), body = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
   const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,
     `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n${img}\nendstream`, `<</Length ${body.length}>>\nstream\n${body}\nendstream`];
@@ -520,7 +523,7 @@ async function showOrder(sel, miss){
 function nav(k){
   document.body.classList.remove('dw');
   if (!R) return;
-  if (k === 'your') { if (tracking) scrollTo({ top: 0, behavior: 'smooth' }); else if (!cartCount() && orderId) track(); else openCart(); }
+  if (k === 'your') { if (cartCount() || getRounds().length || !orderId) openCart(); else track(); }
   if (k === 'loy') { if (window.Loyalty && $('loyPill')) Loyalty.open(); else toast(g('noLoy')); }
   if (k === 'fb') showOrder('#stars', g('noFb'));
   if (k === 'bill') showOrder('.billbox', g('noBill'));
@@ -601,6 +604,32 @@ function burst(){
   }
 }
 
+/* ===== one visit = one bill: every order (round) is kept here until the guest closes the bill ===== */
+let payMethod = '', roundStat = {};
+const P2 = { en: { how: 'Choose how to pay', upi: 'UPI (online)', counter: 'Pay at counter', pick: 'Select a payment option first', go: 'Continue to payment', wait: 'Payment pending', waitC: 'Pay at the counter and show this order number. Your order is placed after payment is received.', waitU: 'Pay by UPI, then show the payment at the counter. Your order is placed after payment is confirmed.', placed: 'Order placed ✓', first: 'Please pay for (or cancel) your previous order first', prev: 'Your earlier orders', round: 'Order', paid: 'Paid', unpaid: 'Unpaid', cancelled: 'Cancelled', due: 'Amount due', grand: 'Grand total', close: 'Close bill (new visit)', closeQ: 'Close this bill? Download the PDF first if you need it.', view: 'View status' },
+  hi: { how: 'पेमेंट कैसे करेंगे चुनें', upi: 'UPI (ऑनलाइन)', counter: 'काउंटर पर पेमेंट', pick: 'पहले पेमेंट का तरीका चुनें', go: 'पेमेंट करें', wait: 'पेमेंट बाकी है', waitC: 'काउंटर पर पेमेंट करें और यह ऑर्डर नंबर दिखाएँ। पेमेंट मिलने के बाद ही ऑर्डर प्लेस होगा।', waitU: 'UPI से पेमेंट करें और काउंटर पर दिखाएँ। पेमेंट कन्फ़र्म होने के बाद ही ऑर्डर प्लेस होगा।', placed: 'ऑर्डर प्लेस हो गया ✓', first: 'पहले पिछले ऑर्डर का पेमेंट करें (या उसे कैंसल करें)', prev: 'आपके पिछले ऑर्डर', round: 'ऑर्डर', paid: 'पेड', unpaid: 'बाकी', cancelled: 'कैंसल', due: 'बाकी रकम', grand: 'कुल टोटल', close: 'बिल बंद करें (नई विज़िट)', closeQ: 'यह बिल बंद करें? ज़रूरत हो तो पहले PDF डाउनलोड करें।', view: 'स्टेटस देखें' } };
+const p2 = k => (P2[dfLang()] || P2.en)[k];
+const sessKey = () => 'df_sess_' + R.id;
+function getRounds(){
+  try { const s = JSON.parse(localStorage.getItem(sessKey()) || 'null');
+    if (s && Date.now() - s.at < 6 * 3600e3 && s.t === (tableId || '')) return s.rounds; } catch (e) {}
+  return [];
+}
+const saveRounds = rounds => localStorage.setItem(sessKey(), JSON.stringify({ at: Date.now(), t: tableId || '', rounds }));
+async function refreshRounds(){
+  const L = getRounds();
+  await Promise.all(L.map(async r => { const { data } = await dfClient.rpc('get_order_status', { p_order: r.id }); if (data && data[0]) roundStat[r.id] = data[0]; }));
+  return L;
+}
+const isPaid = id => (roundStat[id] || {}).payment_status === 'paid';
+const isCancelled = id => (roundStat[id] || {}).status === 'cancelled';
+const roundSum = r => r.bill.lines.reduce((s, l) => s + l.q * l.p, 0) - (r.bill.disc || 0);
+const roundTotal = r => roundStat[r.id] ? Number(roundStat[r.id].total) : roundSum(r);
+const roundState = r => isCancelled(r.id) ? p2('cancelled') : isPaid(r.id) ? p2('paid') : p2('unpaid');
+const roundsHTML = L => L.map((r, i) => `<div class="br" style="margin-top:8px"><b>${p2('round')} ${i + 1} · ${g(r.mode)}</b><span style="color:${isPaid(r.id) ? 'var(--ok)' : 'var(--muted)'}">${roundState(r)}</span></div>${r.bill.lines.map(l => `<div class="br" style="${isCancelled(r.id) ? 'text-decoration:line-through;opacity:.6' : ''}"><span>${l.q} × ${esc(l.n)}</span><span>₹${(l.q * l.p).toFixed(2)}</span></div>`).join('')}${r.bill.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(r.bill.code)})</span><span>−₹${Number(r.bill.disc).toFixed(2)}</span></div>` : ''}`).join('');
+const prevHTML = () => { const L = getRounds(); return L.length ? `<div class="billbox"><b>${p2('prev')}</b>${roundsHTML(L)}</div>` : ''; };
+const payOptsHTML = () => `<div style="margin-top:14px"><b>${p2('how')}</b><div class="opts">${[R.upi_id ? 'upi' : '', 'counter'].filter(Boolean).map(m => `<button type="button" class="${payMethod === m ? 'on' : ''}" data-paym="${m}">${m === 'upi' ? '📱' : '💵'} ${p2(m)}</button>`).join('')}</div></div>`;
+
 let coupon = null;
 const lines = () => Object.entries(cart).map(([id, q]) => { const m = items.find(x => x.id === id); return m && { m, q }; }).filter(Boolean);
 const subtotal = () => lines().reduce((s, l) => s + l.q * +l.m.price, 0);
@@ -610,26 +639,28 @@ function countTo(el, to){
 }
 function cartHTML(){
   const L = lines(), sub = subtotal();
+  if (!L.length && getRounds().length) return `<h2>${esc(t('yourOrder'))}</h2>${prevHTML()}${orderId ? `<button class="btn plain" data-viewst="1" style="margin-top:14px">${p2('view')}</button>` : ''}<button class="btn plain ghost" data-close="1" style="margin-top:8px">${esc(t('back'))}</button>`;
   if (!L.length) return `<div class="cempty"><div class="plate">🍽️</div><h2>${esc(t('c_empty'))}</h2><p>${esc(t('c_emptyD'))}</p><button class="btn plain" data-close="1">${esc(t('back'))}</button></div>`;
   const th = m => m.image_url ? `<img src="${esc(m.image_url)}" alt="">` : `<span>${esc((m.name || '?').trim().charAt(0).toUpperCase())}</span>`;
   const rows = L.map(({ m, q }, i) => `<div class="cl" data-row="${m.id}" style="--i:${i}"><div class="cth">${th(m)}</div><div class="cn"><b>${esc(m.name)}</b><small>₹${esc(m.price)} each</small></div>
     <button class="rm" data-crm="${m.id}" aria-label="${esc(t('c_remove'))}">✕</button>
     <div class="qty"><button data-cdec="${m.id}" aria-label="−">−</button><span>${q}</span><button data-cinc="${m.id}" aria-label="+">+</button></div><div class="cp">₹${(q * m.price).toFixed(2)}</div></div>`).join('');
-  return `<div class="shh"><h2>${esc(t('yourOrder'))} · ${g(mode)}</h2><button class="lnk" data-clear="1">${esc(t('c_clear'))}</button></div>${rows}
+  return `<div class="shh"><h2>${esc(t('yourOrder'))} · ${g(mode)}</h2><button class="lnk" data-clear="1">${esc(t('c_clear'))}</button></div>${prevHTML()}${rows}
     <button class="btn plain ghost" data-more="1" style="margin-top:12px">${esc(t('c_more'))}</button>
     <textarea id="note" rows="2" maxlength="300" placeholder="${esc(t('note'))}">${esc(cnote)}</textarea>
     <div class="cprow"><input id="cp" placeholder="${esc(t('coupon'))}" maxlength="20" autocapitalize="characters" autocomplete="off"><button type="button" class="btn plain ghost" id="cpApply">${esc(t('apply'))}</button></div><div class="msg" id="cpmsg"></div>
     <div class="billbox"><div class="br"><span>${esc(t('c_sub'))}</span><span>₹${sub.toFixed(2)}</span></div>
     <div class="br" id="discRow" style="display:none;color:var(--ok)"><span>${esc(t('discount'))} (<span id="dcode"></span>)</span><span id="dval"></span></div>
     <div class="tot"><span>${esc(t('total'))}</span><span id="totv">₹${sub.toFixed(2)}</span></div></div>
-    <div style="font-size:13px;color:var(--muted)">${esc(R.upi_id ? t('payUpi') : t('payCounter'))}</div>
-    <button class="btn plain" id="place" style="margin-top:16px">${esc(t('place'))}</button>
+    ${payOptsHTML()}
+    <button class="btn plain" id="place" style="margin-top:16px" ${payMethod ? '' : 'disabled'}>${p2(payMethod ? 'go' : 'pick')}</button>
     <button class="btn plain ghost" data-close="1" style="margin-top:8px">${esc(t('back'))}</button><div class="msg err" id="cerr"></div>`;
 }
 let cnote = '';
 function paintCart(first){
   const n = $('note'); if (n) cnote = n.value;
   $('sheetIn').innerHTML = cartHTML(); const sub = subtotal(); if (first) countTo($('totv'), sub);
+  if (!first && coupon && $('discRow')) { $('cp').value = coupon.code; $('dcode').textContent = coupon.code; $('dval').textContent = '−₹' + coupon.discount.toFixed(2); $('discRow').style.display = 'flex'; $('totv').textContent = '₹' + Math.max(0, sub - coupon.discount).toFixed(2); }
   const ap = $('cpApply'); if (!ap) return;
   ap.onclick = async () => {
     const code = $('cp').value.trim(); if (!code) return; ap.disabled = true;
@@ -641,7 +672,8 @@ function paintCart(first){
     countTo($('totv'), Math.max(0, sub - coupon.discount)); $('cpmsg').textContent = t('cpOk'); $('cpmsg').className = 'msg';
   };
 }
-function openCart(){ coupon = null; cnote = ''; $('sheet').classList.remove('pd'); $('sheet').classList.add('show'); paintCart(true); }
+function openCart(){ coupon = null; cnote = ''; payMethod = ''; $('sheet').classList.remove('pd'); $('sheet').classList.add('show'); paintCart(true);
+  if (getRounds().length) refreshRounds().then(() => { if ($('sheet').classList.contains('show') && !$('sheet').classList.contains('pd')) paintCart(false); }); }
 function cartChanged(){ coupon = null; paintCart(false); renderMenu(); }
 function removeRow(id){
   const row = document.querySelector(`.cl[data-row="${id}"]`), done = () => { delete cart[id]; cartChanged(); };
@@ -649,14 +681,16 @@ function removeRow(id){
   row.animate([{ transform: 'translateX(0)', opacity: 1, maxHeight: row.offsetHeight + 'px' }, { transform: 'translateX(-14px)', opacity: 1, offset: .2 }, { transform: 'translateX(110%)', opacity: 0, maxHeight: row.offsetHeight + 'px', offset: .75 }, { transform: 'translateX(110%)', opacity: 0, maxHeight: '0px', paddingTop: 0, paddingBottom: 0 }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
 }
 async function place(){
-  const b = $('place'); b.disabled = true; b.classList.add('load'); $('cerr').textContent = '';
+  const b = $('place'); if (!payMethod) return; b.disabled = true; b.classList.add('load'); $('cerr').textContent = '';
+  const prev = await refreshRounds();
+  if (prev.some(r => roundStat[r.id] && !isPaid(r.id) && !isCancelled(r.id))) { $('cerr').textContent = p2('first'); b.disabled = false; b.classList.remove('load'); return; }
   const L = lines(), snap = { lines: L.map(l => ({ n: l.m.name, q: l.q, p: +l.m.price })), disc: coupon ? coupon.discount : 0, code: coupon ? coupon.code : '', at: Date.now() };
   const payload = Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }));
-  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: ((mode === 'take' ? '[TAKE AWAY] ' : '') + [customNote(), $('note').value.trim()].filter(Boolean).join(' | ')).trim().slice(0, 300) || null };
+  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: ((mode === 'take' ? '[TAKE AWAY] ' : '') + (payMethod === 'upi' ? '[UPI] ' : '[COUNTER] ') + [customNote(), $('note').value.trim()].filter(Boolean).join(' | ')).trim().slice(0, 300) || null };
   if (coupon) args.p_coupon = coupon.code;
   const { data, error } = await (window.Loyalty ? Loyalty.placeOrder(args) : dfClient.rpc('place_order', args));
   if (error) { $('cerr').textContent = error.message; b.disabled = false; b.classList.remove('load'); return; }
-  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); localStorage.setItem('df_last_' + R.id, JSON.stringify({ id: data, bill: JSON.stringify(snap) })); cart = {}; custom = {}; celebrate = true;
+  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); localStorage.setItem('df_last_' + R.id, JSON.stringify({ id: data, bill: JSON.stringify(snap) })); saveRounds([...prev, { id: data, mode, method: payMethod, bill: snap }]); cart = {}; custom = {}; celebrate = true;
   try { window.Loyalty && Loyalty.afterOrder(orderId); } catch (e) {}
   $('sheet').classList.remove('show'); track();
 }
@@ -671,25 +705,35 @@ async function track(){
     if (!tracking) return;
     const o = data && data[0];
     if (!o) { localStorage.removeItem('df_order_' + R.id); orderId = null; clearInterval(pollTimer); return renderMenu(); }
-    const key = [o.status, o.payment_status, o.total].join('|');
+    roundStat[orderId] = o;
+    let rounds = await refreshRounds();
+    if (!tracking) return;
+    if (!rounds.some(r => r.id === orderId)) {   // order placed before this update
+      let b0 = null; try { b0 = JSON.parse(localStorage.getItem('df_bill_' + R.id) || 'null'); } catch (e) {}
+      if (b0) { rounds = [...rounds, { id: orderId, mode, method: '', bill: b0 }]; saveRounds(rounds); }
+    }
+    const key = [o.status, o.payment_status, o.total, ...rounds.map(r => { const s = roundStat[r.id] || {}; return s.status + s.payment_status + s.total; })].join('|');
     if (key === lastKey) return;                 // nothing changed: keep animations running
     lastKey = key;
     try { window.Loyalty && Loyalty.nudge(o.status, o.payment_status); } catch (e) {}
-    const idx = STEPS.findIndex(s => s[0] === o.status), fin = o.status === 'ready' || o.status === 'served', h = headOf(o.status);
-    let bl = null; try { bl = JSON.parse(localStorage.getItem('df_bill_' + R.id) || 'null'); } catch (e) {}
-    const bsub = bl ? bl.lines.reduce((s, l) => s + l.q * l.p, 0) : 0;
-    billData = bl && { ...bl, id: orderId, total: Number(o.total), paid: o.payment_status === 'paid' };
-    const billH = bl ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${bl.lines.map(l => `<div class="br"><span>${l.q} × ${esc(l.n)}</span><span>₹${(l.q * l.p).toFixed(2)}</span></div>`).join('')}<div class="br" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:8px"><span>${esc(t('c_sub'))}</span><span>₹${bsub.toFixed(2)}</span></div>${bl.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(bl.code)})</span><span>−₹${Number(bl.disc).toFixed(2)}</span></div>` : ''}<div class="tot"><span>${esc(t('total'))}</span><span>₹${Number(o.total).toFixed(2)}</span></div><button class="btn plain" data-pdf="1" style="margin-top:12px">⬇ Download bill (PDF)</button></div>` : '';
-    const cancelH = o.status === 'pending' ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
-    const upi = o.payment_status !== 'paid' && R.upi_id && o.status !== 'cancelled'
+    const idx = STEPS.findIndex(s => s[0] === o.status), fin = o.status === 'ready' || o.status === 'served';
+    const me = rounds.find(r => r.id === orderId), method = (me && me.method) || (R.upi_id ? 'upi' : 'counter');
+    const waiting = o.payment_status !== 'paid' && o.status === 'pending';
+    const h = waiting ? [p2('wait'), p2(method === 'upi' ? 'waitU' : 'waitC')] : o.status === 'pending' ? [p2('placed'), headOf(o.status)[1]] : headOf(o.status);
+    const live = rounds.filter(r => !isCancelled(r.id));
+    const grand = live.reduce((x, r) => x + roundTotal(r), 0), due = live.filter(r => !isPaid(r.id)).reduce((x, r) => x + roundTotal(r), 0);
+    billData = live.length ? { id: live[0].id, rounds: live.map(r => ({ ...r.bill, mode: r.mode, total: roundTotal(r), paid: isPaid(r.id) })), total: grand, due } : null;
+    const billH = rounds.length ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${roundsHTML(rounds)}<div class="tot" style="border-top:1px dashed var(--line);padding-top:8px"><span>${p2('grand')}</span><span>₹${grand.toFixed(2)}</span></div>${due ? `<div class="br"><span>${p2('due')}</span><span>₹${due.toFixed(2)}</span></div>` : ''}${billData ? `<button class="btn plain" data-pdf="1" style="margin-top:12px">⬇ Download bill (PDF)</button>` : ''}${!due ? `<button class="btn plain ghost" data-closebill="1" style="margin-top:8px">${p2('close')}</button>` : ''}</div>` : '';
+    const cancelH = waiting ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
+    const upi = o.payment_status !== 'paid' && method === 'upi' && R.upi_id && o.status !== 'cancelled'
       ? `<a class="btn plain" style="margin-top:12px" href="${esc('upi://pay?pa=' + encodeURIComponent(R.upi_id) + '&pn=' + encodeURIComponent(R.name) + '&am=' + Number(o.total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order ' + (T ? 'Table ' + T.label : '')))}">${esc(t('payWith', { a: Number(o.total).toFixed(2) }))}</a><div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">${esc(t('afterPay'))}</div>` : '';
     $('app').innerHTML = `${headHTML(langIc() + topBtns())}
       <div class="wrap">
       <button class="backm" data-back="1">← ${esc(t('back'))}</button>
-      <div class="hero">${o.status === 'cancelled' ? '' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
-        <h2>${h[0]}</h2><p>${h[1]}</p></div>
-      ${o.status === 'cancelled' ? '' : `<div class="steps">${STEPS.map((s,i) => `<div class="st ${i<=idx?'on':''} ${i===idx?'cur':''}"><i>${i<idx?'✓':s[2]}</i>${esc(t('s_' + s[0]))}</div>`).join('')}</div>`}
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 20px var(--display)">₹${Number(o.total).toFixed(2)}</b><span style="color:${o.payment_status === 'paid' ? 'var(--ok)' : 'var(--muted)'};font-size:14px">${o.payment_status === 'paid' ? '✅ ' + t('paid') : (R.upi_id ? t('payBoth') : t('payCash'))}</span></div>${upi}</div>
+      <div class="hero">${o.status === 'cancelled' ? '' : waiting ? '<div style="font-size:56px">⏳</div>' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
+        <h2>${h[0]}</h2><p>${h[1]}</p>${waiting ? `<h2>#${esc(String(orderId).slice(0, 8))}</h2>` : ''}</div>
+      ${o.status === 'cancelled' || waiting ? '' : `<div class="steps">${STEPS.map((s,i) => `<div class="st ${i<=idx?'on':''} ${i===idx?'cur':''}"><i>${i<idx?'✓':s[2]}</i>${esc(t('s_' + s[0]))}</div>`).join('')}</div>`}
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 20px var(--display)">₹${Number(o.total).toFixed(2)}</b><span style="color:${o.payment_status === 'paid' ? 'var(--ok)' : 'var(--muted)'};font-size:14px">${o.payment_status === 'paid' ? '✅ ' + t('paid') : p2('wait')}</span></div>${upi}</div>
       <div class="card"><b>${esc(t('need'))}</b><div class="help">
         <button data-call="water">💧 ${esc(t('water'))}</button><button data-call="napkin">🧻 ${esc(t('napkins'))}</button><button data-call="assistance">🙋 ${esc(t('waiter'))}</button><button data-call="bill">🧾 ${esc(t('bill'))}</button></div>
         <div class="msg" id="cmsg"></div></div>
@@ -698,7 +742,7 @@ async function track(){
         <button class="btn plain" id="fbsend" style="margin-top:12px">${esc(t('sendFb'))}</button><div class="msg" id="fmsg"></div></div>` : ''}
       ${billH}${cancelH}<button class="btn plain ghost" data-neworder="1" style="margin-top:18px">${esc(t('orderMore'))}</button>
       </div>`;
-    if (celebrate) { celebrate = false; burst(); }
+    if (celebrate && !waiting && o.status !== 'cancelled') { celebrate = false; burst(); }
   };
   await draw(); if (tracking) { clearInterval(pollTimer); pollTimer = setInterval(draw, 5000); }
 }
@@ -734,6 +778,9 @@ document.addEventListener('click', async e => {
   if (d.more) $('sheet').classList.remove('show');
   if (d.close) $('sheet').classList.remove('show');
   if (el.id === 'place') place();
+  if (d.paym) { payMethod = d.paym; paintCart(false); }
+  if (d.viewst) { $('sheet').classList.remove('show'); track(); }
+  if (d.closebill && confirm(p2('closeQ'))) { clearInterval(pollTimer); [sessKey(), 'df_order_' + R.id, 'df_bill_' + R.id, 'df_last_' + R.id].forEach(k => localStorage.removeItem(k)); orderId = null; billData = null; roundStat = {}; lastKey = null; enter = true; renderMenu(); }
   if (d.cancel && confirm(t('c_cancelQ'))) {
     const { data, error } = await dfClient.rpc('cancel_order', { p_order: orderId });
     if (error || data === false) { $('xmsg').textContent = error ? error.message : t('c_cancelNA'); return; }

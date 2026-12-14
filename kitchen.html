@@ -59,6 +59,8 @@
 
   <div class="panel" id="callsPanel" style="display:none"><b data-i18n="k_calls">🔔 Waiter calls</b><div id="calls"></div></div>
 
+  <div class="panel" id="payPanel" style="display:none"><b>💰 Payment pending — payment lene ke baad hi order kitchen mein aayega</b><div id="c0" class="board"></div></div>
+
   <div class="bar2 stbar" id="stbar" style="margin-top:12px"></div>
   <div class="board">
     <div class="col"><h3><span data-i18n="k_new">NEW</span> <span id="n1">0</span></h3><div id="c1"></div></div>
@@ -94,13 +96,14 @@ let STN = ''; try { STN = localStorage.getItem('df_station') || ''; } catch (e) 
 const mine = o => STN ? (o.order_items || []).filter(i => stn(i) === STN) : (o.order_items || []);
 const multi = o => new Set((o.order_items || []).map(stn)).size > 1;
 function card(o, fresh){
+  const unpaid = o.status === 'pending' && o.payment_status !== 'paid';
   const next = { pending: ['preparing', t('k_start')], preparing: ['ready', t('k_markReady')], ready: ['served', t('k_markServed')] }[o.status];
   return `<div class="o ${fresh ? 'new' : ''}">
     <div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ₹${Number(o.total).toFixed(0)}</span></div>
     <ul>${mine(o).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${!STN && multi(o) ? ` <span class="stn">${esc(stn(i))}</span>` : ''}</li>`).join('')}</ul>${(o.order_items || []).length - mine(o).length ? `<div class="age">${t('k_more', { n: (o.order_items || []).length - mine(o).length })}</div>` : ''}${o.coupon_code ? `<div class="note">🏷 ${esc(o.coupon_code)} · −₹${Number(o.discount).toFixed(0)}</div>` : ''}
     ${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
     <div class="acts">
-      <button class="btn sm" data-id="${o.id}" data-to="${next[0]}">${next[1]}</button>
+      ${unpaid ? '' : `<button class="btn sm" data-id="${o.id}" data-to="${next[0]}">${next[1]}</button>`}
       ${o.payment_status !== 'paid' ? `<button class="btn sm ghost" data-paid="${o.id}" data-method="cash">${esc(t('k_cash'))}</button><button class="btn sm ghost" data-paid="${o.id}" data-method="upi">${esc(t('k_upi'))}</button>` : ''}
       ${o.payment_status === 'paid' ? '<span class="tag">' + esc(t('paid')) + '</span>' : ''}
       ${o.status === 'pending' ? `<button class="btn sm danger" data-id="${o.id}" data-to="cancelled">${esc(t('k_cancel'))}</button>` : ''}
@@ -120,15 +123,19 @@ async function load(){
   const cnt = s => all.filter(x => (x.order_items || []).some(i => stn(i) === s)).length;
   $('stbar').innerHTML = stSet.size > 1 ? `<button class="btn sm ${STN ? 'ghost' : ''}" data-st="">${esc(t('k_all'))} <b>${all.length}</b></button>` + [...stSet].sort().map(s => `<button class="btn sm ${STN === s ? '' : 'ghost'}" data-st="${esc(s)}">${esc(s)} <b>${cnt(s)}</b></button>`).join('') : '';
   const orders = STN ? all.filter(x => (x.order_items || []).some(i => stn(i) === STN)) : all;
-  const ids = new Set(all.map(x => x.id));
-  const fresh = seen ? orders.filter(x => !seen.has(x.id)) : [];
+  const k = x => x.id + (x.payment_status === 'paid' ? 'p' : '');
+  const ids = new Set(all.map(k));
+  const fresh = seen ? orders.filter(x => !seen.has(k(x))) : [];
   if (fresh.length) beep();
   const freshIds = new Set(fresh.map(x => x.id)); seen = ids;
   ['pending','preparing','ready'].forEach((s, i) => {
-    const list = orders.filter(x => x.status === s);
+    const list = orders.filter(x => x.status === s && (s !== 'pending' || x.payment_status === 'paid'));
     $('c' + (i+1)).innerHTML = list.map(x => card(x, freshIds.has(x.id))).join('') || '<div style="color:var(--muted);font-size:13px">—</div>';
     $('n' + (i+1)).textContent = list.length;
   });
+  const wait = all.filter(x => x.status === 'pending' && x.payment_status !== 'paid');
+  $('payPanel').style.display = wait.length ? 'block' : 'none';
+  const keep = STN; STN = ''; $('c0').innerHTML = wait.map(x => card(x, freshIds.has(x.id))).join(''); STN = keep;
   tick();
   const calls = c.data || [];
   $('callsPanel').style.display = calls.length ? 'block' : 'none';
