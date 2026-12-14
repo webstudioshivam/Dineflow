@@ -93,7 +93,7 @@ async function load(){
   cats = c.data || []; items = i.data || [];
   const sts = new Set(['Kitchen', 'Pizza', 'Burger', 'Drinks', 'Desserts', 'Tandoor']); items.forEach(m => m.station && sts.add(m.station));
   $('stlist').innerHTML = [...sts].map(x => `<option value="${esc(x)}">`).join('');
-  render();
+  render(); loadBanners();
 }
 function render(){
   $('cats').innerHTML = cats.length ? cats.map(c => `<div class="item"><div class="info">${esc(c.name)}</div><div class="acts"><button class="btn sm danger" data-delcat="${c.id}">${esc(tr('m_delete'))}</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:14px">' + esc(tr('m_noCats')) + '</p>';
@@ -156,11 +156,16 @@ document.addEventListener('click', async e => {
 let banners = [];
 const banSay = (m, c) => { $('banMsg').textContent = m; $('banMsg').className = 'msg ' + (c || ''); };
 async function loadBanners(){
-  const { data, error } = await dfClient.from('menu_banners').select('id,image_url').eq('restaurant_id', R.id).order('created_at');
+  const { data, error } = await dfClient.from('menu_banners').select('*').eq('restaurant_id', R.id).order('created_at');
   if (error) return banSay('Run supabase-banners.sql in Supabase first. (' + error.message + ')', 'err');
   banners = data;
-  $('banList').innerHTML = data.map(b => `<div><img src="${esc(b.image_url)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px"><button type="button" class="btn sm danger" data-delban="${b.id}">${esc(tr('m_delete'))}</button></div>`).join('');
+  $('banList').innerHTML = data.map(b => `<div><img src="${esc(b.image_url)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:10px"><select data-banitem="${b.id}" aria-label="Order Now opens" style="width:100%;margin:6px 0"><option value="">Order Now → menu</option>${items.map(m => `<option value="${m.id}" ${m.id === b.item_id ? 'selected' : ''}>${esc(m.name)} (₹${esc(m.price)})</option>`).join('')}</select><button type="button" class="btn sm danger" data-delban="${b.id}">${esc(tr('m_delete'))}</button></div>`).join('');
 }
+document.addEventListener('change', async e => {
+  const id = e.target.dataset.banitem; if (!id) return;
+  const { error } = await dfClient.from('menu_banners').update({ item_id: e.target.value || null }).eq('id', id);
+  banSay(error ? 'Run supabase-banners-v2.sql first. (' + error.message + ')' : '✓ Saved', error ? 'err' : 'ok');
+});
 $('banBtn').onclick = () => $('banFile').click();
 $('banFile').onchange = async () => {
   const files = [...$('banFile').files].slice(0, 8 - banners.length);
@@ -184,7 +189,7 @@ document.addEventListener('click', async e => {
   loadBanners();
 });
 
-adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); loadBanners(); } });
+adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); } });
 </script>
 
 </body></html>

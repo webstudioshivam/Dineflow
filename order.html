@@ -235,6 +235,28 @@ body.dw .drawer{transform:none;visibility:visible}body.dw .shade{opacity:1;point
 .drawer p{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
 .toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:40;background:#1C1C1C;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:14px}
 </style>
+<style id="pdp">
+.df-order .track>.sl{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;background:#F7F8FA}
+.df-order .sl img,.offer img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#F7F8FA}
+.onow{margin:8px 10px 10px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 14px var(--body);padding:11px;cursor:pointer}
+.offer{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px;display:flex;flex-direction:column}
+.backm{display:inline-block;margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);padding:9px 14px;font:600 13px var(--body);cursor:pointer}
+.sheet.pd .in{background:#F4F5FA;padding:0;max-height:92vh;overflow:auto}
+.pbox{background:#fff;border-radius:18px;margin:10px;padding:12px}
+.pbox .big{aspect-ratio:1;border-radius:14px;margin:0 0 10px;max-height:48vh}
+.pbox h2{font-size:20px;margin:6px 0}.pbox h3{font-size:16px}.pbox p{font-size:13px;color:var(--muted);margin-top:4px}
+.px{position:sticky;top:8px;z-index:3;display:block;margin:0 0 -44px auto;transform:translateX(-18px);width:36px;height:36px;border-radius:50%;border:0;background:#1c1c1c;color:#fff;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:99px;padding:8px 12px;font:500 13px var(--body)}
+.opts button.on{border-color:var(--accent);background:#FFF1F2;color:var(--accent-t)}
+#ctext{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:14px}
+.xr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.xr span{flex:1;min-width:0}
+.pfoot{position:sticky;bottom:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px #0001}
+.pfoot .row1{display:flex;gap:10px;margin-bottom:8px}
+.step{display:flex;align-items:center;gap:6px;border:1px solid var(--accent);background:#FFF1F2;border-radius:12px;padding:0 6px;font-weight:700}
+.step button{border:0;background:none;color:var(--accent);font-size:22px;width:32px;height:44px}
+</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="application-name" content="CaffCrew">
@@ -285,13 +307,14 @@ async function init(){
     dfClient.from('menu_items').select('*').eq('restaurant_id', R.id).eq('is_available', true).order('name')
   ]);
   cats = c.data || []; items = i.data || [];
-  const b = await dfClient.from('menu_banners').select('image_url').eq('restaurant_id', R.id).order('created_at');
-  banners = (b.data || []).map(x => x.image_url);
+  const b = await dfClient.from('menu_banners').select('*').eq('restaurant_id', R.id).order('created_at');
+  banners = b.data || [];
   const saved = localStorage.getItem('df_order_' + R.id);
   if (saved) { orderId = saved; return track(); }
   renderMenu();
 }
 function openLang(){
+  $('sheet').classList.remove('pd');
   $('sheetIn').innerHTML = `<h2>🌐 ${esc(t('lang'))}</h2><div class="lgl">${DF_LANGS.map(([c, n]) => `<button class="lgo ${c === dfLang() ? 'on' : ''}" data-lang="${c}">${esc(n)}</button>`).join('')}</div><button class="btn plain ghost" data-close="1">${esc(t('back'))}</button>`;
   $('sheet').classList.add('show');
 }
@@ -306,21 +329,24 @@ const priceRow = (m, pre = '') => { const q = cart[m.id] || 0; return `<div clas
 const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph(m, 'ph')}<b class="n"><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</b><span class="sub">${esc(m.description || '')}</span></button>${priceRow(m)}</div>`;
 function listHTML(){
   const q = query.trim().toLowerCase();
+  const back = q || activeCat !== 'all' ? `<button class="backm" data-back="1">← ${esc(t('back'))}</button>` : '';
+  if (!q && activeCat === 'offer') return back + (banners.map(b => `<div class="offer"><img src="${esc(b.image_url)}" alt="Offer">${slideBtn(b)}</div>`).join('') || `<div class="center">No offers right now</div>`);
   const catName = id => (cats.find(c => c.id === id) || {}).name || '';
   const vis = items.filter(m => (!vegOnly || m.is_veg) && (!q || [m.name, m.description, catName(m.category_id)].join(' ').toLowerCase().includes(q)));
   const groups = [...cats.map(c => ({ id: c.id, name: c.name })), { id: null, name: t('other') }]
     .map(g => ({ ...g, key: g.id || 'other', list: vis.filter(m => (m.category_id || null) === g.id) }))
     .filter(g => g.list.length && (q || activeCat === 'all' || activeCat === g.key));
-  if (!groups.length) return `<div class="center">${esc(q ? tx('none') : t('empty'))}</div>`;
+  if (!groups.length) return back + `<div class="center">${esc(q ? tx('none') : t('empty'))}</div>`;
   const rails = !q && activeCat === 'all';
-  return groups.map(g => rails
+  return back + groups.map(g => rails
     ? `<div class="sec"><div class="cat">${icon(g.name)} ${esc(g.name)}</div><button data-cat="${g.key}">${esc(tx('see'))} →</button></div><div class="rail" data-rail="${g.key}">${g.list.map(card).join('')}</div>`
     : `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('');
 }
 const showBanner = () => banners.length && !query.trim() && activeCat === 'all';
+const slideBtn = b => `<button class="onow" data-offer="${esc(b.item_id || '')}">${g('now')}${(x => x ? ` · ${esc(x.name)} ₹${esc(x.price)}` : '')(items.find(m => m.id === b.item_id))} →</button>`;
 function bannerHTML(){
   if (!banners.length) return '';
-  return `<div class="banner" id="banner" ${showBanner() ? '' : 'hidden'}><div class="track" id="track">${banners.map(u => `<img src="${esc(u)}" alt="Offer">`).join('')}</div>${banners.length > 1 ? `<div class="dots">${banners.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+  return `<div class="banner" id="banner" ${showBanner() ? '' : 'hidden'}><div class="track" id="track">${banners.map(b => `<div class="sl"><img src="${esc(b.image_url)}" alt="Offer">${slideBtn(b)}</div>`).join('')}</div>${banners.length > 1 ? `<div class="dots">${banners.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
 }
 function startSlider(){
   clearInterval(slideTimer);
@@ -334,17 +360,51 @@ function startSlider(){
     tr.scrollTo({ left: ((slide + 1) % banners.length) * tr.clientWidth, behavior: 'smooth' });
   }, 3500);
 }
-let detailId = null;
+let detailId = null, dq = 1, custom = {}, tracking = false;
+const OPTS = ['Less spicy', 'Extra spicy', 'No onion', 'No garlic', 'Less oil', 'Extra sauce'];
 function paintDetail(){
   const m = items.find(x => x.id === detailId); if (!m) return;
-  const c = cats.find(x => x.id === m.category_id);
-  $('sheetIn').innerHTML = `${ph(m, 'big')}<h2><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</h2>
-    ${c ? `<div class="info">${esc(tx('cat'))}: ${esc(c.name)}</div>` : ''}${m.description ? `<p>${esc(m.description)}</p>` : ''}
-    ${(m.allergens || []).length ? `<p class="info">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</p>` : ''}
-    <div style="margin:14px 0">${priceRow(m, 'd')}</div><button class="btn plain ghost" data-close="1">${esc(t('back'))}</button>`;
+  const box = $('sheetIn'), y = box.scrollTop, c = custom[m.id] || { o: [], n: '' };
+  const more = items.filter(x => x.id !== m.id && (!vegOnly || x.is_veg)).sort((a, b) => (a.category_id === m.category_id) - (b.category_id === m.category_id)).slice(0, 5);
+  box.innerHTML = `<button class="px" data-close="1" aria-label="Close">✕</button>
+    <div class="pbox">${ph(m, 'big')}<span class="dot ${m.is_veg ? 'veg' : 'nv'}" style="display:inline-block"></span><h2>${esc(m.name)}</h2><b>₹${esc(m.price)}</b>${m.description ? `<p>${esc(m.description)}</p>` : ''}${(m.allergens || []).length ? `<p>⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</p>` : ''}</div>
+    <div class="pbox"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></div>
+    ${more.length ? `<div class="pbox"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br><b>₹${esc(x.price)}</b></span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cart[x.id] ? ` (${cart[x.id]})` : ''}</button></div>`).join('')}</div>` : ''}
+    <div class="pbox" style="text-align:center"><button class="backm" data-close="1" style="margin:0">← ${esc(t('back'))}</button></div>
+    <div class="pfoot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[m.id] ? 'Update item' : 'Add item'} ₹${(dq * m.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Place your order →</button></div>`;
+  box.scrollTop = y;
 }
-function openDetail(id){ detailId = id; paintDetail(); $('sheet').classList.add('show'); $('sheetIn').scrollTop = 0; }
+function openDetail(id){ detailId = id; dq = cart[id] || 1; $('sheet').classList.add('show', 'pd'); paintDetail(); $('sheetIn').scrollTop = 0; }
+function putDetail(){ cart[detailId] = dq; renderMenu(); }
+function customNote(){ return Object.entries(custom).filter(([id]) => cart[id]).map(([id, c]) => { const m = items.find(x => x.id === id), v = [...c.o, c.n.trim()].filter(Boolean).join(', '); return m && v ? `${m.name}: ${v}` : ''; }).filter(Boolean).join('; '); }
+function backToMenu(){ activeCat = 'all'; query = ''; enter = true; $('sheet').classList.remove('show'); renderMenu(); scrollTo(0, 0); }
+
+/* ===== PDF bill: drawn on canvas (so ₹ and Hindi print correctly), wrapped in a one-page PDF ===== */
+let billData = null;
+function downloadBill(){
+  const b = billData; if (!b) return;
+  const W = 600, H = 300 + b.lines.length * 34, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#111';
+  let y = 44;
+  const row = (l, r, size = 16, bold = false) => { x.font = `${bold ? 700 : 400} ${size}px sans-serif`; x.textAlign = 'left'; x.fillText(l, 30, y, r ? 400 : 540); if (r) { x.textAlign = 'right'; x.fillText(r, 570, y); } y += size + 18; };
+  const line = () => { x.fillRect(30, y - 22, 540, 1); y += 6; };
+  const sub = b.lines.reduce((s, l) => s + l.q * l.p, 0), extra = b.total - (sub - b.disc);
+  row(R.name, '', 24, true); row(`Order #${String(b.id).slice(0, 8)}${T ? ' · Table ' + T.label : ''}`, '', 14); row(new Date(b.at || Date.now()).toLocaleString('en-IN'), '', 14); line();
+  b.lines.forEach(l => row(`${l.q} × ${l.n}`, '₹' + (l.q * l.p).toFixed(2))); line();
+  row('Subtotal', '₹' + sub.toFixed(2));
+  if (b.disc) row('Discount ' + b.code, '−₹' + Number(b.disc).toFixed(2));
+  if (Math.abs(extra) > .009) row('Taxes / adjustments', '₹' + extra.toFixed(2));
+  row('Total', '₹' + b.total.toFixed(2), 22, true); row(b.paid ? 'PAID' : 'Payment pending', '', 14);
+  const img = atob(cv.toDataURL('image/jpeg', .92).split(',')[1]), body = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+  const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,
+    `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n${img}\nendstream`, `<</Length ${body.length}>>\nstream\n${body}\nendstream`];
+  let pdf = '%PDF-1.4\n'; const at = objs.map((o, i) => { const p = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; });
+  const xr = pdf.length; pdf += `xref\n0 6\n0000000000 65535 f \n${at.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], { type: 'application/pdf' }));
+  a.download = `bill-${String(b.id).slice(0, 8)}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 document.addEventListener('input', e => {
+  if (e.target.id === 'ctext') (custom[detailId] ||= { o: [], n: '' }).n = e.target.value;
   if (e.target.id !== 'q') return;
   query = e.target.value; $('list').innerHTML = listHTML();
   if ($('banner')) $('banner').hidden = !!query.trim() || activeCat !== 'all';
@@ -373,8 +433,9 @@ function openDrawer(){
 }
 function toTop(){ const c = document.querySelector('.chips'); if (!c) return; const y = $('list').offsetTop - c.offsetHeight - 110; if (scrollY > y) scrollTo(0, Math.max(0, y)); }
 function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-function setMode(m){ mode = m; localStorage.setItem('df_type_' + R.id, m); if (!orderId) renderMenu(); }
+function setMode(m){ mode = m; localStorage.setItem('df_type_' + R.id, m); if (!tracking) renderMenu(); }
 async function showOrder(sel, miss){
+  if (!tracking && orderId) await track();
   if (!orderId) {
     let last = null; try { last = JSON.parse(localStorage.getItem('df_last_' + R.id) || 'null'); } catch (e) {}
     if (!last) return toast(miss);
@@ -387,7 +448,7 @@ async function showOrder(sel, miss){
 function nav(k){
   document.body.classList.remove('dw');
   if (!R) return;
-  if (k === 'your') { if (orderId) scrollTo({ top: 0, behavior: 'smooth' }); else openCart(); }
+  if (k === 'your') { if (tracking) scrollTo({ top: 0, behavior: 'smooth' }); else if (!cartCount() && orderId) track(); else openCart(); }
   if (k === 'loy') { if (window.Loyalty && $('loyPill')) Loyalty.open(); else toast(g('noLoy')); }
   if (k === 'fb') showOrder('#stars', g('noFb'));
   if (k === 'bill') showOrder('.billbox', g('noBill'));
@@ -396,9 +457,10 @@ function nav(k){
 $('shade').onclick = () => document.body.classList.remove('dw');
 
 function renderMenu(){
+  tracking = false; clearInterval(pollTimer);
   const y = scrollY, cl = document.querySelector('.chips'), cx = cl ? cl.scrollLeft : 0;
   const rx = {}; document.querySelectorAll('.rail').forEach(r => rx[r.dataset.rail] = r.scrollLeft);
-  const chips = cico('all', t('all'), '🍽️') + cats.map(c => cico(c.id, c.name, catIcon(c))).join('');
+  const chips = cico('offer', 'Offers', '🏷️') + cico('all', t('all'), '🍽️') + cats.map(c => cico(c.id, c.name, catIcon(c))).join('');
   const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +items.find(m => m.id === id).price, 0);
   const count = Object.values(cart).reduce((a,b) => a + b, 0);
   $('app').innerHTML = `
@@ -507,7 +569,7 @@ function paintCart(first){
     countTo($('totv'), Math.max(0, sub - coupon.discount)); $('cpmsg').textContent = t('cpOk'); $('cpmsg').className = 'msg';
   };
 }
-function openCart(){ coupon = null; cnote = ''; $('sheet').classList.add('show'); paintCart(true); }
+function openCart(){ coupon = null; cnote = ''; $('sheet').classList.remove('pd'); $('sheet').classList.add('show'); paintCart(true); }
 function cartChanged(){ coupon = null; paintCart(false); renderMenu(); }
 function removeRow(id){
   const row = document.querySelector(`.cl[data-row="${id}"]`), done = () => { delete cart[id]; cartChanged(); };
@@ -516,13 +578,13 @@ function removeRow(id){
 }
 async function place(){
   const b = $('place'); b.disabled = true; b.classList.add('load'); $('cerr').textContent = '';
-  const L = lines(), snap = { lines: L.map(l => ({ n: l.m.name, q: l.q, p: +l.m.price })), disc: coupon ? coupon.discount : 0, code: coupon ? coupon.code : '' };
+  const L = lines(), snap = { lines: L.map(l => ({ n: l.m.name, q: l.q, p: +l.m.price })), disc: coupon ? coupon.discount : 0, code: coupon ? coupon.code : '', at: Date.now() };
   const payload = Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }));
-  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: ((mode === 'take' ? '[TAKE AWAY] ' : '') + $('note').value.trim()).trim().slice(0, 300) || null };
+  const args = { p_restaurant: R.id, p_table: T ? T.id : null, p_items: payload, p_note: ((mode === 'take' ? '[TAKE AWAY] ' : '') + [customNote(), $('note').value.trim()].filter(Boolean).join(' | ')).trim().slice(0, 300) || null };
   if (coupon) args.p_coupon = coupon.code;
   const { data, error } = await (window.Loyalty ? Loyalty.placeOrder(args) : dfClient.rpc('place_order', args));
   if (error) { $('cerr').textContent = error.message; b.disabled = false; b.classList.remove('load'); return; }
-  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); localStorage.setItem('df_last_' + R.id, JSON.stringify({ id: data, bill: JSON.stringify(snap) })); cart = {}; celebrate = true;
+  orderId = data; localStorage.setItem('df_order_' + R.id, orderId); localStorage.setItem('df_bill_' + R.id, JSON.stringify(snap)); localStorage.setItem('df_last_' + R.id, JSON.stringify({ id: data, bill: JSON.stringify(snap) })); cart = {}; custom = {}; celebrate = true;
   try { window.Loyalty && Loyalty.afterOrder(orderId); } catch (e) {}
   $('sheet').classList.remove('show'); track();
 }
@@ -531,9 +593,10 @@ const STEPS = [['pending','','📝'],['preparing','','👨‍🍳'],['ready','',
 const headOf = st => [t('h_' + (st in { pending: 1, preparing: 1, ready: 1, served: 1, cancelled: 1 } ? st : 'pending')), t('d_' + (st in { pending: 1, preparing: 1, ready: 1, served: 1, cancelled: 1 } ? st : 'pending'))];
 
 async function track(){
-  clearInterval(pollTimer); lastKey = null;
+  clearInterval(pollTimer); lastKey = null; tracking = true;
   const draw = async () => {
     const { data } = await dfClient.rpc('get_order_status', { p_order: orderId });
+    if (!tracking) return;
     const o = data && data[0];
     if (!o) { localStorage.removeItem('df_order_' + R.id); orderId = null; clearInterval(pollTimer); return renderMenu(); }
     const key = [o.status, o.payment_status, o.total].join('|');
@@ -543,12 +606,14 @@ async function track(){
     const idx = STEPS.findIndex(s => s[0] === o.status), fin = o.status === 'ready' || o.status === 'served', h = headOf(o.status);
     let bl = null; try { bl = JSON.parse(localStorage.getItem('df_bill_' + R.id) || 'null'); } catch (e) {}
     const bsub = bl ? bl.lines.reduce((s, l) => s + l.q * l.p, 0) : 0;
-    const billH = bl ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${bl.lines.map(l => `<div class="br"><span>${l.q} × ${esc(l.n)}</span><span>₹${(l.q * l.p).toFixed(2)}</span></div>`).join('')}<div class="br" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:8px"><span>${esc(t('c_sub'))}</span><span>₹${bsub.toFixed(2)}</span></div>${bl.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(bl.code)})</span><span>−₹${Number(bl.disc).toFixed(2)}</span></div>` : ''}<div class="tot"><span>${esc(t('total'))}</span><span>₹${Number(o.total).toFixed(2)}</span></div></div>` : '';
+    billData = bl && { ...bl, id: orderId, total: Number(o.total), paid: o.payment_status === 'paid' };
+    const billH = bl ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${bl.lines.map(l => `<div class="br"><span>${l.q} × ${esc(l.n)}</span><span>₹${(l.q * l.p).toFixed(2)}</span></div>`).join('')}<div class="br" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:8px"><span>${esc(t('c_sub'))}</span><span>₹${bsub.toFixed(2)}</span></div>${bl.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(bl.code)})</span><span>−₹${Number(bl.disc).toFixed(2)}</span></div>` : ''}<div class="tot"><span>${esc(t('total'))}</span><span>₹${Number(o.total).toFixed(2)}</span></div><button class="btn plain" data-pdf="1" style="margin-top:12px">⬇ Download bill (PDF)</button></div>` : '';
     const cancelH = o.status === 'pending' ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
     const upi = o.payment_status !== 'paid' && R.upi_id && o.status !== 'cancelled'
       ? `<a class="btn plain" style="margin-top:12px" href="${esc('upi://pay?pa=' + encodeURIComponent(R.upi_id) + '&pn=' + encodeURIComponent(R.name) + '&am=' + Number(o.total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order ' + (T ? 'Table ' + T.label : '')))}">${esc(t('payWith', { a: Number(o.total).toFixed(2) }))}</a><div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">${esc(t('afterPay'))}</div>` : '';
     $('app').innerHTML = `${headHTML(langIc() + topBtns())}
       <div class="wrap">
+      <button class="backm" data-back="1">← ${esc(t('back'))}</button>
       <div class="hero">${o.status === 'cancelled' ? '' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
         <h2>${h[0]}</h2><p>${h[1]}</p></div>
       ${o.status === 'cancelled' ? '' : `<div class="steps">${STEPS.map((s,i) => `<div class="st ${i<=idx?'on':''} ${i===idx?'cur':''}"><i>${i<idx?'✓':s[2]}</i>${esc(t('s_' + s[0]))}</div>`).join('')}</div>`}
@@ -563,7 +628,7 @@ async function track(){
       </div>`;
     if (celebrate) { celebrate = false; burst(); }
   };
-  await draw(); pollTimer = setInterval(draw, 5000);
+  await draw(); if (tracking) { clearInterval(pollTimer); pollTimer = setInterval(draw, 5000); }
 }
 
 document.addEventListener('click', async e => {
@@ -578,8 +643,14 @@ document.addEventListener('click', async e => {
   if (d.mode) setMode(d.mode);
   if (d.ordernow) $('list').scrollIntoView({ behavior: 'smooth' });
   if (d.open) openDetail(d.open);
-  if (d.dinc) { addItem(d.dinc, el); paintDetail(); }
-  if (d.ddec) { decItem(d.ddec); paintDetail(); }
+  if (d.opt) { const c = custom[detailId] ||= { o: [], n: '' }; c.o = c.o.includes(d.opt) ? c.o.filter(x => x !== d.opt) : [...c.o, d.opt]; paintDetail(); }
+  if (d.dq) { dq = Math.max(1, dq + +d.dq); paintDetail(); }
+  if (d.xadd) { addItem(d.xadd); paintDetail(); }
+  if (d.pdadd) { putDetail(); $('sheet').classList.remove('show'); toast('Added to cart ✓'); }
+  if (d.pdorder) { putDetail(); openCart(); }
+  if (d.offer !== undefined) { if (items.some(m => m.id === d.offer)) openDetail(d.offer); else { if (activeCat !== 'all') backToMenu(); $('list').scrollIntoView({ behavior: 'smooth' }); } }
+  if (d.back) backToMenu();
+  if (d.pdf) downloadBill();
   if (d.inc) addItem(d.inc, el);
   if (d.dec) decItem(d.dec);
   if (d.cart) openCart();
