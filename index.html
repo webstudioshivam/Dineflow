@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CaffCrew – QR ordering and kitchen screen for restaurants</title>
-<meta name="description" content="Guests scan a QR, the kitchen sees the order live, and you get paid by UPI. Menu, tables, staff logins and sales reports in one app.">
+<meta name="description" content="Guests scan a QR, the kitchen sees the order live, and you get paid by UPI. Try CaffCrew free for 15 days, then ₹299 a month or ₹699 for 3 months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -173,6 +173,174 @@
     *{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
   }
+
+/* ===== Glass / liquid-glass layer (added) ===== */
+:root{--blue:#1553D6;--blue-d:#0F43AE;--ink2:#0E1B3D;--mut2:#5B6580;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:84px}
+body{background:#EAF1FF;color:var(--ink2);font-size:16px;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#F3F7FF 0%,#E4EEFF 100%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
+.bg i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:radial-gradient(circle,#6EA0FF,transparent 65%)}
+.bg i:nth-child(2){width:50vmax;height:50vmax;right:-18vmax;top:22vh;background:radial-gradient(circle,#8FE3FF,transparent 65%)}
+.bg i:nth-child(3){width:55vmax;height:55vmax;left:10vw;bottom:-25vmax;background:radial-gradient(circle,#9AA8FF,transparent 65%)}
+.glass{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.36));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px rgba(21,83,214,.12),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(21,83,214,.07)}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 70% at 8% 0%,rgba(255,255,255,.85),transparent 55%)}
+.glass>*{position:relative}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* header */
+.gh{position:sticky;top:0;z-index:50;padding:calc(10px + var(--sat)) 14px 8px}
+.gnav{max-width:1160px;margin:0 auto;height:60px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;gap:8px}
+.gnav .logo{font-size:21px}
+.gl{display:flex;align-items:center;gap:4px}
+.gl a.lk{display:none;padding:9px 13px;border-radius:12px;font:500 15px var(--body);color:var(--mut2);transition:background .2s,color .2s}
+.gl a.lk:hover,.gl a.lk.on{background:rgba(21,83,214,.1);color:var(--blue)}
+.gl .login{padding:9px 12px;font:600 14px var(--body);color:var(--ink2);border-radius:12px}
+.gl .reg{display:none}
+.dots{width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.dots:active{transform:scale(.92)}
+.dots[aria-expanded="true"]{background:var(--blue);color:#fff}
+.dots .ico{width:24px;height:24px;stroke-width:2.6}
+.menu{position:absolute;right:14px;top:calc(76px + var(--sat));width:min(300px,calc(100vw - 28px));border-radius:24px;padding:10px;opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top right;pointer-events:none;transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.menu{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(240,246,255,.86))}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu a.mi{display:flex;align-items:center;gap:13px;padding:12px 12px;border-radius:15px;font:500 16px var(--body);color:var(--ink2)}
+.menu a.mi .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(21,83,214,.1);color:var(--blue)}
+.menu a.mi.on,.menu a.mi:active{background:rgba(21,83,214,.1)}
+.menu .mb{display:flex;gap:8px;padding:10px 4px 4px;border-top:1px solid rgba(21,83,214,.1);margin-top:6px}
+.menu .mb .btn{flex:1;padding:12px 10px;font-size:15px}
+.scrim{position:fixed;inset:0;z-index:40;display:none}
+.scrim.open{display:block}
+
+/* bottom dock (phones) */
+.dock{position:fixed;left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);z-index:50;width:min(420px,calc(100vw - 24px));border-radius:26px;display:flex;justify-content:space-between;padding:7px}
+.dock a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:19px;font:500 11px var(--body);color:var(--mut2);transition:background .25s,color .25s}
+.dock a .ico{width:23px;height:23px}
+.dock a.on{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(21,83,214,.35)}
+body{padding-bottom:calc(96px + var(--sab))}
+
+/* buttons + headings */
+.btn{background:linear-gradient(180deg,#2C68EE,var(--blue));box-shadow:0 8px 22px rgba(21,83,214,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn:hover{background:linear-gradient(180deg,#2C68EE,var(--blue-d))}
+.btn.line{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink2);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(21,83,214,.08)}
+.btn.line:hover{background:rgba(255,255,255,.8);color:var(--blue)}
+.btn.wa{background:linear-gradient(180deg,#2BC66A,#1AA454);box-shadow:0 8px 22px rgba(26,164,84,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+section{padding:54px 0}
+.head{margin-bottom:26px}
+.head h2{font-size:clamp(28px,7.2vw,46px);line-height:1.06}
+.head p{color:var(--mut2)}
+.kick{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;font:600 13px var(--body);color:var(--blue);margin-bottom:16px}
+.kick .ico{width:16px;height:16px}
+
+/* hero */
+.hero{padding:34px 0 50px}
+.df-home .hero h1{font-size:clamp(34px,9.6vw,78px);color:var(--ink2)}
+.hero p.lead{font-size:clamp(16px,4.3vw,19px);color:var(--mut2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;font:500 13px var(--body);color:var(--ink2)}
+.chips .ico{width:16px;height:16px;color:var(--blue)}
+.phone{box-shadow:0 30px 70px rgba(21,83,214,.35)}
+.ticket{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* about */
+.abt{display:grid;gap:14px}
+.abt .big{border-radius:26px;padding:26px}
+.abt .big p{color:var(--mut2);margin-top:12px}
+.abt .big h3{font-size:clamp(22px,5.6vw,30px)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border-radius:20px;padding:16px 12px;text-align:center}
+.tile .ico{width:26px;height:26px;color:var(--blue);margin:0 auto 8px;display:block}
+.tile b{display:block;font:700 15px var(--display)}
+.tile span{display:block;font-size:12.5px;color:var(--mut2);line-height:1.35;margin-top:3px}
+
+/* services */
+.sv{display:grid;grid-template-columns:1fr;gap:12px}
+.svc{border-radius:22px;padding:20px;display:flex;gap:14px;align-items:flex-start}
+.svc .ib{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(145deg,#4C86FF,var(--blue));box-shadow:0 8px 18px rgba(21,83,214,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.svc h3{font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
+.svc p{color:var(--mut2);font-size:15px;line-height:1.5}
+.sub{margin-top:44px}
+.sub h3{font-size:clamp(22px,5.8vw,32px);margin-bottom:6px}
+.sub>p{color:var(--mut2);margin-bottom:18px}
+.tabs{gap:6px;padding:5px;border-radius:99px;display:inline-flex;margin-bottom:16px}
+.tab{border:0;padding:10px 18px;font-size:14px;color:var(--mut2)}
+.tab[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(21,83,214,.3)}
+.panel{background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.4));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px rgba(21,83,214,.1);border-radius:26px;padding:24px;gap:22px}
+.panel h3{font-size:clamp(21px,5.4vw,28px)}
+.panel li{border-top:1px solid rgba(21,83,214,.1)}
+.mock{background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9)}
+
+/* free demo */
+.demo{border-radius:30px;padding:28px 22px;background:linear-gradient(145deg,rgba(44,104,238,.92),rgba(15,67,174,.94));border:1px solid rgba(255,255,255,.35);box-shadow:0 22px 50px rgba(21,83,214,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.demo::before{background:radial-gradient(90% 60% at 10% 0%,rgba(255,255,255,.35),transparent 60%)}
+.demo h2{font-size:clamp(28px,7.4vw,46px);max-width:13em;color:#fff}
+.demo>p{margin:12px 0 22px;color:rgba(255,255,255,.85);max-width:32em}
+.steps{display:grid;gap:10px;margin-bottom:22px}
+.st{display:flex;gap:13px;align-items:center;padding:13px 14px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);font-size:15px}
+.st i{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font:800 14px var(--display);font-style:normal;flex:none}
+.demo .btn{background:#fff;color:var(--blue);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.demo .btn.line{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)}
+
+/* pricing */
+.plans{grid-template-columns:1fr;gap:14px}
+.plan{position:relative;border-radius:26px;padding:24px;background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.4));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 34px rgba(21,83,214,.1),inset 0 1px 0 rgba(255,255,255,.95)}
+.plan.best{border:1.5px solid var(--blue);box-shadow:0 0 0 4px rgba(21,83,214,.1),0 22px 54px rgba(21,83,214,.22)}
+.plan .tg2{position:absolute;right:16px;top:16px;padding:5px 12px;border-radius:99px;font:700 12px var(--body);background:rgba(21,83,214,.12);color:var(--blue)}
+.plan.best .tg2{background:var(--blue);color:#fff}
+.plan .for{min-height:0}
+.amt{font-size:clamp(40px,11vw,50px);color:var(--ink2)}
+.plan li{border-top:1px solid rgba(21,83,214,.1)}
+.plan li::before{content:"✓";color:var(--blue)}
+.sv2{display:inline-block;margin:0 0 4px;padding:4px 10px;border-radius:99px;background:rgba(31,122,63,.12);color:var(--ok);font:600 12.5px var(--body)}
+.note{text-align:center}
+
+/* reviews */
+.rv{display:grid;gap:12px}
+.rc{border-radius:24px;padding:22px}
+.stars{display:flex;gap:2px;color:#F5A623;margin-bottom:10px}
+.stars .ico{width:18px;height:18px;fill:currentColor;stroke:none}
+.rc p{font-size:16px;line-height:1.55}
+.rc .by{display:flex;align-items:center;gap:11px;margin-top:16px}
+.rc .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--display);color:#fff;background:linear-gradient(145deg,#4C86FF,var(--blue))}
+.rc .by b{display:block;font:600 14.5px var(--body)}
+.rc .by span{font-size:13px;color:var(--mut2)}
+
+/* faq + contact */
+.faq{max-width:none;border-radius:24px;padding:4px 20px}
+details{border-top:1px solid rgba(21,83,214,.1);padding:18px 0}
+details:first-child{border-top:0}
+details:last-child{border-bottom:0}
+summary{font-size:16.5px}
+summary::after{color:var(--blue)}
+.ct{display:grid;gap:12px}
+.cc{border-radius:24px;padding:22px;display:flex;gap:16px;align-items:center}
+.cc .ib{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(145deg,#4C86FF,var(--blue))}
+.cc.w .ib{background:linear-gradient(145deg,#3BD27C,#1AA454)}
+.cc b{display:block;font:700 17px var(--display)}
+.cc span{display:block;color:var(--mut2);font-size:14.5px;margin-top:2px}
+.cc .btn{margin-left:auto;padding:11px 16px;font-size:14px}
+footer{margin:30px 14px 0;border-radius:26px 26px 0 0;background:rgba(14,27,61,.94);padding:28px 0 36px}
+
+@media(min-width:640px){
+  .sv{grid-template-columns:1fr 1fr}.rv{grid-template-columns:repeat(3,1fr)}.ct{grid-template-columns:1fr 1fr}
+  .gl .reg{display:inline-flex}
+  .steps{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:921px){
+  .gl a.lk{display:inline-block}
+  .dock{display:none}
+  body{padding-bottom:0}
+  .plans{grid-template-columns:repeat(3,1fr);align-items:stretch}
+  .abt{grid-template-columns:1.1fr 1fr;align-items:stretch}
+  .abt .tiles{grid-template-columns:1fr;}
+  .tile{display:flex;gap:14px;text-align:left;align-items:center}
+  .tile .ico{margin:0}
+  section{padding:84px 0}
+  .hero{padding:60px 0 80px}
+}
+@media(max-width:920px){.wrap{padding:0 16px}.hero .wrap{gap:26px}.cta .btn{flex:1 1 100%}.cc{flex-wrap:wrap}.cc .btn{margin-left:0;width:100%}}
+@media(max-width:380px){.gl .login{display:none}}
 </style>
 
 
@@ -180,7 +348,7 @@
 
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#EAF1FF">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -198,29 +366,70 @@
 <script src="js/pwa.js" defer></script>
 </head>
 <body class="df-home">
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<nav><div class="wrap">
-  <a href="#top" class="logo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a>
-  <div class="nl">
-    <a href="#roles" class="hide">How it works</a>
-    <a href="#pricing" class="hide">Pricing</a>
-    <a href="#faq" class="hide">Questions</a>
-    <a href="login.html">Log in</a>
-    <a href="register.html" class="btn sm">Register</a>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7v.1"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1.2"/><path d="M5 13v7h14v-7"/><path d="M12 9v11"/><path d="M12 9c-1.5-3.5-5-4-5-1.7C7 9 9.5 9 12 9Zm0 0c1.5-3.5 5-4 5-1.7C17 9 14.5 9 12 9Z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l7.6 7.6a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0L3.8 12.9a1 1 0 0 1-.3-.7Z"/><circle cx="8.3" cy="8.3" r="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.4 2.8 1-6-4.3-4.2 6-.9Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-3.9A8 8 0 1 1 20 12Z"/><path d="M9 10h6M9 13.5h4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2M17.5 14H20M14 19.5v.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3.5v7a2 2 0 0 0 2 2v8"/><path d="M10 3.5v7a2 2 0 0 1-2 2"/><path d="M18 20.5v-17c-2.2 1-3.5 3.6-3.5 7v3h3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6M18 14.3A6 6 0 0 1 21.5 20"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><path d="M3.5 9.5V7.2A2.2 2.2 0 0 1 5.7 5H17"/><circle cx="16.5" cy="13" r="1.2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M11 18.2h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6Z"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 4.5h3.5l1.7 4.2-2.3 1.5a11 11 0 0 0 5.9 5.9l1.5-2.3 4.2 1.7V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+</svg>
+
+<div class="gh">
+  <div class="gnav glass" role="navigation" aria-label="Main">
+    <a href="#top" class="logo"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<b>Crew</b></em></a>
+    <div class="gl">
+      <a class="lk" href="#about">About</a>
+      <a class="lk" href="#services">Services</a>
+      <a class="lk" href="#pricing">Pricing</a>
+      <a class="lk" href="#reviews">Reviews</a>
+      <a class="login" href="login.html">Log in</a>
+      <a class="btn sm reg" href="register.html">Register</a>
+      <button class="dots" id="dots" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg class="ico"><use href="#i-dots"/></svg></button>
+    </div>
   </div>
-</div></nav>
+  <div class="menu glass" id="menu" role="menu">
+    <a class="mi" role="menuitem" href="#top" data-s="top"><span class="ib"><svg class="ico"><use href="#i-home"/></svg></span>Our Home</a>
+    <a class="mi" role="menuitem" href="#about" data-s="about"><span class="ib"><svg class="ico"><use href="#i-info"/></svg></span>About</a>
+    <a class="mi" role="menuitem" href="#services" data-s="services"><span class="ib"><svg class="ico"><use href="#i-grid"/></svg></span>Services</a>
+    <a class="mi" role="menuitem" href="#demo" data-s="demo"><span class="ib"><svg class="ico"><use href="#i-gift"/></svg></span>Free Demo</a>
+    <a class="mi" role="menuitem" href="#pricing" data-s="pricing"><span class="ib"><svg class="ico"><use href="#i-tag"/></svg></span>Pricing</a>
+    <a class="mi" role="menuitem" href="#reviews" data-s="reviews"><span class="ib"><svg class="ico"><use href="#i-star"/></svg></span>Reviews</a>
+    <a class="mi" role="menuitem" href="#contact" data-s="contact"><span class="ib"><svg class="ico"><use href="#i-chat"/></svg></span>Contact</a>
+    <div class="mb"><a class="btn line" href="login.html">Log in</a><a class="btn" href="register.html">Register</a></div>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
 
 <header class="hero" id="top"><div class="wrap">
   <div>
+    <span class="kick glass"><svg class="ico"><use href="#i-gift"/></svg>15 days free, no payment needed</span>
     <h1>Guests scan. The kitchen sees it. You get paid.</h1>
-    <p class="lead">QR ordering, a live kitchen screen, waiter calls and sales reports for your restaurant. No hardware, and guests don't install anything.</p>
+    <p class="lead" style="margin:20px 0 28px">QR ordering, a live kitchen screen, waiter calls and sales reports for your restaurant. No hardware, and guests don't install anything.</p>
     <div class="cta">
-      <a href="register.html" class="btn">Register your restaurant</a>
+      <a href="register.html" class="btn">Start 15-day free demo</a>
       <a href="https://wa.me/917897383084?text=Hi%2C%20I%20want%20CaffCrew%20for%20my%20restaurant" class="btn line">Talk on WhatsApp</a>
     </div>
-    <p class="fine">Plans from ₹499 a month. Payments go straight to your UPI.</p>
+    <div class="chips">
+      <span class="glass"><svg class="ico"><use href="#i-qr"/></svg>QR on every table</span>
+      <span class="glass"><svg class="ico"><use href="#i-bolt"/></svg>Live kitchen screen</span>
+      <span class="glass"><svg class="ico"><use href="#i-wallet"/></svg>Direct UPI</span>
+    </div>
   </div>
-
   <div class="stage" aria-label="Animated example of an order going from a guest's phone to the kitchen screen">
     <div class="tilt" id="tilt"><div class="hcoin" data-coin="96"></div>
     <div class="phone"><div class="screen">
@@ -247,14 +456,39 @@
   </div>
 </div></header>
 
-<section id="roles"><div class="wrap">
-  <div class="head"><h2>One order, three screens</h2><p>Each person sees only what they need.</p></div>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-t="g">Guest</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="k">Kitchen</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="o">Owner</button>
+<section id="about"><div class="wrap">
+  <div class="head"><span class="kick glass"><svg class="ico"><use href="#i-info"/></svg>About CaffCrew</span><h2>Built for the restaurant owner, not the IT team</h2></div>
+  <div class="abt">
+    <div class="big glass">
+      <h3>One simple system for your tables, kitchen and counter</h3>
+      <p>CaffCrew puts a QR code on every table. Guests open your menu in their phone's browser and order. The kitchen sees it the moment it's placed, and the guest pays your UPI ID directly. You see the day's sales on your own phone.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile glass"><svg class="ico"><use href="#i-phone"/></svg><div><b>No app</b><span>Guests just scan</span></div></div>
+      <div class="tile glass"><svg class="ico"><use href="#i-wallet"/></svg><div><b>No cut</b><span>Money goes to your UPI</span></div></div>
+      <div class="tile glass"><svg class="ico"><use href="#i-bolt"/></svg><div><b>No hardware</b><span>Any phone or tablet</span></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="services"><div class="wrap">
+  <div class="head"><span class="kick glass"><svg class="ico"><use href="#i-grid"/></svg>Services</span><h2>Everything your floor needs</h2></div>
+  <div class="sv">
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-qr"/></svg></span><div><h3>Table QR codes</h3><p>Add your tables, print the QR codes, and stick one on each table.</p></div></div>
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-menu"/></svg></span><div><h3>Menu manager</h3><p>Categories, veg or non-veg, allergens, photos. Hide a dish when it runs out.</p></div></div>
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-bell"/></svg></span><div><h3>Waiter calls</h3><p>Guests ask for water, napkins or help. Staff see the table number.</p></div></div>
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-users"/></svg></span><div><h3>Staff logins</h3><p>Invite kitchen, waiter and manager by email. Each role sees only their screens.</p></div></div>
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-wallet"/></svg></span><div><h3>UPI payments</h3><p>Guests pay your UPI ID straight from their phone. We take no cut.</p></div></div>
+    <div class="svc glass"><span class="ib"><svg class="ico"><use href="#i-phone"/></svg></span><div><h3>Install as an app</h3><p>Add CaffCrew to the home screen. It opens full screen like an app.</p></div></div>
   </div>
 
+  <div class="sub" id="roles">
+    <h3>One order, three screens</h3><p>Each person sees only what they need.</p>
+    <div class="tabs glass" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="g">Guest</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="k">Kitchen</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="o">Owner</button>
+    </div>
   <div class="panel on" id="p-g">
     <div><h3>Scan, choose, order</h3><p style="color:var(--muted)">Every table gets its own QR code. The menu opens in the phone's browser.</p>
       <ul><li><b>Photos, prices and allergens</b> on every dish</li><li><b>Veg-only filter</b> and categories</li><li><b>Live order status</b> and a button to call the waiter</li><li><b>Pay by UPI</b> from the same screen</li></ul></div>
@@ -280,39 +514,55 @@
     <div class="mock"><div class="kpis"><div><b>₹18,420</b><span>Sales this week</span></div><div><b>96</b><span>Orders</span></div></div>
       <div class="bars" aria-hidden="true"><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:100%"></i><i style="height:84%"></i></div></div>
   </div>
+  </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="head"><h2>What's included</h2></div>
-  <div class="fl">
-    <div><h3>Table QR codes</h3><p>Add your tables, print the QR codes, and stick one on each table.</p></div>
-    <div><h3>Menu manager</h3><p>Categories, veg or non-veg, allergens, photos. Hide a dish when it runs out.</p></div>
-    <div><h3>Waiter calls</h3><p>Guests ask for water, napkins or help. Staff see the table number.</p></div>
-    <div><h3>Staff logins</h3><p>Invite kitchen, waiter and manager by email. Each role sees only their screens.</p></div>
-    <div><h3>UPI payments</h3><p>Guests pay your UPI ID straight from their phone. We take no cut.</p></div>
-    <div><h3>Install as an app</h3><p>Add CaffCrew to the phone's home screen. It opens full screen like an app.</p></div>
+<section id="demo"><div class="wrap">
+  <div class="demo glass">
+    <h2>Try CaffCrew free for 15 days</h2>
+    <p>Set up your restaurant, print your QR codes and take real orders. No payment needed to start.</p>
+    <div class="steps">
+      <div class="st"><i>1</i>Register your restaurant</div>
+      <div class="st"><i>2</i>Add your menu and tables</div>
+      <div class="st"><i>3</i>Print the QR codes and go live</div>
+    </div>
+    <div class="cta">
+      <a href="register.html" class="btn">Start free demo</a>
+      <a href="https://wa.me/917897383084?text=Hi%2C%20I%20want%20a%20free%20demo%20of%20CaffCrew" class="btn line">Ask on WhatsApp</a>
+    </div>
   </div>
 </div></section>
 
 <section id="pricing"><div class="wrap">
-  <div class="head"><h2>Pricing</h2><p>Per restaurant, per month. Pay by UPI or bank transfer.</p></div>
+  <div class="head"><span class="kick glass"><svg class="ico"><use href="#i-tag"/></svg>Pricing</span><h2>Simple pricing, per restaurant</h2><p>Every plan has all features. Pay by UPI or bank transfer.</p></div>
   <div class="plans">
-    <div data-tilt class="plan"><h3>Starter</h3><p class="for">For a small cafe getting started.</p><div class="amt">₹499<small> /month</small></div>
-      <ul><li>QR menu and ordering</li><li>Kitchen screen</li><li>Up to 10 tables</li></ul>
-      <a href="register.html" class="btn line">Choose Starter</a></div>
-    <div data-tilt class="plan best"><h3>Professional</h3><p class="for">For a restaurant with a kitchen and floor staff.</p><div class="amt">₹999<small> /month</small></div>
-      <ul><li>Everything in Starter</li><li>Unlimited tables</li><li>Waiter calls and sales reports</li><li>Staff logins</li></ul>
-      <a href="register.html" class="btn">Choose Professional</a></div>
-    <div data-tilt class="plan"><h3>Premium</h3><p class="for">For a brand that wants its own web address.</p><div class="amt">₹1,999<small> /month</small></div>
-      <ul><li>Everything in Professional</li><li>Your own domain, like menu.yourrestaurant.com</li><li>Priority support</li></ul>
-      <a href="register.html" class="btn line">Choose Premium</a></div>
+    <div class="plan"><span class="tg2">Free</span><h3>Free Demo</h3><p class="for">See it work in your own restaurant.</p><div class="amt">₹0<small> /15 days</small></div>
+      <ul><li>Full access for 15 days</li><li>Menu, QR codes and kitchen screen</li><li>Waiter calls and sales reports</li><li>No payment needed</li></ul>
+      <a href="register.html" class="btn line">Start free demo</a></div>
+    <div class="plan"><h3>1 Month</h3><p class="for">Pay month by month.</p><div class="amt">₹299<small> /month</small></div>
+      <ul><li>Everything in the demo</li><li>Unlimited tables</li><li>Staff logins</li><li>Renew each month</li></ul>
+      <a href="register.html" class="btn line">Choose 1 Month</a></div>
+    <div class="plan best"><span class="tg2">Best value</span><h3>3 Months</h3><p class="for">One payment, lowest price.</p><div class="amt">₹699<small> /3 months</small></div>
+      <span class="sv2">Save ₹198 · ₹233 a month</span>
+      <ul><li>Everything in 1 Month</li><li>One payment for 3 months</li><li>Nothing to renew each month</li></ul>
+      <a href="register.html" class="btn">Choose 3 Months</a></div>
   </div>
-  <p class="note">Launch prices. Your restaurant goes live once your first payment is confirmed.</p>
+  <p class="note">The free demo starts when you register. Paid plans stay live once your payment is confirmed.</p>
+</div></section>
+
+<section id="reviews"><div class="wrap">
+  <div class="head"><span class="kick glass"><svg class="ico"><use href="#i-star"/></svg>Reviews</span><h2>What restaurant owners say</h2></div>
+  <!-- NOTE: sample text. Replace with real customer reviews before going live. -->
+  <div class="rv">
+    <div class="rc glass"><div class="stars"><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg></div><p>Orders reach the kitchen straight away, so there's no more running between tables and the counter.</p><div class="by"><span class="av">C</span><div><b>Cafe owner</b><span>CaffCrew customer</span></div></div></div>
+    <div class="rc glass"><div class="stars"><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg></div><p>Guests pay on their phone and our staff just mark it paid. Setup took one afternoon.</p><div class="by"><span class="av">R</span><div><b>Restaurant manager</b><span>CaffCrew customer</span></div></div></div>
+    <div class="rc glass"><div class="stars"><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg></div><p>The sales screen shows our busiest hours, so we plan staff better.</p><div class="by"><span class="av">K</span><div><b>Kitchen head</b><span>CaffCrew customer</span></div></div></div>
+  </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <div class="head"><h2>Questions</h2></div>
-  <div class="faq">
+  <div class="faq glass">
     <details><summary>Do guests need to install an app?</summary><p>No. They scan the QR code with the phone camera and the menu opens in the browser.</p></details>
     <details><summary>How do I get paid?</summary><p>Guests pay your UPI ID directly from their phone. Your staff then mark the order as paid on the kitchen screen. CaffCrew doesn't touch the money.</p></details>
     <details><summary>Can my staff have their own logins?</summary><p>Yes. Invite kitchen, waiter and manager staff by email. A cook sees only the kitchen screen.</p></details>
@@ -322,18 +572,25 @@
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
-  <div class="band">
-    <h2>Put CaffCrew on your tables this week</h2>
-    <p>Register, add your menu, print the QR codes. We'll switch your restaurant on after your first payment.</p>
-    <div class="cta" style="justify-content:center">
-      <a href="register.html" class="btn">Register your restaurant</a>
-      <a href="https://wa.me/917897383084?text=Hi%2C%20I%20want%20CaffCrew%20for%20my%20restaurant" class="btn line">Talk on WhatsApp</a>
-    </div>
+<section id="contact" style="padding-top:20px"><div class="wrap">
+  <div class="head"><span class="kick glass"><svg class="ico"><use href="#i-chat"/></svg>Contact</span><h2>Talk to us</h2><p>Questions, a live walkthrough or help with setup. We reply fast.</p></div>
+  <div class="ct">
+    <div class="cc glass w"><span class="ib"><svg class="ico"><use href="#i-chat"/></svg></span><div><b>WhatsApp</b><span>+91 78973 83084</span></div><a class="btn wa" href="https://wa.me/917897383084?text=Hi%2C%20I%20want%20CaffCrew%20for%20my%20restaurant">Chat now</a></div>
+    <div class="cc glass"><span class="ib"><svg class="ico"><use href="#i-call"/></svg></span><div><b>Call</b><span>+91 78973 83084</span></div><a class="btn" href="tel:+917897383084">Call us</a></div>
+    <div class="cc glass"><span class="ib"><svg class="ico"><use href="#i-gift"/></svg></span><div><b>Ready to start?</b><span>Register and get 15 days free</span></div><a class="btn" href="register.html">Register</a></div>
+    <div class="cc glass"><span class="ib"><svg class="ico"><use href="#i-user"/></svg></span><div><b>Already a customer?</b><span>Log in to your dashboard</span></div><a class="btn line" href="login.html">Log in</a></div>
   </div>
 </div></section>
 
 <footer><div class="wrap"><span><img class="lg" src="icons/logo-96.png" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;vertical-align:-6px;margin-right:8px">© <span id="y"></span> CaffCrew. One platform, every restaurant.</span><span>WhatsApp +91 7897383084</span></div></footer>
+
+<div class="dock glass" role="navigation" aria-label="Quick navigation" id="dock">
+  <a href="#top" data-s="top"><svg class="ico"><use href="#i-home"/></svg>Home</a>
+  <a href="#services" data-s="services"><svg class="ico"><use href="#i-grid"/></svg>Services</a>
+  <a href="#pricing" data-s="pricing"><svg class="ico"><use href="#i-tag"/></svg>Pricing</a>
+  <a href="#reviews" data-s="reviews"><svg class="ico"><use href="#i-star"/></svg>Reviews</a>
+  <a href="#contact" data-s="contact"><svg class="ico"><use href="#i-chat"/></svg>Contact</a>
+</div>
 
 <script>
 document.getElementById('y').textContent = new Date().getFullYear();
@@ -398,6 +655,22 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   let timers = [];
   function run(){ reset(); timers = T.map(([t,f]) => setTimeout(f,t)); setTimeout(run, 10600); }
   run();
+})();
+
+/* menu (3 dots) + active section highlight */
+(function(){
+  const btn=document.getElementById('dots'), menu=document.getElementById('menu'), scrim=document.getElementById('scrim');
+  function set(o){menu.classList.toggle('open',o);scrim.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'Close menu':'Open menu');}
+  btn.addEventListener('click',()=>set(!menu.classList.contains('open')));
+  scrim.addEventListener('click',()=>set(false));
+  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);btn.focus();}});
+  const links=document.querySelectorAll('[data-s]'), ids=['top','about','services','demo','pricing','reviews','contact'];
+  const dockMap={about:'services',demo:'pricing'};
+  function mark(id){links.forEach(a=>a.classList.toggle('on',a.dataset.s===id||(a.closest('#dock')&&a.dataset.s===(dockMap[id]||id))));}
+  const secs=ids.map(i=>document.getElementById(i)).filter(Boolean);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(e.target.id);}),{rootMargin:'-40% 0px -55% 0px'});
+  secs.forEach(s=>io.observe(s)); mark('top');
 })();
 </script>
 
