@@ -23,6 +23,7 @@ const NAV_ICON = {
   'admin-settings.html':'<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>',
 };
 const dfToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // yyyy-mm-dd
+const dfDaysLeft = r => { if (!r || !r.paid_until) return null; return Math.round((Date.parse(r.paid_until + 'T00:00:00Z') - Date.parse(dfToday() + 'T00:00:00Z')) / 864e5); };
 const dfLive = r => !!r && r.is_active && (!r.paid_until || r.paid_until >= dfToday());
 
 function renderNav(active, role){
