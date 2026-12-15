@@ -73,7 +73,7 @@ async function init(){
   if (!dfLive(mem[0].restaurants)) {
     const x = mem[0].restaurants;
     const [h, msg] = !x.is_active && !x.paid_until ? [t('waitAct'), t('waitActD')]
-      : x.paid_until && x.paid_until < dfToday() ? [t('subEnd'), t('subEndD', { d: x.paid_until })]
+      : x.paid_until && x.paid_until < dfToday() ? (x.plan_id === 'demo' ? [t('demoEnd'), t('demoEndD', { d: x.paid_until })] : [t('subEnd'), t('subEndD', { d: x.paid_until })])
       : [t('suspended'), t('suspendedD')];
     $('app').innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>${h}</h2><p style="color:var(--muted);margin:10px 0">${esc(msg)}</p><p><b>${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</b></p></div>`;
     return;
@@ -81,7 +81,10 @@ async function init(){
   if (mem[0].role === 'waiter') { location.href = 'floor.html'; return; }
   if (mem[0].role === 'kitchen') { location.href = 'kitchen.html'; return; }
   const r = mem[0].restaurants;
-  $('app').innerHTML = `
+  const dl = dfDaysLeft(r);
+  const banner = dl === null ? '' : (r.plan_id === 'demo' || dl <= 7)
+    ? `<div class="panel" style="border-color:var(--accent)"><b>${esc(r.plan_id === 'demo' ? t('demoDays', { n: dl }) : t('planDays', { n: dl, d: r.paid_until }))}</b><br><small style="color:var(--muted)">${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</small></div>` : '';
+  $('app').innerHTML = banner + `
     <section class="hero-card" id="hero"><h2 id="heroT">${esc(r.name)}</h2><p id="heroS"></p>
       <p>${esc(t('plan'))}: ${esc(r.plan_id)} · ${esc(t('role'))}: ${esc(mem[0].role)}</p>
       ${mem[0].role === 'owner' ? '<button type="button" class="hero-edit" id="heroBtn">✎ Edit</button>' : ''}</section>

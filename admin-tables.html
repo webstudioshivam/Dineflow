@@ -34,6 +34,7 @@
 <div class="wrap">
   <h2 data-i18n="nav_tables">Tables &amp; QR codes</h2>
   <div class="panel noprint">
+    <div id="cnt" style="font-size:14px;font-weight:600;margin-bottom:10px"></div>
     <form id="f" class="row" style="align-items:flex-end">
       <div><label data-i18n="tb_label">Table name / number</label><input id="label" data-i18n-ph="tb_labelPh" placeholder="5 or Window 2" required maxlength="20"></div>
       <button class="btn sm" style="flex:0" data-i18n="tb_add">Add table</button>
@@ -53,7 +54,8 @@
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
-let R, tables = [];
+let R, tables = [], LIM = null;
+const limMsg = () => { $('msg').textContent = tr('tbLimit', { m: LIM }); $('msg').className = 'msg err'; };
 const tr = (k, v) => window.t(k, v);
 const base = location.href.replace(/[^/]*$/, '');
 const urlFor = t => `${base}order.html?r=${encodeURIComponent(R.slug)}&t=${t.id}`;
@@ -62,6 +64,7 @@ async function load(){
   const { data, error } = await dfClient.from('dining_tables').select('*').eq('restaurant_id', R.id);
   if (error) { $('msg').textContent = error.message; $('msg').className = 'msg err'; return; }
   tables = (data || []).sort((a,b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  $('cnt').textContent = LIM ? tr('tbCount', { n: tables.length, m: LIM }) : '';
   $('grid').innerHTML = tables.map(t => `
     <div class="qrcard">
       <h4>${esc(tr('table', { l: t.label }))}</h4>
@@ -78,14 +81,16 @@ async function load(){
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
+  if (LIM && tables.length >= LIM) return limMsg();
   const { error } = await dfClient.from('dining_tables').insert({ restaurant_id: R.id, label: $('label').value.trim() });
-  if (error) { $('msg').textContent = error.message.includes('duplicate') ? tr('tb_exists') : error.message; $('msg').className = 'msg err'; return; }
+  if (error) { if (error.message.includes('TABLE_LIMIT')) return limMsg(); $('msg').textContent = error.message.includes('duplicate') ? tr('tb_exists') : error.message; $('msg').className = 'msg err'; return; }
   $('label').value = ''; $('msg').textContent = ''; load();
 });
 $('bulk').onclick = async () => {
   const have = new Set(tables.map(t => t.label));
   const rows = Array.from({ length: 10 }, (_, i) => String(i + 1)).filter(l => !have.has(l)).map(label => ({ restaurant_id: R.id, label }));
-  if (rows.length) await dfClient.from('dining_tables').insert(rows);
+  if (LIM && tables.length + rows.length > LIM) { rows.splice(Math.max(LIM - tables.length, 0)); limMsg(); }
+  if (rows.length) { const { error } = await dfClient.from('dining_tables').insert(rows); if (error) { if (error.message.includes('TABLE_LIMIT')) limMsg(); else { $('msg').textContent = error.message; $('msg').className = 'msg err'; } } }
   load();
 };
 $('print').onclick = () => window.print();
@@ -96,7 +101,12 @@ document.addEventListener('click', async e => {
   if (t.dataset.st) { const x = tables.find(a => a.id === t.dataset.st); await dfClient.from('dining_tables').update({ status: x.status === 'occupied' ? 'free' : 'occupied' }).eq('id', x.id); load(); }
 });
 
-adminInit('admin-tables.html').then(x => { if (x) { R = x.r; load(); } });
+adminInit('admin-tables.html').then(async x => {
+  if (!x) return;
+  R = x.r;
+  try { const { data: p, error: pe } = await dfClient.from('plans').select('max_tables').eq('id', R.plan_id).maybeSingle(); if (!pe && p && p.max_tables) LIM = p.max_tables; } catch (e) {}
+  load();
+});
 </script>
 
 </body></html>

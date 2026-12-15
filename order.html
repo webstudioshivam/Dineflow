@@ -358,9 +358,9 @@ let enter = true, R, T, cats = [], items = [], cart = {}, vegOnly = false, activ
 
 async function init(){
   if (!slug) return fail(t('badQr'));
-  let { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme').eq('slug', slug).eq('is_active', true).maybeSingle();
-  if (re) ({ data: r } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id').eq('slug', slug).eq('is_active', true).maybeSingle());
-  if (!r) return fail(t('closed'));
+  let { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme,paid_until').eq('slug', slug).eq('is_active', true).maybeSingle();
+  if (re) ({ data: r } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,paid_until').eq('slug', slug).eq('is_active', true).maybeSingle());
+  if (!r || (r.paid_until && r.paid_until < new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }))) return fail(t('closed'));
   R = r; mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
   try { window.Loyalty && Loyalty.start(R); } catch (e) {}
   if (R.menu_theme === 'light') { const st = document.documentElement.style; [['--bg','#FFF5E1'],['--card','#FFFAEE'],['--line','#E2CD9F'],['--text','#2B1D0E'],['--muted','#6B5436']].forEach(([k,v]) => st.setProperty(k, v)); }
