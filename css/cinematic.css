@@ -1,0 +1,27 @@
+/* CaffCrew cinematic enhancement layer.
+   Additive only: existing layout, forms and application behaviour remain untouched. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.cc-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .92;
+}
+.hero .stage { isolation: isolate; }
+.hero .tilt { z-index: 1; }
+.hero .phone { position: relative; z-index: 2; }
+.hero .ticket { z-index: 3; }
+.hero .stagelabel { z-index: 4; }
+@media (max-width: 760px) {
+  .cc-3d-canvas { opacity: .48; }
+  .hero .stage { min-height: 500px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lenis, html.lenis body { scroll-behavior: auto !important; }
+  .cc-3d-canvas { display: none !important; }
+}
