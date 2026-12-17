@@ -339,6 +339,86 @@ button:active>.fr{transform:perspective(900px) rotateX(0) scale(.97)}
 </style>
 <link rel="stylesheet" href="css/coffee-order.css">
 <script src="js/coffee-order.js" defer></script>
+
+<style id="caffcrew-video-inspired-redesign">
+/* Premium editorial ordering UI — presentation-only overrides; app logic untouched. */
+:root{--df-ink:#20211f;--df-muted:#777a73;--df-line:#ecece7;--df-paper:#fff;--df-soft:#f7f7f3;--df-green:#285b43;--df-shadow:0 12px 30px rgba(28,32,26,.07)}
+body.df-order{background:#fff!important;color:var(--df-ink)!important;padding-bottom:104px!important;font-family:"Instrument Sans",Lexend,system-ui,sans-serif!important}
+body.df-order h1,body.df-order h2,body.df-order h3{font-family:"Bricolage Grotesque",Lexend,system-ui,sans-serif!important}
+body.df-order header{padding:17px 18px 12px!important;border-bottom:1px solid #f2f2ee!important}
+body.df-order .brandrow .lg{width:44px;height:44px;border-radius:14px!important;border:0!important;box-shadow:0 4px 14px #20211f12}
+body.df-order header h1{font-size:21px!important;font-weight:800!important;letter-spacing:-.7px!important;color:#20211f!important}
+body.df-order .tag{font-size:11px!important;letter-spacing:.02em;color:#85877f!important;margin-top:2px}
+body.df-order .topbar{top:0!important;padding:10px 16px!important;gap:9px!important;background:rgba(255,255,255,.94)!important;backdrop-filter:blur(16px)!important;border-bottom:1px solid #f4f4f0!important}
+body.df-order .search input{height:46px!important;border-radius:14px!important;border:1px solid #e9eae4!important;background:#f8f8f5!important;box-shadow:none!important;font-size:14px!important;padding-left:40px!important}
+body.df-order .search input:focus{outline:2px solid #285b4325!important;border-color:#9db5a5!important}
+body.df-order .ic{width:42px;height:42px;border-radius:14px!important;border:1px solid #edeee8!important;background:#fff!important;box-shadow:0 3px 12px #20211f08!important;color:#30332e!important;font-size:17px!important}
+body.df-order .ic b{background:var(--df-green)!important}
+body.df-order .otype{margin:8px 16px 4px!important;background:#f3f4ef!important;border-radius:13px!important;padding:4px!important}
+body.df-order .otype button{padding:10px!important;font-size:13px!important;font-weight:600!important;border-radius:10px!important}
+body.df-order .otype button.on{color:var(--df-green)!important;box-shadow:0 2px 8px #20211f12!important}
+body.df-order .hero-d{margin:14px 16px 4px!important;padding:23px 22px!important;min-height:164px!important;border-radius:20px!important;position:relative!important;overflow:hidden!important;background:linear-gradient(115deg,#263e31,#49634d)!important;color:white!important;box-shadow:0 14px 30px #253d3026!important}
+body.df-order .hero-d:after{content:"";position:absolute;width:180px;height:180px;right:-35px;top:-55px;border-radius:50%;border:1px solid #ffffff26;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08}
+body.df-order .hero-d small{color:#d6e0d5!important;letter-spacing:.16em;font-weight:700;font-size:9px!important}
+body.df-order .hero-d h2{font-size:28px!important;line-height:1.06!important;max-width:230px;margin-top:8px!important;color:#fff!important}
+body.df-order .hero-d em{color:#e5c995!important}
+body.df-order .hero-d button{background:#f2e6ce!important;color:#263e31!important;border-radius:10px!important;padding:10px 17px!important;font-weight:700!important;position:relative;z-index:1}
+body.df-order .hero-d .feat{color:#e4e9df!important;font-size:10px!important;margin-top:12px!important;position:relative;z-index:1}
+body.df-order .hero-d .art{font-size:82px!important;right:13px!important;bottom:10px!important;opacity:.92!important;filter:drop-shadow(0 12px 10px #0004)}
+body.df-order .banner{margin:14px 16px 0!important}
+body.df-order .track{border-radius:18px!important;box-shadow:var(--df-shadow)}
+body.df-order .track img{aspect-ratio:2.05/1!important}
+body.df-order .chips{top:64px!important;z-index:6!important;padding:12px 12px 8px!important;gap:4px!important;border:0!important;border-bottom:1px solid #f0f0ec!important;box-shadow:0 5px 12px #20211f06!important}
+body.df-order .cico{flex-basis:74px!important;padding-bottom:9px!important;font-size:11px!important;color:#777a73!important}
+body.df-order .cico i{width:54px!important;height:54px!important;border-radius:17px!important;background:#f6f6f2!important;transition:transform .22s,background .22s!important}
+body.df-order .cico.on{color:var(--df-green)!important;border-color:var(--df-green)!important}
+body.df-order .cico.on i{background:#edf3ed!important;transform:translateY(-2px)!important}
+body.df-order .vegf{margin:12px 16px 2px!important;border-radius:9px!important;padding:8px 12px!important;font-size:12px!important;background:#fff!important}
+body.df-order .vegf.on{background:#eef5ef!important;border-color:#9bb5a1!important;color:#285b43!important}
+body.df-order .wrap{padding:0 16px!important;max-width:760px;margin:0 auto!important}
+body.df-order .wrap>.cat{margin:24px 0 10px!important;font-size:17px!important;font-weight:800!important;letter-spacing:-.35px!important;text-transform:none!important;color:#252722!important}
+body.df-order .sec{margin-top:24px!important;align-items:center!important}
+body.df-order .sec .cat{font-size:17px!important;font-weight:800!important;letter-spacing:-.35px!important;text-transform:none!important;color:#252722!important}
+body.df-order .sec button{font-size:12px!important;color:var(--df-green)!important}
+body.df-order .rail{gap:13px!important;padding:8px 16px 14px!important;margin:0 -16px!important}
+body.df-order .pc{flex-basis:158px!important;background:#fff!important;border:1px solid #efefe9!important;border-radius:17px!important;padding:8px!important;box-shadow:0 5px 18px #20211f08!important;overflow:hidden!important}
+body.df-order .pc .ph{border-radius:12px!important;aspect-ratio:1!important;background:#f4f3ed!important}
+body.df-order .pc b.n{font-size:13px!important;font-weight:700!important;margin-top:9px!important;line-height:1.25!important}
+body.df-order .pc .sub{font-size:11px!important;color:#85877f!important;margin-top:4px!important}
+body.df-order .pc .pr{margin-top:9px!important;align-items:center!important}
+body.df-order .pc .pr b{font-size:14px!important;color:#252722!important}
+body.df-order .dish{gap:13px!important;padding:14px 12px!important;margin:0 0 10px!important;border:1px solid #efefe9!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 18px #20211f08!important;transition:transform .2s,box-shadow .2s!important}
+body.df-order .dish:active{transform:scale(.985)!important;box-shadow:0 2px 8px #20211f0b!important}
+body.df-order .thumb{width:100px!important;height:100px!important;border-radius:13px!important;background:#f4f3ed!important;box-shadow:none!important;color:#777!important}
+body.df-order .dish h3{font-size:15px!important;font-weight:700!important;line-height:1.25!important;color:#242620!important}
+body.df-order .dish p{font-size:11px!important;line-height:1.4!important;color:#85877f!important;margin-top:5px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.df-order .dot{width:11px!important;height:11px!important;border-radius:3px!important;margin-top:2px!important}
+body.df-order .pr{padding-top:9px!important}
+body.df-order .pr b{font-size:15px!important;font-weight:800!important;color:#252722!important}
+body.df-order .add{border:1px solid #285b43!important;color:#285b43!important;background:#fff!important;border-radius:9px!important;padding:7px 17px!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;min-width:68px}
+body.df-order .add:active{background:#285b43!important;color:#fff!important}
+body.df-order .qty{background:#285b43!important;border-radius:9px!important;box-shadow:none!important;padding:2px 4px!important;gap:2px!important}
+body.df-order .qty button{width:27px!important;height:27px!important;font-size:18px!important}
+body.df-order .bar{padding:10px 16px calc(12px + env(safe-area-inset-bottom))!important;background:linear-gradient(transparent,#fff 24%)!important}
+body.df-order .bar .btn,.df-order .btn:not(.ghost){background:#285b43!important;color:#fff!important;border-radius:13px!important;box-shadow:0 8px 20px #285b4330!important;font-size:14px!important;font-weight:700!important;letter-spacing:.01em}
+body.df-order .sheet{background:#161a16a8!important;backdrop-filter:blur(4px)!important}
+body.df-order .sheet .in{border-radius:25px 25px 0 0!important;background:#fff!important;box-shadow:0 -16px 44px #0002!important;padding:23px 19px calc(24px + env(safe-area-inset-bottom))!important}
+body.df-order .sheet h2{font-size:22px!important;letter-spacing:-.5px!important;color:#22251f!important}
+body.df-order .cl{border-bottom:1px solid #efefe9!important;padding:13px 0!important}
+body.df-order .cth{border-radius:12px!important;background:#f4f3ed!important}
+body.df-order .billbox{background:#f8f8f4!important;border:1px solid #ededE6!important;border-radius:15px!important;padding:14px!important}
+body.df-order textarea,body.df-order .cprow input{background:#fafaf7!important;border:1px solid #e9eae4!important;border-radius:11px!important;font-size:13px!important}
+body.df-order .help button{border-color:#e8e9e2!important;border-radius:11px!important;box-shadow:none!important}
+body.df-order .card{background:#fff!important;border:1px solid #edeee8!important;border-radius:16px!important;box-shadow:0 5px 18px #20211f08!important}
+body.df-order .steps::before{background:#e8eae3!important}
+body.df-order .st.on i{background:#285b43!important;border-color:#285b43!important}
+body.df-order .st i{background:#f7f8f4!important;border-color:#e4e7df!important}
+body.df-order .done{background:#eef5ef!important;border-color:#285b43!important;color:#285b43!important}
+@media(min-width:700px){body.df-order #app{max-width:760px;margin:0 auto;border-left:1px solid #f3f3ef;border-right:1px solid #f3f3ef;min-height:100vh}body.df-order .topbar{max-width:760px;margin:auto}body.df-order .chips{max-width:760px;margin-left:auto;margin-right:auto}}
+@media(max-width:380px){body.df-order .thumb{width:88px!important;height:88px!important}body.df-order .dish{gap:10px!important;padding:12px 10px!important}body.df-order .pc{flex-basis:145px!important}}
+@media(prefers-reduced-motion:reduce){body.df-order .dish,body.df-order .cico i{transition:none!important}}
+</style>
+
 </head><body class="df-order co-on">
 <!-- coffee theme background (visual only, behind everything) -->
 <div class="co-scene" aria-hidden="true">
