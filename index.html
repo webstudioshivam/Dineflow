@@ -7,7 +7,6 @@
 <meta name="description" content="Guests scan a QR, the kitchen sees the order live, and you get paid by UPI. Try CaffCrew free for 15 days, then ₹299 a month or ₹699 for 3 months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&family=Lobster+Two:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#FFFFFF; --head:#FFFFFF; --foot:#1C1C1C; --raise:#FFFFFF; --line:#ECEEF2;
@@ -177,9 +176,9 @@
 /* ===== Glass / liquid-glass layer (added) ===== */
 :root{--blue:#1553D6;--blue-d:#0F43AE;--ink2:#0E1B3D;--mut2:#5B6580;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:84px}
-body{background:#EAF1FF;color:var(--ink2);font-size:16px;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#F3F7FF 0%,#E4EEFF 100%)}
-.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
+body{background:#FFFFFF;color:var(--ink2);font-size:16px;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#FFFFFF}
+.bg i{display:none}
 .bg i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:radial-gradient(circle,#6EA0FF,transparent 65%)}
 .bg i:nth-child(2){width:50vmax;height:50vmax;right:-18vmax;top:22vh;background:radial-gradient(circle,#8FE3FF,transparent 65%)}
 .bg i:nth-child(3){width:55vmax;height:55vmax;left:10vw;bottom:-25vmax;background:radial-gradient(circle,#9AA8FF,transparent 65%)}
@@ -348,7 +347,7 @@ footer{margin:30px 14px 0;border-radius:26px 26px 0 0;background:rgba(14,27,61,.
 
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#140d09">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="application-name" content="CaffCrew">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -368,6 +367,9 @@ footer{margin:30px 14px 0;border-radius:26px 26px 0 0;background:rgba(14,27,61,.
 <script src="js/coin.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/landing-white.css">
 </head>
 <body class="df-home">
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
