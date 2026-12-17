@@ -419,6 +419,60 @@ body.df-order .done{background:#eef5ef!important;border-color:#285b43!important;
 @media(prefers-reduced-motion:reduce){body.df-order .dish,body.df-order .cico i{transition:none!important}}
 </style>
 
+
+<style id="caffcrew-product-detail-editorial">
+.sheet.pd .in{background:#f2f1ec;padding:0;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+.sheet.pd #sheetIn{padding:0 0 env(safe-area-inset-bottom)}
+.sheet.pd .pd-nav{height:58px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#f2f1ec;position:sticky;top:0;z-index:8}
+.sheet.pd .pd-nav-label{font-size:10px;letter-spacing:.18em;font-weight:800;color:#777b70}
+.sheet.pd .pd-icon{width:38px;height:38px;border:1px solid #deded5;border-radius:50%;background:#fff;color:#243b2c;font-size:20px;display:grid;place-items:center}
+.sheet.pd .pd-product{margin:0 14px;background:#fff;border:1px solid #e8e6dc;border-radius:24px;padding:12px 12px 18px;box-shadow:0 12px 32px #17251a12}
+.sheet.pd .pd-photo-wrap{position:relative;overflow:hidden;border-radius:17px;background:#eeeee8}
+.sheet.pd .pd-photo-wrap .big{display:block;width:100%;height:auto;max-height:44vh;aspect-ratio:1.12;object-fit:cover;border-radius:17px;margin:0}
+.sheet.pd .pd-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 4px 9px}
+.sheet.pd .pd-category{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#64745b}
+.sheet.pd .pd-availability{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.1em;font-weight:800;color:#657060}
+.sheet.pd .pd-availability .dot,.sheet.pd .pd-feature .dot{width:9px;height:9px;display:inline-block}
+.sheet.pd .pd-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 4px}
+.sheet.pd .pd-title-row h2{font-size:25px;line-height:1.12;letter-spacing:-.035em;margin:0;color:#202c22}
+.sheet.pd .pd-price{font-size:22px;white-space:nowrap;color:#243d2c}
+.sheet.pd .pd-description{margin:11px 4px 0;color:#74776e;font-size:14px;line-height:1.55}
+.sheet.pd .pd-features{display:flex;flex-wrap:wrap;gap:8px;margin:16px 4px 0;padding-top:13px;border-top:1px solid #eeeee8}
+.sheet.pd .pd-feature{display:inline-flex;align-items:center;gap:7px;color:#687166;font-size:11px;font-weight:600;background:#f7f8f3;border-radius:99px;padding:8px 10px}
+.sheet.pd .pd-custom,.sheet.pd .pd-more{margin:12px 14px;background:#fff;border:1px solid #e8e6dc;border-radius:20px;padding:17px}
+.sheet.pd .pd-custom h3,.sheet.pd .pd-more h3{font-size:16px;margin:0 0 12px;color:#26362a}
+.sheet.pd .pd-custom .opts button{background:#fafaf7;border-color:#e6e6dc;color:#354236;padding:10px 13px}
+.sheet.pd .pd-custom .opts button.on{background:#eaf0e7;border-color:#78916f;color:#29442f}
+.sheet.pd #ctext{border-color:#e5e5dc;background:#fbfbf8}
+.sheet.pd .pd-foot{background:#f8f8f4;border-top:1px solid #e8e6dc;box-shadow:0 -8px 24px #17251a10;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.sheet.pd .pd-foot .step{border-color:#d6c4a8;background:#f7f0e7;color:#29372b;min-width:112px;justify-content:center}
+.sheet.pd .pd-foot .btn.plain{background:#34563b;color:#fff;border-color:#34563b;border-radius:13px;box-shadow:0 5px 14px #34563b24}
+.sheet.pd .pd-foot .btn.ghost{background:transparent;color:#344638;border-color:#deded4;border-radius:13px}
+@media(min-width:700px){.sheet.pd .in{max-width:620px;margin:2vh auto;border-radius:26px}.sheet.pd .pd-photo-wrap .big{max-height:48vh}}
+@media(prefers-reduced-motion:no-preference){.sheet.pd .pd-product{animation:pdRise .35s ease both}@keyframes pdRise{from{opacity:.6;transform:translateY(10px)}to{opacity:1;transform:none}}}
+</style>
+
+<style id="caffcrew-product-ratings">
+.sheet.pd .pd-reviews{margin:12px 14px 18px;background:#fff;border:1px solid #e8e6dc;border-radius:20px;padding:17px;color:#26362a}
+.sheet.pd .pd-reviews h3{font-size:17px;margin:0 0 12px}
+.sheet.pd .pd-rating-head{display:flex;align-items:center;gap:13px;padding:12px;background:#f7f8f3;border-radius:14px;margin-bottom:14px}
+.sheet.pd .pd-rating-num{font:800 34px var(--display);color:#263b2b;line-height:1}
+.sheet.pd .pd-stars{color:#e5a92c;letter-spacing:2px;font-size:16px}
+.sheet.pd .pd-review-count{font-size:11px;color:#777b70;margin-top:3px}
+.sheet.pd .pd-review{padding:12px 0;border-top:1px solid #eeeee8}
+.sheet.pd .pd-review-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sheet.pd .pd-review-date{font-size:10px;color:#92958c}
+.sheet.pd .pd-review-text{font-size:13px;color:#60685e;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.sheet.pd .pd-review-form{margin-top:14px;padding-top:14px;border-top:1px solid #eeeee8}
+.sheet.pd .pd-review-form p{font-size:12px;color:#74776e;margin-bottom:8px}
+.sheet.pd .pd-review-stars{display:flex;gap:5px;margin:4px 0 10px}
+.sheet.pd .pd-review-stars button{border:0;background:#f4f5ef;border-radius:9px;width:42px;height:40px;font-size:25px;color:#d4d5cc}
+.sheet.pd .pd-review-stars button.on{color:#e5a92c;background:#fff7e5}
+.sheet.pd .pd-review-form textarea{margin:0;min-height:76px;border-color:#e5e5dc;background:#fbfbf8}
+.sheet.pd .pd-review-submit{margin-top:9px;width:100%;border:0;border-radius:12px;padding:13px;background:#34563b;color:#fff;font-weight:800}
+.sheet.pd .pd-review-submit:disabled{opacity:.55}
+.sheet.pd .pd-review-note{font-size:11px;color:#81867c;margin-top:8px;line-height:1.45}
+</style>
 </head><body class="df-order co-on">
 <!-- coffee theme background (visual only, behind everything) -->
 <div class="co-scene" aria-hidden="true">
@@ -542,21 +596,64 @@ function startSlider(){
     tr.scrollTo({ left: ((slide + 1) % banners.length) * tr.clientWidth, behavior: 'smooth' });
   }, 3500);
 }
-let detailId = null, dq = 1, custom = {}, tracking = false;
+let detailId = null, dq = 1, custom = {}, tracking = false, productReviewRating = 0, productReviewOrder = null;
 const OPTS = ['Less spicy', 'Extra spicy', 'No onion', 'No garlic', 'Less oil', 'Extra sauce'];
 function paintDetail(){
   const m = items.find(x => x.id === detailId); if (!m) return;
   const box = $('sheetIn'), y = box.scrollTop, c = custom[m.id] || { o: [], n: '' };
   const more = items.filter(x => x.id !== m.id && (!vegOnly || x.is_veg)).sort((a, b) => (a.category_id === m.category_id) - (b.category_id === m.category_id)).slice(0, 5);
-  box.innerHTML = `<button class="px" data-close="1" aria-label="Close">✕</button>
-    <div class="pbox">${ph(m, 'big')}<span class="dot ${m.is_veg ? 'veg' : 'nv'}" style="display:inline-block"></span><h2>${esc(m.name)}</h2><b>₹${esc(m.price)}</b>${m.description ? `<p>${esc(m.description)}</p>` : ''}${(m.allergens || []).length ? `<p>⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</p>` : ''}</div>
-    <div class="pbox"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></div>
-    ${more.length ? `<div class="pbox"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br><b>₹${esc(x.price)}</b></span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cart[x.id] ? ` (${cart[x.id]})` : ''}</button></div>`).join('')}</div>` : ''}
-    <div class="pbox" style="text-align:center"><button class="backm" data-close="1" style="margin:0">← ${esc(t('back'))}</button></div>
-    <div class="pfoot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[m.id] ? 'Update item' : 'Add item'} ₹${(dq * m.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Place your order →</button></div>`;
+  const categoryName = (cats.find(x => x.id === m.category_id) || {}).name || 'MENU ITEM';
+  const features = `<span class="pd-feature"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'Vegetarian' : 'Non-vegetarian'}</span>${(m.allergens || []).length ? `<span class="pd-feature">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</span>` : ''}`;
+  box.innerHTML = `
+    <div class="pd-nav">
+      <button type="button" data-close="1" aria-label="Go back" class="pd-icon">←</button>
+      <span class="pd-nav-label">PRODUCT DETAILS</span>
+      <button type="button" data-close="1" aria-label="Close product details" class="pd-icon">✕</button>
+    </div>
+    <section class="pd-product">
+      <div class="pd-photo-wrap">${ph(m, 'big')}</div>
+      <div class="pd-meta"><span class="pd-category">${esc(categoryName)}</span><span class="pd-availability"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'VEG' : 'NON-VEG'}</span></div>
+      <div class="pd-title-row"><h2>${esc(m.name)}</h2><strong class="pd-price">₹${esc(m.price)}</strong></div>
+      ${m.description ? `<p class="pd-description">${esc(m.description)}</p>` : ''}
+      <div class="pd-features">${features}</div>
+    </section>
+    <section class="pd-reviews" id="pdReviews"><h3>Ratings &amp; Reviews</h3><p class="pd-review-note">Loading customer reviews…</p></section>
+    <section class="pbox pd-custom"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></section>
+    ${more.length ? `<section class="pbox pd-more"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br><b>₹${esc(x.price)}</b></span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cart[x.id] ? ` (${cart[x.id]})` : ''}</button></div>`).join('')}</section>` : ''}
+    <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[m.id] ? 'Update item' : 'Add item'} · ₹${(dq * m.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
   box.scrollTop = y;
 }
-function openDetail(id){ detailId = id; dq = cart[id] || 1; $('sheet').classList.add('show', 'pd'); paintDetail(); $('sheetIn').scrollTop = 0; }
+function openDetail(id){ detailId = id; dq = cart[id] || 1; productReviewRating = 0; productReviewOrder = null; $('sheet').classList.add('show', 'pd'); paintDetail(); $('sheetIn').scrollTop = 0; loadProductReviews(id); }
+async function loadProductReviews(id){
+  const host = $('pdReviews'); if (!host || !R) return;
+  const [sumRes, revRes] = await Promise.all([
+    dfClient.from('menu_item_rating_summary').select('average_rating,review_count').eq('restaurant_id', R.id).eq('menu_item_id', id).maybeSingle(),
+    dfClient.rpc('get_product_reviews', { p_menu_item: id })
+  ]);
+  if (!$('pdReviews') || detailId !== id) return;
+  const sum = sumRes.data || {}, reviews = revRes.data || [];
+  let canReview = false;
+  const savedOrder = orderId || localStorage.getItem('df_order_' + R.id);
+  if (savedOrder) {
+    const { data: status } = await dfClient.rpc('get_order_status', { p_order: savedOrder });
+    const o = status && status[0];
+    if (o && o.payment_status === 'paid' && o.status !== 'cancelled') {
+      const { data: purchased } = await dfClient.from('order_items').select('id').eq('order_id', savedOrder).eq('menu_item_id', id).eq('restaurant_id', R.id).limit(1);
+      if (purchased && purchased.length) { canReview = true; productReviewOrder = savedOrder; }
+    }
+  }
+  const avg = Number(sum.average_rating || 0), count = Number(sum.review_count || 0);
+  const stars = n => '★'.repeat(Math.max(0, Math.min(5, Math.round(Number(n) || 0)))) + '☆'.repeat(5 - Math.max(0, Math.min(5, Math.round(Number(n) || 0))));
+  host.innerHTML = `<h3>Ratings &amp; Reviews</h3><div class="pd-rating-head"><strong class="pd-rating-num">${count ? avg.toFixed(1) : '—'}</strong><div><div class="pd-stars">${stars(avg)}</div><div class="pd-review-count">${count} ${count === 1 ? 'review' : 'reviews'}</div></div></div>${reviews.length ? reviews.map(r => `<article class="pd-review"><div class="pd-review-top"><span class="pd-stars">${stars(r.rating)}</span><time class="pd-review-date">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</time></div>${r.comment ? `<p class="pd-review-text">${esc(r.comment)}</p>` : ''}</article>`).join('') : '<p class="pd-review-note">No reviews yet. Be the first to review this item after a paid order.</p>'}${canReview ? `<div class="pd-review-form"><h3>Rate this item</h3><p>Your order includes this item. Share your experience.</p><div class="pd-review-stars" id="pdReviewStars">${[1,2,3,4,5].map(n => `<button type="button" data-prstar="${n}" aria-label="${n} stars">★</button>`).join('')}</div><textarea id="pdReviewComment" maxlength="500" placeholder="Write a review (optional)…"></textarea><button type="button" class="pd-review-submit" id="pdReviewSend" data-prsend="1">Submit review</button><p class="pd-review-note" id="pdReviewMsg">One review per product per order. You can update it by submitting again.</p></div>` : '<p class="pd-review-note">To review this item, open it after completing a paid order that included this product.</p>'}`;
+}
+async function submitProductReview(btn){
+  const msg = $('pdReviewMsg');
+  if (!productReviewOrder || !productReviewRating) { if (msg) msg.textContent = 'Please select a star rating first.'; return; }
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  const { error } = await dfClient.rpc('submit_product_review', { p_order: productReviewOrder, p_menu_item: detailId, p_rating: productReviewRating, p_comment: ($('pdReviewComment')?.value || '').trim() || null });
+  if (error) { btn.disabled = false; btn.textContent = 'Submit review'; if (msg) msg.textContent = error.message || 'Could not submit review. Please try again.'; return; }
+  toast('Thanks for reviewing this item!'); productReviewRating = 0; await loadProductReviews(detailId);
+}
 function putDetail(){ cart[detailId] = dq; renderMenu(); }
 function customNote(){ return Object.entries(custom).filter(([id]) => cart[id]).map(([id, c]) => { const m = items.find(x => x.id === id), v = [...c.o, c.n.trim()].filter(Boolean).join(', '); return m && v ? `${m.name}: ${v}` : ''; }).filter(Boolean).join('; '); }
 function backToMenu(){ activeCat = 'all'; query = ''; enter = true; $('sheet').classList.remove('show'); renderMenu(); scrollTo(0, 0); }
@@ -858,7 +955,7 @@ async function track(){
 }
 
 document.addEventListener('click', async e => {
-  if (e.target === $('sheet')) return $('sheet').classList.remove('show');
+  if (e.target === $('sheet')) { $('sheet').classList.remove('show', 'pd'); return; }
   const el = e.target.closest('button, a, .dish, .hero-d'); if (!el) return; const d = el.dataset;
   if (d.openlang) openLang();
   if (d.lang) { setLang(d.lang); $('sheet').classList.remove('show'); lastKey = null; if (R) { if (orderId) track(); else { enter = true; renderMenu(); } } }
@@ -903,6 +1000,9 @@ document.addEventListener('click', async e => {
     if (error && d.call === 'bill') ({ error } = await dfClient.rpc('call_waiter', { p_restaurant: R.id, p_table: T.id, p_reason: 'assistance' }));
     $('cmsg').textContent = error ? error.message : t('notified') + ' ✓'; $('cmsg').className = 'msg ' + (error ? 'err' : '');
   }
+  if (d.prstar) { productReviewRating = +d.prstar; document.querySelectorAll('#pdReviewStars button').forEach(b => b.classList.toggle('on', +b.dataset.prstar <= productReviewRating)); }
+  if (d.prsend) { await submitProductReview(el); }
+  if (d.close) $('sheet').classList.remove('show', 'pd');
   if (d.star) { rating = +d.star; document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.star <= rating)); }
   if (el.id === 'fbsend') {
     if (!rating) { $('fmsg').textContent = t('tapStar'); $('fmsg').className = 'msg err'; return; }
