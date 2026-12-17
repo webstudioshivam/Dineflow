@@ -5,7 +5,7 @@
    ===================================================================== */
 :root{--co-ease:cubic-bezier(.2,.8,.2,1);--co-spring:cubic-bezier(.34,1.56,.64,1);
   --co-on:#fff3e2;--co-on2:rgba(255,240,222,.84);--co-lc:#f2bf86}
-html{background:#140d09}
+html{background:#FFFFFF}
 
 /* ---------- palette: every blue/white token becomes brown/caramel/cream ---------- */
 body.df-order.co-on{
