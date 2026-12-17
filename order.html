@@ -415,6 +415,14 @@ body.df-order .done{background:#eef5ef!important;border-color:#285b43!important;
 @media(min-width:700px){body.df-order #app{max-width:760px;margin:0 auto;border-left:1px solid #f3f3ef;border-right:1px solid #f3f3ef;min-height:100vh}body.df-order .topbar{max-width:760px;margin:auto}body.df-order .chips{max-width:760px;margin-left:auto;margin-right:auto}}
 @media(max-width:380px){body.df-order .thumb{width:88px!important;height:88px!important}body.df-order .dish{gap:10px!important;padding:12px 10px!important}body.df-order .pc{flex-basis:145px!important}}
 @media(prefers-reduced-motion:reduce){body.df-order .dish,body.df-order .cico i{transition:none!important}}
+
+/* --- fixes: hero image full cover, Dine In / Take Away visibility, globe-only language button --- */
+body.df-order .track>.sl .fr{aspect-ratio:2.05/1}
+body.df-order .fr img,body.df-order .sl img,body.df-order .offer img{width:100%!important;height:100%!important;aspect-ratio:2.05/1!important;object-fit:cover!important;object-position:center!important;display:block;background:transparent!important}
+body.df-order .fr{background:transparent!important}
+body.df-order .otype button{color:#6b4a38!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+body.df-order .otype button.on{color:var(--df-green)!important}
+body.df-order .ic[data-openlang]{font-size:20px!important;line-height:1;padding:0}
 </style>
 
 
@@ -708,7 +716,7 @@ const g = k => (G[dfLang()] || G.en)[k];
 const icon = n => [[/burger/i,'🍔'],[/pizza/i,'🍕'],[/dessert|sweet|cake|ice/i,'🍰'],[/drink|bever|shake|juice/i,'🥤'],[/coffee|tea|chai/i,'☕'],[/snack|fries|starter/i,'🍟']].find(x => x[0].test(n))?.[1] || '🍽️';
 const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const topBtns = () => `<button class="ic big cartbtn" data-nav="your" aria-label="${g('your')}">🛒${cartCount() ? `<b>${cartCount()}</b>` : ''}</button><button class="ic big" data-drawer="1" aria-label="Menu">⋮</button>`;
-const langIc = () => `<button class="ic" data-openlang="1" aria-label="Language">🌐${dfLang().toUpperCase()}</button>`;
+const langIc = () => `<button class="ic" data-openlang="1" aria-label="Language">🌐</button>`;
 const headHTML = extra => `<header><div class="brandrow"><img class="lg" src="${esc(R.logo_url || 'icons/logo-96.png')}" alt=""><div><h1>${esc(R.name)}</h1>${T ? `<div class="tag">${esc(t('table', { l: T.label }))}</div>` : ''}</div>${extra}</div></header>`;
 const catIcon = c => { const m = items.find(x => x.category_id === c.id && x.image_url); return m ? `<img src="${esc(m.image_url)}" alt="">` : icon(c.name); };
 const cico = (id, name, pic) => `<button class="cico ${activeCat === id ? 'on' : ''}" data-cat="${id}"><i>${pic}</i><span>${esc(name)}</span></button>`;
