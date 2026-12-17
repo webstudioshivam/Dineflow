@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CaffCrew | Digital menu and ordering for cafes</title>
+<meta name="description" content="Guests scan. The kitchen sees it. You get paid. A digital menu and order system for cafes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#fbf5ec;--panel:#fffaf3;--accent:#1553D6;--accent-hover:#0F43AE;--caramel:#b8622a;--text:#2b1a10;--muted:#76594a;--line:#eadbc8;--display:"Lexend",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--canvas);color:var(--text);font-family:var(--display);-webkit-font-smoothing:antialiased}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(rgba(251,245,236,.85),rgba(251,245,236,0))}
+nav b{font-weight:800;letter-spacing:-.04em;font-size:22px}nav b i{font-style:normal;color:var(--accent)}
+nav a{font-size:14px;font-weight:600;text-decoration:none;color:var(--text);border:1px solid var(--text);border-radius:10px;padding:8px 14px;background:rgba(251,245,236,.6)}
+nav a:hover{background:var(--text);color:var(--canvas)}
+
+#hero{height:460vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#e9dcc6}
+.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage video{opacity:0;transition:opacity .5s}
+.stage.ready video{opacity:1}
+.cap{position:absolute;left:3vw;top:50%;transform:translateY(-50%);max-width:min(25vw,360px);padding:20px 22px;border-radius:22px;background:rgba(251,245,236,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;will-change:opacity,transform}
+.cap small{display:block;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--caramel);margin-bottom:10px}
+.cap h1,.cap h2{font-size:clamp(30px,4vw,56px);font-weight:800;letter-spacing:-.045em;line-height:1}
+.cap p{margin-top:12px;color:var(--muted);font-size:clamp(14px,1.3vw,17px);line-height:1.45}
+.ring{position:absolute;left:50%;bottom:26px;width:44px;height:44px;margin-left:-22px;color:var(--accent);transition:opacity .4s}
+.ring circle{transition:stroke-dashoffset .15s linear}
+.hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);background:rgba(251,245,236,.7);padding:6px 12px;border-radius:99px;opacity:0;transition:opacity .4s}
+.stage.ready .hint{opacity:1}
+.stage.ready .ring{opacity:0}
+
+/* static hero (phones, reduced motion, or video failed) */
+.static #hero{height:auto}
+.static .stage{position:relative;height:100svh}
+.static .stage video,.static .hint,.static .ring{display:none}
+.static .cap{position:absolute;left:5vw;right:5vw;top:auto;bottom:9vh;max-width:none;transform:none;opacity:1;text-align:left}
+.static .cap:not(.final){display:none}
+
+main{position:relative;background:var(--canvas)}
+section{max-width:1040px;margin:0 auto;padding:88px 22px}
+h2.t{font-size:clamp(30px,4.4vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1.02;margin-bottom:12px}
+.lead{color:var(--muted);font-size:18px;line-height:1.5;max-width:560px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.step:hover{transform:translateY(-4px)}
+.step span{font-size:13px;font-weight:600;color:var(--caramel);letter-spacing:.12em}
+.step h3{font-size:22px;letter-spacing:-.03em;margin:10px 0 8px}
+.step p{color:var(--muted);line-height:1.5;font-size:15px}
+.cta{text-align:center;background:var(--accent);color:#fff;border-radius:28px;margin:0 22px 70px;padding:64px 22px}
+.cta h2{font-size:clamp(30px,4.6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.02}
+.cta p{opacity:.85;margin:12px 0 26px}
+.cta a{display:inline-block;background:#fff;color:var(--accent-hover);font-weight:700;text-decoration:none;padding:14px 26px;border-radius:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 22px 40px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.rv.in{opacity:1;transform:none}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<nav><b>Caff<i>Crew</i></b><a href="#start">Start free</a></nav>
+
+<div id="hero">
+  <div class="stage" id="stage">
+    <img id="poster" src="hero-poster.jpg" alt="">
+    <video id="v" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+
+    <div class="cap" data-a="0.02" data-b="0.30"><small>Table 12</small><h1>Guests scan.</h1><p>One QR on the table. No app, no waiting for a menu.</p></div>
+    <div class="cap" data-a="0.36" data-b="0.64"><small>In the kitchen</small><h2>The kitchen sees it.</h2><p>The order lands on the kitchen screen the second it is placed.</p></div>
+    <div class="cap final" data-a="0.72" data-b="1.01"><small>At the counter</small><h2>You get paid.</h2><p>Guests scan. The kitchen sees it. You get paid.</p></div>
+
+    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="3"/><circle id="rp" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 24 24)"/></svg>
+    <div class="hint">Scroll</div>
+  </div>
+</div>
+
+<main>
+  <section>
+    <h2 class="t rv">Your cafe, run from one screen.</h2>
+    <p class="lead rv">CaffCrew is a digital menu and order system. Guests order from their phone, your crew sees every ticket, and you see the money.</p>
+    <div class="steps">
+      <div class="step rv"><span>01</span><h3>Scan</h3><p>Each table gets a QR code. Guests open your menu on their own phone.</p></div>
+      <div class="step rv"><span>02</span><h3>Brew</h3><p>Orders show up live on the kitchen screen, with the table and the notes.</p></div>
+      <div class="step rv"><span>03</span><h3>Paid</h3><p>Bills settle at the table. Your dashboard shows what sold today.</p></div>
+    </div>
+  </section>
+  <div class="cta rv" id="start">
+    <h2>Ready for your first scan?</h2>
+    <p>Set up your menu in an afternoon.</p>
+    <a href="#">Start free</a>
+  </div>
+  <footer>CaffCrew Digital Menu</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement, stage=document.getElementById('stage'), v=document.getElementById('v'),
+      poster=document.getElementById('poster'), hero=document.getElementById('hero'),
+      caps=[].slice.call(document.querySelectorAll('.cap')), rp=document.getElementById('rp');
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches, PHONE=matchMedia('(max-width:760px)').matches;
+  function clamp(x,a,b){return x<a?a:x>b?b:x}
+
+  // below the hero: reveals
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  [].forEach.call(document.querySelectorAll('.rv'),function(el,i){el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+
+  // static hero: phones and reduced motion get the finished still, video is never downloaded
+  function goStatic(){root.classList.add('static');poster.src='hero-end.jpg'}
+  if(RM||PHONE){goStatic();return}
+
+  // stream the video as a Blob with a progress ring (Range-safe on any host)
+  var ready=false, dur=0;
+  fetch('hero-scrub.mp4').then(function(res){
+    if(!res.ok) throw 0;
+    var total=+res.headers.get('Content-Length')||0, got=0, chunks=[], rd=res.body&&res.body.getReader();
+    if(!rd) return res.blob();
+    return (function pump(){return rd.read().then(function(r){
+      if(r.done) return new Blob(chunks,{type:'video/mp4'});
+      chunks.push(r.value);got+=r.value.length;
+      if(total) rp.style.strokeDashoffset=126*(1-got/total);
+      return pump();
+    })})();
+  }).then(function(blob){
+    v.src=URL.createObjectURL(blob);
+    v.addEventListener('loadedmetadata',function(){
+      dur=v.duration;ready=true;stage.classList.add('ready');v.pause();v.currentTime=0;
+    },{once:true});
+    v.load();
+  }).catch(goStatic);
+
+  // scroll progress, eased
+  var target=0, shown=0, last=performance.now(), seeking=false, lastT=-1;
+  function read(){var r=hero.getBoundingClientRect();target=clamp(-r.top/(hero.offsetHeight-innerHeight),0,1)}
+  addEventListener('scroll',read,{passive:true});read();
+  v.addEventListener('seeked',function(){seeking=false});
+
+  var cs=[];
+  function caption(p){
+    caps.forEach(function(el,i){
+      var a=+el.dataset.a,b=+el.dataset.b,e=0.04,o=clamp((p-a)/e,0,1)*clamp((b-p)/e,0,1);
+      if(cs[i]!==o){cs[i]=o;el.style.opacity=o;el.style.transform='translateY(calc(-50% + '+((1-o)*22)+'px))'}
+    });
+  }
+  function frame(now){
+    var dt=Math.min((now-last)/1000,.05);last=now;
+    shown+=(target-shown)*(1-Math.pow(.0008,dt));
+    if(Math.abs(target-shown)<.0003) shown=target;
+    caption(shown);
+    if(ready&&!seeking){
+      var t=clamp(shown*dur,0,dur-0.05);
+      if(Math.abs(t-lastT)>0.01){lastT=t;seeking=true;v.currentTime=t}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
