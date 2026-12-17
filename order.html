@@ -452,26 +452,29 @@ body.df-order .done{background:#eef5ef!important;border-color:#285b43!important;
 @media(prefers-reduced-motion:no-preference){.sheet.pd .pd-product{animation:pdRise .35s ease both}@keyframes pdRise{from{opacity:.6;transform:translateY(10px)}to{opacity:1;transform:none}}}
 </style>
 
-<style id="caffcrew-product-ratings">
-.sheet.pd .pd-reviews{margin:12px 14px 18px;background:#fff;border:1px solid #e8e6dc;border-radius:20px;padding:17px;color:#26362a}
-.sheet.pd .pd-reviews h3{font-size:17px;margin:0 0 12px}
-.sheet.pd .pd-rating-head{display:flex;align-items:center;gap:13px;padding:12px;background:#f7f8f3;border-radius:14px;margin-bottom:14px}
-.sheet.pd .pd-rating-num{font:800 34px var(--display);color:#263b2b;line-height:1}
-.sheet.pd .pd-stars{color:#e5a92c;letter-spacing:2px;font-size:16px}
-.sheet.pd .pd-review-count{font-size:11px;color:#777b70;margin-top:3px}
-.sheet.pd .pd-review{padding:12px 0;border-top:1px solid #eeeee8}
+<style id="caffcrew-product-ratings-v2">
+.sheet.pd .pd-rating-inline{display:flex;align-items:center;gap:8px;margin:9px 4px 0;min-height:22px;color:#687166;font-size:11px}
+.sheet.pd .pd-rating-inline .pd-stars{color:#e2a72c;letter-spacing:1px;font-size:15px;white-space:nowrap}
+.sheet.pd .pd-rating-inline .pd-rating-num{font-size:12px;font-weight:800;color:#263b2b}
+.sheet.pd .pd-rating-inline .pd-rating-count{color:#777b70}
+.sheet.pd .pd-reviews{margin:12px 4px 18px;padding:10px 0 0;border-top:1px solid #eeeee8;color:#26362a}
+.sheet.pd .pd-reviews h3{font-size:13px;margin:0 0 6px;color:#596456;font-weight:750}
+.sheet.pd .pd-review{padding:9px 0;border-top:1px solid #f0f0ea}
 .sheet.pd .pd-review-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sheet.pd .pd-stars{color:#e5a92c;letter-spacing:1px;font-size:14px}
 .sheet.pd .pd-review-date{font-size:10px;color:#92958c}
-.sheet.pd .pd-review-text{font-size:13px;color:#60685e;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
-.sheet.pd .pd-review-form{margin-top:14px;padding-top:14px;border-top:1px solid #eeeee8}
-.sheet.pd .pd-review-form p{font-size:12px;color:#74776e;margin-bottom:8px}
+.sheet.pd .pd-review-text{font-size:12px;color:#60685e;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+.sheet.pd .pd-review-form{margin-top:12px;padding-top:12px;border-top:1px solid #eeeee8}
+.sheet.pd .pd-review-form p{font-size:11px;color:#74776e;margin:5px 0 8px}
 .sheet.pd .pd-review-stars{display:flex;gap:5px;margin:4px 0 10px}
-.sheet.pd .pd-review-stars button{border:0;background:#f4f5ef;border-radius:9px;width:42px;height:40px;font-size:25px;color:#d4d5cc}
+.sheet.pd .pd-review-stars button{border:0;background:#f4f5ef;border-radius:9px;width:38px;height:36px;font-size:23px;color:#d4d5cc}
 .sheet.pd .pd-review-stars button.on{color:#e5a92c;background:#fff7e5}
-.sheet.pd .pd-review-form textarea{margin:0;min-height:76px;border-color:#e5e5dc;background:#fbfbf8}
-.sheet.pd .pd-review-submit{margin-top:9px;width:100%;border:0;border-radius:12px;padding:13px;background:#34563b;color:#fff;font-weight:800}
+.sheet.pd .pd-review-form textarea{margin:0;min-height:65px;border-color:#e5e5dc;background:#fbfbf8}
+.sheet.pd .pd-review-submit{margin-top:8px;width:100%;border:0;border-radius:12px;padding:12px;background:#34563b;color:#fff;font-weight:800}
 .sheet.pd .pd-review-submit:disabled{opacity:.55}
-.sheet.pd .pd-review-note{font-size:11px;color:#81867c;margin-top:8px;line-height:1.45}
+.sheet.pd .pd-review-note{font-size:11px;color:#81867c;margin:5px 0;line-height:1.4}
+.sheet.pd .pd-feature{background:transparent;border:1px solid #eeeee8;border-radius:10px;padding:8px 10px}
+.sheet.pd .pd-features{gap:7px;margin-top:13px;padding-top:12px}
 </style>
 </head><body class="df-order co-on">
 <!-- coffee theme background (visual only, behind everything) -->
@@ -614,10 +617,11 @@ function paintDetail(){
       <div class="pd-photo-wrap">${ph(m, 'big')}</div>
       <div class="pd-meta"><span class="pd-category">${esc(categoryName)}</span><span class="pd-availability"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'VEG' : 'NON-VEG'}</span></div>
       <div class="pd-title-row"><h2>${esc(m.name)}</h2><strong class="pd-price">₹${esc(m.price)}</strong></div>
+      <div class="pd-rating-inline" id="pdRatingInline"><span class="pd-stars">☆☆☆☆☆</span><span class="pd-rating-count">Loading ratings…</span></div>
       ${m.description ? `<p class="pd-description">${esc(m.description)}</p>` : ''}
       <div class="pd-features">${features}</div>
+      <section class="pd-reviews" id="pdReviews"><h3>Customer reviews</h3><p class="pd-review-note">Loading reviews…</p></section>
     </section>
-    <section class="pd-reviews" id="pdReviews"><h3>Ratings &amp; Reviews</h3><p class="pd-review-note">Loading customer reviews…</p></section>
     <section class="pbox pd-custom"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></section>
     ${more.length ? `<section class="pbox pd-more"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br><b>₹${esc(x.price)}</b></span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cart[x.id] ? ` (${cart[x.id]})` : ''}</button></div>`).join('')}</section>` : ''}
     <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[m.id] ? 'Update item' : 'Add item'} · ₹${(dq * m.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
@@ -644,7 +648,9 @@ async function loadProductReviews(id){
   }
   const avg = Number(sum.average_rating || 0), count = Number(sum.review_count || 0);
   const stars = n => '★'.repeat(Math.max(0, Math.min(5, Math.round(Number(n) || 0)))) + '☆'.repeat(5 - Math.max(0, Math.min(5, Math.round(Number(n) || 0))));
-  host.innerHTML = `<h3>Ratings &amp; Reviews</h3><div class="pd-rating-head"><strong class="pd-rating-num">${count ? avg.toFixed(1) : '—'}</strong><div><div class="pd-stars">${stars(avg)}</div><div class="pd-review-count">${count} ${count === 1 ? 'review' : 'reviews'}</div></div></div>${reviews.length ? reviews.map(r => `<article class="pd-review"><div class="pd-review-top"><span class="pd-stars">${stars(r.rating)}</span><time class="pd-review-date">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</time></div>${r.comment ? `<p class="pd-review-text">${esc(r.comment)}</p>` : ''}</article>`).join('') : '<p class="pd-review-note">No reviews yet. Be the first to review this item after a paid order.</p>'}${canReview ? `<div class="pd-review-form"><h3>Rate this item</h3><p>Your order includes this item. Share your experience.</p><div class="pd-review-stars" id="pdReviewStars">${[1,2,3,4,5].map(n => `<button type="button" data-prstar="${n}" aria-label="${n} stars">★</button>`).join('')}</div><textarea id="pdReviewComment" maxlength="500" placeholder="Write a review (optional)…"></textarea><button type="button" class="pd-review-submit" id="pdReviewSend" data-prsend="1">Submit review</button><p class="pd-review-note" id="pdReviewMsg">One review per product per order. You can update it by submitting again.</p></div>` : '<p class="pd-review-note">To review this item, open it after completing a paid order that included this product.</p>'}`;
+  const inline = $('pdRatingInline');
+  if (inline) inline.innerHTML = `<span class="pd-stars">${stars(avg)}</span>${count ? `<strong class="pd-rating-num">${avg.toFixed(1)}</strong><span class="pd-rating-count">(${count} ${count === 1 ? 'review' : 'reviews'})</span>` : '<span class="pd-rating-count">No ratings yet</span>'}`;
+  host.innerHTML = `<h3>Customer reviews</h3>${reviews.length ? reviews.map(r => `<article class="pd-review"><div class="pd-review-top"><span class="pd-stars">${stars(r.rating)}</span><time class="pd-review-date">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</time></div>${r.comment ? `<p class="pd-review-text">${esc(r.comment)}</p>` : ''}</article>`).join('') : '<p class="pd-review-note">No reviews yet. Reviews appear here after customers rate a paid order.</p>'}${canReview ? `<div class="pd-review-form"><h3>Write a review</h3><p>Your paid order included this item.</p><div class="pd-review-stars" id="pdReviewStars">${[1,2,3,4,5].map(n => `<button type="button" data-prstar="${n}" aria-label="${n} stars">★</button>`).join('')}</div><textarea id="pdReviewComment" maxlength="500" placeholder="Share your experience (optional)…"></textarea><button type="button" class="pd-review-submit" id="pdReviewSend" data-prsend="1">Submit review</button><p class="pd-review-note" id="pdReviewMsg">One review per product per order.</p></div>` : ''}`;
 }
 async function submitProductReview(btn){
   const msg = $('pdReviewMsg');
