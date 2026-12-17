@@ -1,0 +1,12 @@
+/* Landing page (index.html): clean white background like order.html.
+   Only the background layer is removed; text that sat directly on the dark
+   background is switched to dark ink so it stays readable. */
+html,body{background:#FFFFFF!important}
+.cf-scene,.bg,.mo-aurora{display:none!important}
+.df-home .hero h1{color:#1C1C1C;text-shadow:none}
+.hero p.lead{color:#696F7D;text-shadow:none}
+.head h2,.sub h3{color:#1C1C1C;text-shadow:none}
+.head p,.sub>p,.note{color:#696F7D;text-shadow:none}
+.cf-script{color:#1C1C1C}
+.cf-tsub{color:#1C1C1C!important}
+.fine{color:#696F7D}

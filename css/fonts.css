@@ -1,0 +1,5 @@
+/* Project-wide typography: headings & subheadings = Lato, everything else = Times New Roman */
+*,*::before,*::after{font-family:"Times New Roman",Times,"Liberation Serif",serif!important}
+h1,h2,h3,h4,h5,h6,
+.logo,.sub,.lead,.cf-tsub,.cf-script,.sh b,.track h4,.cc b,.stat b,.loy-sheet h2,.loy-sheet h3,
+.pd-title-row,.plan h3,.plan .amt{font-family:"Lato",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
