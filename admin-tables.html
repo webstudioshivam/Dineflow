@@ -29,6 +29,23 @@
 <script src="js/pwa.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/fonts.css">
+<style id="pageStyle"></style>
+<style>
+.dch{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border:2px solid #e6e6dc;border-radius:12px;background:#fff;cursor:pointer;min-width:74px;font:600 11px var(--body,Lato,sans-serif);color:#333}
+.dch.on,.dth.on{border-color:#2e7d32;box-shadow:0 0 0 3px #2e7d3233}
+.dth{width:40px;height:40px;border-radius:50%;border:3px solid #fff;outline:2px solid #ddd;cursor:pointer;margin-right:8px}
+.dth.on{outline:3px solid #2e7d32}
+#dchars,#dthemes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+#cardsPrint{display:none}
+@media print{
+ body.pc>*{display:none!important}
+ body.pc>#cardsPrint{display:block!important}
+ #cardsPrint.m-a5 .pcard{width:148mm;height:210mm;break-after:page;page-break-after:always}
+ body.pc>#cardsPrint.m-a6{display:grid!important;grid-template-columns:105mm 105mm;justify-content:center}
+ #cardsPrint.m-a6 .pcard{width:105mm;height:148.5mm;break-inside:avoid;page-break-inside:avoid}
+ .pcard{overflow:hidden}
+}
+</style>
 </head><body class="df-app">
 <div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="outb" id="out" type="button" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
 <div class="nav" id="nav"></div>
@@ -45,9 +62,21 @@
     </div>
     <div class="msg" id="msg"></div>
   </div>
+  <div class="panel noprint" id="designer">
+    <h3 style="margin:0 0 4px">🎨 Table cards · Cafe x CaffCrew</h3>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Character QR card for every table. Print and place it on the table, or download as PNG for a print shop.</p>
+    <label>Cafe / restaurant name (shown on top)</label><input id="dcafe" maxlength="40" placeholder="Sky North Cafe">
+    <label>Bottom text</label><input id="dfoot" maxlength="40" value="Can I take order please?">
+    <label>Character</label><div id="dchars"></div>
+    <label>Colour</label><div id="dthemes"></div>
+    <label>Print size</label><select id="dsize"><option value="a5">A5 · 1 card per page</option><option value="a6">A6 · 4 cards per A4 sheet</option></select>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="dprint" style="flex:none">🖨 Print cards</button><button class="btn sm ghost" id="ddl" style="flex:none">⬇ Download all PNG</button></div>
+    <div id="cardsPrev" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px"></div>
+  </div>
   <div class="qrgrid" id="grid"></div>
 </div>
 
+<div id="cardsPrint"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="js/i18n.js"></script>
@@ -118,6 +147,7 @@ function render() {
   }).join('') || '<p style="color:var(--muted)">' + esc(tr('tb_none')) + '</p>';
   tables.forEach(t => new QRCode($('qr-' + t.id), { text: urlFor(t), width: 130, height: 130 }));
   const ed = document.querySelector('[data-ed]'); if (ed) { ed.focus(); ed.select(); }
+  if (typeof buildCards === 'function') buildCards();
 }
 
 async function load() {
@@ -199,9 +229,133 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { editing = null; render(); }
 });
 
+/* ================= Table cards: "Cafe x CaffCrew" + character holding the QR ================= */
+const OUT = '#3b1f1f';
+const SKIN = ['#F6C9A0', '#E8B085', '#D69A6B', '#C28558'];
+const CHARS = [
+  { n: 'Waitress Riya', skin: SKIN[0], hair: '#2a1a14', style: 'short', hat: 'scarf', hatC: '#E63946', top: '#FF8FA3', apron: '#FF6B7F' },
+  { n: 'Chef Raj', skin: SKIN[1], hair: '#4a3426', style: 'short', hat: 'toque', hatC: '#FFFFFF', top: '#FFFFFF', coat: true, mustache: true },
+  { n: 'Barista Zoya', skin: SKIN[2], hair: '#2b2b2b', style: 'pony', hat: 'cap', hatC: '#6B4226', top: '#F5F0E6', apron: '#1E7F4F' },
+  { n: 'Waiter Sam', skin: SKIN[3], hair: '#1a1a1a', style: 'short', top: '#FFFFFF', vest: '#2b2b2b', bow: '#C1121F' },
+  { n: 'Sunny Mia', skin: SKIN[0], hair: '#7a3e1d', style: 'bob', top: '#FFD23F', apron: '#FF9F1C' },
+  { n: 'Chai Bhaiya', skin: SKIN[2], hair: '#222222', style: 'short', hat: 'cap', hatC: '#F4F1DE', top: '#2A9D8F', gamcha: '#D62828', mustache: true }
+];
+const THEMES = [
+  { n: 'Cherry', bg: '#FFD9CF', circle: '#C1121F', dark: '#7A0C16', acc: '#FFD23F' },
+  { n: 'Mint', bg: '#D8F3E6', circle: '#1B8A5F', dark: '#0F5238', acc: '#FFD23F' },
+  { n: 'Sunny', bg: '#FFF0B3', circle: '#F28C00', dark: '#8A4B00', acc: '#FFFFFF' },
+  { n: 'Ocean', bg: '#D7EBFF', circle: '#2563C9', dark: '#12356F', acc: '#FFD23F' }
+];
+const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let dChar = lsGet('cc_char', 'mix'), dTheme = +lsGet('cc_theme', 0) || 0;
+
+function person(c) {                      // drawn in a 300 x 440 box, centred on x = 150
+  const o = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const arm = (d, hx, hy) => `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="40" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.top}" stroke-width="33" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="19" fill="${c.skin}" ${o}/>`;
+  let s = `<rect x="128" y="196" width="44" height="52" rx="14" fill="${c.skin}" ${o}/>`;
+  s += `<path d="M60 440 L60 300 Q60 252 112 242 L188 242 Q240 252 240 300 L240 440 Z" fill="${c.top}" ${o}/>`;
+  if (c.vest) s += `<path d="M78 252 L138 246 L130 440 L66 440 Z" fill="${c.vest}" ${o}/><path d="M222 252 L162 246 L170 440 L234 440 Z" fill="${c.vest}" ${o}/>`;
+  if (c.apron) s += `<path d="M104 252 L196 252 L214 440 L86 440 Z" fill="${c.apron}" ${o}/><path d="M104 252 L88 300 M196 252 L212 300" ${o} fill="none"/><rect x="122" y="330" width="56" height="34" rx="8" fill="none" ${o}/>`;
+  if (c.coat) s += `<path d="M150 248 L150 440" ${o} fill="none"/>` + [292, 332, 372].map(y => `<circle cx="132" cy="${y}" r="5.5" fill="#d9d9d9" ${o}/><circle cx="168" cy="${y}" r="5.5" fill="#d9d9d9" ${o}/>`).join('') + `<path d="M118 244 L150 292 L182 244 Z" fill="#E63946" ${o}/>`;
+  if (c.gamcha) s += `<path d="M96 246 Q150 300 214 252" fill="none" stroke="${OUT}" stroke-width="26" stroke-linecap="round"/><path d="M96 246 Q150 300 214 252" fill="none" stroke="${c.gamcha}" stroke-width="20" stroke-linecap="round" stroke-dasharray="10 6"/>`;
+  if (c.bow) s += `<path d="M150 256 L118 240 L118 272 Z M150 256 L182 240 L182 272 Z" fill="${c.bow}" ${o}/><circle cx="150" cy="256" r="8" fill="${c.bow}" ${o}/>`;
+  s += arm('M74 276 Q30 300 40 236', 40, 222);                       // waving arm
+  s += arm('M226 276 Q262 300 250 322', 250, 336);                   // arm holding the board
+  // ears + face
+  s += `<circle cx="72" cy="140" r="15" fill="${c.skin}" ${o}/><circle cx="228" cy="140" r="15" fill="${c.skin}" ${o}/>`;
+  if (c.style === 'pony') s += `<path d="M84 96 Q40 70 34 130 Q34 168 70 158 Z" fill="${c.hair}" ${o}/><circle cx="78" cy="104" r="7" fill="#F4A300" ${o}/>`;
+  s += `<circle cx="150" cy="135" r="80" fill="${c.skin}" ${o}/>`;
+  if (c.hat === 'toque') s += `<circle cx="108" cy="52" r="26" fill="#fff" ${o}/><circle cx="192" cy="52" r="26" fill="#fff" ${o}/><circle cx="150" cy="38" r="31" fill="#fff" ${o}/>`;
+  const hairD = c.style === 'bob' ? 'M68 150 Q58 52 150 48 Q242 52 232 150 L214 150 Q214 94 150 90 Q86 94 86 150 Z' : 'M72 120 Q76 54 150 52 Q224 54 228 120 Q204 88 150 90 Q96 88 72 120 Z';
+  s += `<path d="${hairD}" fill="${c.hair}" ${o}/>`;
+  if (c.hat === 'scarf') s += `<path d="M66 116 Q68 40 150 38 Q232 40 234 116 Q190 84 150 86 Q110 84 66 116 Z" fill="${c.hatC}" ${o}/><path d="M72 96 L36 70 L44 124 Z" fill="${c.hatC}" ${o}/><circle cx="120" cy="62" r="5" fill="#fff"/><circle cx="160" cy="54" r="5" fill="#fff"/><circle cx="196" cy="68" r="5" fill="#fff"/>`;
+  if (c.hat === 'toque') s += `<rect x="92" y="68" width="116" height="34" rx="10" fill="#fff" ${o}/>`;
+  if (c.hat === 'cap') s += `<path d="M70 112 Q70 46 150 44 Q230 46 230 112 Q150 94 70 112 Z" fill="${c.hatC}" ${o}/><path d="M64 112 Q150 134 236 112 Q236 100 224 100 Q150 118 76 100 Q64 100 64 112 Z" fill="${c.hatC}" ${o}/>`;
+  // eyes, brows, nose, cheeks
+  s += [118, 182].map(x => `<ellipse cx="${x}" cy="134" rx="15" ry="18" fill="#fff" ${o}/><circle cx="${x + 2}" cy="137" r="9" fill="#6b3f1d"/><circle cx="${x + 2}" cy="137" r="4.5" fill="#111"/><circle cx="${x + 6}" cy="131" r="3" fill="#fff"/>`).join('');
+  s += `<path d="M100 108 Q118 98 136 108 M164 108 Q182 98 200 108" fill="none" stroke="${c.hair}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M150 142 Q142 158 154 160" fill="none" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<circle cx="94" cy="166" r="13" fill="#ff7a6b" opacity=".35"/><circle cx="206" cy="166" r="13" fill="#ff7a6b" opacity=".35"/>`;
+  // big happy mouth
+  s += `<path d="M110 170 Q150 226 190 170 Q150 180 110 170 Z" fill="#7a1f1f" ${o}/><path d="M116 172 Q150 184 184 172 L182 180 Q150 192 118 180 Z" fill="#fff"/><path d="M132 198 Q150 184 168 198 Q150 214 132 198 Z" fill="#ff7b8a"/>`;
+  if (c.mustache) s += `<path d="M108 160 Q130 146 150 158 Q170 146 192 160 Q172 174 150 166 Q128 174 108 160 Z" fill="${c.hair}" ${o}/>`;
+  return s;
+}
+
+const qrCache = {};
+function qrData(url) {
+  if (qrCache[url]) return qrCache[url];
+  const d = document.createElement('div');
+  new QRCode(d, { text: url, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  const cv = d.querySelector('canvas'), im = d.querySelector('img');
+  return qrCache[url] = cv ? cv.toDataURL('image/png') : (im ? im.src : '');
+}
+const fitFs = (txt, w, max, k = 0.6) => Math.max(14, Math.min(max, Math.floor(w / (Math.max(txt.length, 1) * k))));
+
+function cardSVG(t, idx) {
+  const th = THEMES[dTheme] || THEMES[0];
+  const c = dChar === 'mix' ? CHARS[idx % CHARS.length] : (CHARS[+dChar] || CHARS[0]);
+  const cafe = ($('dcafe').value.trim() || R.name || 'Your Cafe'), foot = $('dfoot').value.trim() || 'Can I take order please?';
+  const top = `${cafe} x CaffCrew`, fsT = fitFs(top, 490, 42, 0.62), fsF = fitFs(foot, 500, 46, 0.58);
+  const tbl = ('TABLE ' + t.label).toUpperCase(), fsB = fitFs(tbl, 190, 26, 0.7);
+  const qr = qrData(urlFor(t));
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 860" width="600" height="860" font-family="'Trebuchet MS','Arial Black',Arial,sans-serif">
+<rect width="600" height="860" rx="34" fill="${th.bg}"/><rect x="10" y="10" width="580" height="840" rx="26" fill="none" stroke="${th.dark}" stroke-width="4"/>
+<circle cx="300" cy="430" r="272" fill="${th.circle}"/>
+<rect x="30" y="34" width="540" height="88" rx="44" fill="${th.dark}"/>
+<text x="300" y="${78 + fsT * 0.36}" text-anchor="middle" font-size="${fsT}" font-weight="900" fill="#fff">${esc(cafe)}<tspan fill="${th.acc}"> x </tspan><tspan fill="${th.acc}">CaffCrew</tspan></text>
+<rect x="300" y="290" width="270" height="350" rx="20" fill="#fff" stroke="${OUT}" stroke-width="5"/>
+<text x="435" y="324" text-anchor="middle" font-size="19" font-weight="900" fill="${th.dark}">SCAN ME TO ORDER</text>
+<image x="325" y="340" width="220" height="220" href="${qr}" xlink:href="${qr}"/>
+<rect x="325" y="580" width="220" height="44" rx="22" fill="${th.dark}"/>
+<text x="435" y="${602 + fsB * 0.36}" text-anchor="middle" font-size="${fsB}" font-weight="900" fill="#fff">${esc(tbl)}</text>
+<g transform="translate(0,160) scale(1.2)">${person(c)}</g>
+<rect x="30" y="722" width="540" height="100" rx="50" fill="${th.dark}"/>
+<text x="300" y="${768 + fsF * 0.1}" text-anchor="middle" font-size="${fsF}" font-weight="900" fill="#fff">${esc(foot)}</text>
+<text x="300" y="803" text-anchor="middle" font-size="16" font-weight="700" fill="${th.acc}">Scan the QR · Order from your table</text>
+</svg>`;
+}
+
+let cardSvgs = [];
+function buildCards() {
+  if (!$('cardsPrev')) return;
+  cardSvgs = tables.map((t, i) => cardSVG(t, i));
+  $('cardsPrev').innerHTML = cardSvgs.map((s, i) => `<div style="text-align:center"><div style="border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0002">${s.replace('width="600" height="860"', 'style="width:100%;height:auto;display:block"')}</div><button class="btn sm ghost" style="margin-top:6px" data-dl="${i}">⬇ PNG</button></div>`).join('') || '<p style="color:var(--muted)">Add a table first.</p>';
+  $('cardsPrint').innerHTML = cardSvgs.map(s => `<div class="pcard">${s.replace('width="600" height="860"', 'style="width:100%;height:100%"')}</div>`).join('');
+  $('dchars').innerHTML = ['mix', ...CHARS.keys()].map(k => {
+    const c = k === 'mix' ? null : CHARS[k], on = String(k) === String(dChar);
+    return `<button type="button" class="dch ${on ? 'on' : ''}" data-ch="${k}">${c ? `<svg viewBox="30 30 240 220" width="52" height="48">${person(c)}</svg>` : '<span style="font-size:24px">🎲</span>'}<small>${c ? esc(c.n) : 'Mix all'}</small></button>`;
+  }).join('');
+  $('dthemes').innerHTML = THEMES.map((t, i) => `<button type="button" class="dth ${i === dTheme ? 'on' : ''}" data-th="${i}" style="background:linear-gradient(135deg,${t.bg} 50%,${t.circle} 50%)" aria-label="${t.n}"></button>`).join('');
+}
+const svgToPng = (svg, name) => new Promise(res => {
+  const img = new Image(), u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 1720; c.getContext('2d').drawImage(img, 0, 0, 1200, 1720);
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); URL.revokeObjectURL(u); res(); }, 'image/png'); };
+  img.src = u;
+});
+const pngName = i => (($('dcafe').value || R.name || 'cafe').trim().replace(/[^\w]+/g, '-') + '-table-' + tables[i].label.replace(/[^\w]+/g, '-') + '.png').toLowerCase();
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ch !== undefined) { dChar = b.dataset.ch; lsSet('cc_char', dChar); buildCards(); }
+  if (b.dataset.th !== undefined) { dTheme = +b.dataset.th; lsSet('cc_theme', dTheme); buildCards(); }
+  if (b.dataset.dl !== undefined) await svgToPng(cardSvgs[+b.dataset.dl], pngName(+b.dataset.dl));
+});
+$('ddl').onclick = async () => { for (let i = 0; i < cardSvgs.length; i++) { await svgToPng(cardSvgs[i], pngName(i)); await new Promise(r => setTimeout(r, 350)); } };
+$('dprint').onclick = () => {
+  if (!tables.length) return;
+  const a5 = $('dsize').value === 'a5';
+  $('pageStyle').textContent = `@page{size:${a5 ? 'A5' : 'A4'};margin:0}`;
+  $('cardsPrint').className = a5 ? 'm-a5' : 'm-a6';
+  document.body.classList.add('pc'); setTimeout(() => window.print(), 60);
+};
+window.addEventListener('afterprint', () => document.body.classList.remove('pc'));
+let dTm; ['dcafe', 'dfoot'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(dTm); dTm = setTimeout(buildCards, 250); }));
+
 adminInit('admin-tables.html').then(async x => {
   if (!x) return;
-  R = x.r;
+  R = x.r; $('dcafe').value = R.name || '';
   LIM = await planLimit();
   load();
 });
