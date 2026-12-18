@@ -5,11 +5,12 @@
     var force = location.search.indexOf('splash=1') > -1;
     if (!force) {
       var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-      if (nav.type === 'reload' || nav.type === 'back_forward') return;
+      var always = !!window.DF_SPLASH_ALWAYS;   // order.html (menu): show on every fresh open and refresh
+      if (nav.type === 'back_forward' || (nav.type === 'reload' && !always)) return;
       var interrupted = sessionStorage.getItem('df_splash_pending') === '1';   // previous page redirected away mid-splash
       var entry = true;                                                         // app launch / outside link = no same-site referrer
       try { entry = !document.referrer || new URL(document.referrer).origin !== location.origin; } catch (e) {}
-      if (!interrupted && !entry) return;
+      if (!interrupted && !entry && !always) return;
     }
     sessionStorage.setItem('df_splash_pending', '1');
     rm = matchMedia('(prefers-reduced-motion: reduce)').matches;

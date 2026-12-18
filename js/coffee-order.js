@@ -1,4 +1,4 @@
-/* CaffCrew coffee layer for order.html: floating beans + parallax, coffee dust, first-view entrance animations.
+/* CaffCrew coffee layer for order.html: coffee dust, first-view entrance animations.
    VISUAL ONLY. Never reads/edits menu data, cart, orders or handlers. order.html re-renders #app on every cart/status
    change, so each animated element gets a stable key and animates only the FIRST time that key is seen. */
 (function () {
@@ -10,7 +10,7 @@
   var lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
   if (lite) d.documentElement.classList.add('co-lite');
 
-  /* ---------- scene: beans + parallax + dust ---------- */
+  /* ---------- scene: dust (no scene markup now, so this is a no-op) ---------- */
   function initScene() {
     var scene = d.querySelector('.co-scene'); if (!scene || RM) return;
     var edge, free, mx = 0, my = 0, sy = scrollY, raf = 0, k = phone() ? .6 : 1;

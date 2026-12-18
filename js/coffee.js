@@ -1,4 +1,4 @@
-/* CaffCrew coffee layer (index.html): scroll-triggered entrances, floating beans, parallax and coffee dust.
+/* CaffCrew coffee layer (index.html): scroll-triggered entrances and coffee dust.
    Visual only. It never reads, removes or edits page content, links or data. */
 (function () {
   'use strict';
@@ -170,33 +170,10 @@
     });
   }
 
-  /* ---------- floating beans + parallax ---------- */
-  function initBeans() {
-    var edge = $$('.cf-eb').map(function (el, i) {
-      return { el: el, amp: +(el.dataset.amp || 14), rot: +(el.dataset.rot || 0), ra: +(el.dataset.ra || 4), ph: +(el.dataset.ph || i * 1.3), dp: +(el.dataset.d || .5), fx: +(el.dataset.fx || 1) };
-    });
-    var free = $$('.cf-fb').map(function (el, i) {
-      return { el: el, amp: +(el.dataset.amp || 40), ph: +(el.dataset.ph || i * 1.7), dp: +(el.dataset.d || .8), k: +(el.dataset.k || 1) };
-    });
-    var mx = 0, my = 0, sy = 0, raf = 0;
-    function frame() {
-      raf = 0;
-      var y = sy;
-      edge.forEach(function (b) {
-        var s = Math.sin(y / 520 * b.dp + b.ph);
-        b.el.style.transform = 'translate3d(' + (mx * 22 * b.dp).toFixed(1) + 'px,' + (s * b.amp + my * 12 * b.dp).toFixed(1) + 'px,0) rotate(' + (b.rot + s * b.ra).toFixed(2) + 'deg) scaleX(' + b.fx + ')';
-      });
-      free.forEach(function (b) {
-        var s = Math.sin(y / 380 * b.k + b.ph), c = Math.cos(y / 560 * b.k + b.ph);
-        b.el.style.transform = 'translate3d(' + (c * b.amp * .6 + mx * 34 * b.dp).toFixed(1) + 'px,' + (s * b.amp + my * 24 * b.dp).toFixed(1) + 'px,0)';
-      });
-    }
-    function req() { if (!raf) raf = requestAnimationFrame(frame); }
-    addEventListener('scroll', function () { sy = scrollY; req(); }, { passive: true });
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; req(); }, { passive: true });
-    }
-    sy = scrollY; frame();
+  /* ---------- scroll position (used by the dust layer) ---------- */
+  function scrollTracker() {
+    var sy = scrollY;
+    addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
     return function () { return sy; };
   }
 
@@ -233,6 +210,6 @@
   ready(function () {
     initReveal();
     initTabs();
-    if (!RM) { var gy = initBeans(); initDust(gy); } else { initBeans(); }
+    if (!RM) initDust(scrollTracker());
   });
 })();
