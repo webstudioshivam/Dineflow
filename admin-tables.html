@@ -41,7 +41,6 @@
       <button class="btn sm" style="flex:0" data-i18n="tb_add">Add table</button>
     </form>
     <div class="row" style="margin-top:14px">
-      <button class="btn sm ghost" id="bulk" style="flex:0" data-i18n="tb_bulk">Quick add tables 1–10</button>
       <button class="btn sm ghost" id="print" style="flex:0" data-i18n="tb_print">Print all QR</button>
     </div>
     <div class="msg" id="msg"></div>
@@ -55,80 +54,155 @@
 <script src="js/config.js"></script>
 <script src="js/admin.js"></script>
 <script>
-let R, tables = [], LIM = null;
-const limMsg = () => { $('msg').textContent = tr('tbLimit', { m: LIM }); $('msg').className = 'msg err'; };
+let R, tables = [], LIM = null, editing = null;
 const tr = (k, v) => window.t(k, v);
+const tx = (k, fb, v) => { const x = tr(k, v); return x === k ? fb : x; };   // translated text, English fallback
 const base = location.href.replace(/[^/]*$/, '');
 const urlFor = t => `${base}order.html?r=${encodeURIComponent(R.slug)}&t=${t.id}`;
+const showErr = m => { $('msg').textContent = m; $('msg').className = 'msg err'; };
+const clearMsg = () => { $('msg').textContent = ''; $('msg').className = 'msg'; };
+const limMsg = () => showErr(tr('tbLimit', { m: LIM }));
 
-async function load(){
-  const { data, error } = await dfClient.from('dining_tables').select('*').eq('restaurant_id', R.id);
-  if (error) { $('msg').textContent = error.message; $('msg').className = 'msg err'; return; }
-  tables = (data || []).sort((a,b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+/* Table limit of the current plan: 1 Month = 10, 3 Months = 30. Uses plans.max_tables when it is filled in,
+   otherwise works it out from the plan's price / length so the limit can never silently disappear. */
+async function planLimit() {
+  const id = String(R.plan_id || '');
+  try {
+    const { data: p, error } = await dfClient.from('plans').select('*').eq('id', R.plan_id).maybeSingle();
+    if (!error && p) {
+      if (p.max_tables) return +p.max_tables;
+      if (id === 'demo') return 10;
+      const price = +p.price_inr || 0, days = +p.duration_days || 0;
+      if (price <= 399 && days < 60) return 10;
+      if (price <= 999 || days < 200) return 30;
+      return null;                                    // bigger plans: no cap
+    }
+  } catch (e) {}
+  return /3|quarter|three/i.test(id) ? 30 : 10;       // plans table unreadable: stay on the safe side
+}
+async function liveCount() {
+  const { count, error } = await dfClient.from('dining_tables').select('id', { count: 'exact', head: true }).eq('restaurant_id', R.id);
+  return error ? tables.length : (count || 0);
+}
+
+function render() {
+  const full = LIM && tables.length >= LIM;
   $('cnt').textContent = LIM ? tr('tbCount', { n: tables.length, m: LIM }) : '';
-  $('grid').innerHTML = tables.map(t => `
+  const addBtn = $('f').querySelector('button'); if (addBtn) addBtn.disabled = !!full;
+  $('label').disabled = !!full;
+  if (full && !$('msg').textContent) limMsg();
+  $('grid').innerHTML = tables.map(t => {
+    const head = editing === t.id
+      ? `<div class="noprint" style="display:flex;gap:6px;justify-content:center;margin-bottom:6px">
+           <input data-ed="${t.id}" value="${esc(t.label)}" maxlength="20" style="min-width:0;width:100%;padding:8px 10px;font-size:14px;text-align:center">
+         </div>
+         <div class="acts noprint" style="margin-bottom:6px">
+           <button class="btn sm" data-save="${t.id}">${esc(tx('tb_save', 'Save'))}</button>
+           <button class="btn sm ghost" data-cancel="1">${esc(tx('tb_cancel', 'Cancel'))}</button>
+         </div>`
+      : `<h4>${esc(tr('table', { l: t.label }))}</h4>`;
+    return `
     <div class="qrcard">
-      <h4>${esc(tr('table', { l: t.label }))}</h4>
+      ${head}
       <div class="qrbox" id="qr-${t.id}"></div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(tr(t.status === 'occupied' ? 'tb_occ' : 'tb_free'))}</div>
       <div class="acts noprint" style="margin-bottom:6px"><a class="btn sm" style="text-decoration:none;display:inline-block;text-align:center" href="${urlFor(t)}" target="_blank">${esc(tr('tb_open'))}</a></div>
-      <div class="acts noprint">
+      <div class="acts noprint" style="margin-bottom:6px">
+        <button class="btn sm ghost" data-edit="${t.id}">${esc(tr('m_edit'))}</button>
         <button class="btn sm ghost" data-st="${t.id}">${esc(tr(t.status === 'occupied' ? 'tb_markFree' : 'tb_markBusy'))}</button>
+      </div>
+      <div class="acts noprint">
         <button class="btn sm danger" data-del="${t.id}">${esc(tr('m_delete'))}</button>
       </div>
-    </div>`).join('') || '<p style="color:var(--muted)">' + esc(tr('tb_none')) + '</p>';
+    </div>`;
+  }).join('') || '<p style="color:var(--muted)">' + esc(tr('tb_none')) + '</p>';
   tables.forEach(t => new QRCode($('qr-' + t.id), { text: urlFor(t), width: 130, height: 130 }));
+  const ed = document.querySelector('[data-ed]'); if (ed) { ed.focus(); ed.select(); }
 }
 
+async function load() {
+  const { data, error } = await dfClient.from('dining_tables').select('*').eq('restaurant_id', R.id);
+  if (error) return showErr(error.message);
+  tables = (data || []).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  render();
+}
+
+/* ---- add (hard-checked against the live count, so extra tables can't slip through) ---- */
+let adding = false;
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
-  if (LIM && tables.length >= LIM) return limMsg();
-  const { error } = await dfClient.from('dining_tables').insert({ restaurant_id: R.id, label: $('label').value.trim() });
-  if (error) { if (error.message.includes('TABLE_LIMIT')) return limMsg(); $('msg').textContent = error.message.includes('duplicate') ? tr('tb_exists') : error.message; $('msg').className = 'msg err'; return; }
-  $('label').value = ''; $('msg').textContent = ''; load();
+  if (adding) return; adding = true;
+  try {
+    clearMsg();
+    const label = $('label').value.trim();
+    if (!label) return;
+    if (tables.some(t => t.label.trim().toLowerCase() === label.toLowerCase())) return showErr(tr('tb_exists'));
+    if (LIM && (await liveCount()) >= LIM) { await load(); return limMsg(); }
+    const { error } = await dfClient.from('dining_tables').insert({ restaurant_id: R.id, label });
+    if (error) { if (error.message.includes('TABLE_LIMIT')) return limMsg(); return showErr(/duplicate|unique/i.test(error.message) ? tr('tb_exists') : error.message); }
+    $('label').value = '';
+    await load();
+    if (LIM && tables.length > LIM) { // safety net: if the database let one through, take it back
+      const extra = tables.find(t => t.label === label);
+      if (extra) { await dfClient.from('dining_tables').delete().eq('id', extra.id); await load(); limMsg(); }
+    }
+  } finally { adding = false; }
 });
-$('bulk').onclick = async () => {
-  const have = new Set(tables.map(t => t.label));
-  const rows = Array.from({ length: 10 }, (_, i) => String(i + 1)).filter(l => !have.has(l)).map(label => ({ restaurant_id: R.id, label }));
-  if (LIM && tables.length + rows.length > LIM) { rows.splice(Math.max(LIM - tables.length, 0)); limMsg(); }
-  if (rows.length) { const { error } = await dfClient.from('dining_tables').insert(rows); if (error) { if (error.message.includes('TABLE_LIMIT')) limMsg(); else { $('msg').textContent = error.message; $('msg').className = 'msg err'; } } }
-  load();
-};
 $('print').onclick = () => window.print();
 
-
-const showErr = m => { $('msg').textContent = m; $('msg').className = 'msg err'; window.scrollTo({ top: 0, behavior: 'smooth' }); };
-async function tryDelete(id) {
-  return dfClient.from('dining_tables').delete().eq('id', id).eq('restaurant_id', R.id).select('id');
+/* ---- rename ---- */
+async function saveName(id) {
+  const inp = document.querySelector(`[data-ed="${id}"]`); if (!inp) return;
+  const label = inp.value.trim(), cur = tables.find(a => a.id === id);
+  if (!label) return showErr(tx('tb_nameReq', 'Please enter a table name.'));
+  if (cur && label === cur.label) { editing = null; return render(); }
+  if (tables.some(t => t.id !== id && t.label.trim().toLowerCase() === label.toLowerCase())) return showErr(tr('tb_exists'));
+  const { data, error } = await dfClient.from('dining_tables').update({ label }).eq('id', id).eq('restaurant_id', R.id).select('id');
+  if (error) return showErr(/duplicate|unique/i.test(error.message) ? tr('tb_exists') : error.message);
+  if (!data || !data.length) return showErr('Name change was blocked by the database (Supabase RLS). Add an UPDATE policy for dining_tables.');
+  clearMsg(); editing = null; load();
 }
+
+/* ---- delete ---- */
 async function delTable(id) {
-  $('msg').textContent = '';
-  let { data, error } = await tryDelete(id);
-  const fk = error && (error.code === '23503' || /foreign key|violates|still referenced/i.test(error.message || ''));
-  if (fk) {
-    // old orders / waiter calls still point at this table: detach them (order history is kept), then retry
-    if (!confirm('Is table ke purane orders / calls jude hue hain. Unhe table se alag karke table delete kar dun? (Orders aur bill history safe rahegi.)')) return;
+  clearMsg();
+  // 1) preferred: database function (checks permission, keeps order history, removes the table in one step)
+  const r = await dfClient.rpc('delete_dining_table', { p_table: id });
+  if (!r.error) return load();
+  const missing = r.error.code === 'PGRST202' || r.error.code === '42883' || /could not find the function|does not exist/i.test(r.error.message || '');
+  if (!missing) return showErr(/NOT_ALLOWED/.test(r.error.message) ? 'Aapko table delete karne ki permission nahi hai.' : 'Table delete nahi hui: ' + r.error.message);
+  // 2) fallback if the SQL function is not installed yet
+  let { data, error } = await dfClient.from('dining_tables').delete().eq('id', id).eq('restaurant_id', R.id).select('id');
+  if (error && (error.code === '23503' || /foreign key|violates/i.test(error.message || ''))) {
     const a = await dfClient.from('orders').update({ table_id: null }).eq('table_id', id);
-    if (a.error) return showErr('Orders alag nahi ho paye: ' + a.error.message);
+    if (a.error) return showErr('Orders alag nahi ho paye: ' + a.error.message + ' (SQL function install karein)');
     const b = await dfClient.from('waiter_calls').delete().eq('table_id', id);
     if (b.error) return showErr('Waiter calls hatane mein error: ' + b.error.message);
-    ({ data, error } = await tryDelete(id));
+    ({ data, error } = await dfClient.from('dining_tables').delete().eq('id', id).eq('restaurant_id', R.id).select('id'));
   }
   if (error) return showErr('Table delete nahi hui: ' + error.message);
-  if (!data || !data.length) return showErr('Table delete nahi hui: database ne delete ki permission nahi di (Supabase RLS policy). Neeche wali SQL policy Supabase SQL Editor mein run karein.');
+  if (!data || !data.length) return showErr('Table delete nahi hui: database ne permission nahi di. SQL function install karein.');
   load();
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target;
+  const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.del && confirm(tr('tb_delQ'))) { t.disabled = true; await delTable(t.dataset.del); t.disabled = false; }
   if (t.dataset.st) { const x = tables.find(a => a.id === t.dataset.st); await dfClient.from('dining_tables').update({ status: x.status === 'occupied' ? 'free' : 'occupied' }).eq('id', x.id); load(); }
+  if (t.dataset.edit) { editing = t.dataset.edit; clearMsg(); render(); }
+  if (t.dataset.cancel) { editing = null; render(); }
+  if (t.dataset.save) saveName(t.dataset.save);
+});
+document.addEventListener('keydown', e => {
+  const i = e.target.closest && e.target.closest('[data-ed]'); if (!i) return;
+  if (e.key === 'Enter') { e.preventDefault(); saveName(i.dataset.ed); }
+  if (e.key === 'Escape') { editing = null; render(); }
 });
 
 adminInit('admin-tables.html').then(async x => {
   if (!x) return;
   R = x.r;
-  try { const { data: p, error: pe } = await dfClient.from('plans').select('max_tables').eq('id', R.plan_id).maybeSingle(); if (!pe && p && p.max_tables) LIM = p.max_tables; } catch (e) {}
+  LIM = await planLimit();
   load();
 });
 </script>
