@@ -96,9 +96,32 @@ $('bulk').onclick = async () => {
 };
 $('print').onclick = () => window.print();
 
+
+const showErr = m => { $('msg').textContent = m; $('msg').className = 'msg err'; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+async function tryDelete(id) {
+  return dfClient.from('dining_tables').delete().eq('id', id).eq('restaurant_id', R.id).select('id');
+}
+async function delTable(id) {
+  $('msg').textContent = '';
+  let { data, error } = await tryDelete(id);
+  const fk = error && (error.code === '23503' || /foreign key|violates|still referenced/i.test(error.message || ''));
+  if (fk) {
+    // old orders / waiter calls still point at this table: detach them (order history is kept), then retry
+    if (!confirm('Is table ke purane orders / calls jude hue hain. Unhe table se alag karke table delete kar dun? (Orders aur bill history safe rahegi.)')) return;
+    const a = await dfClient.from('orders').update({ table_id: null }).eq('table_id', id);
+    if (a.error) return showErr('Orders alag nahi ho paye: ' + a.error.message);
+    const b = await dfClient.from('waiter_calls').delete().eq('table_id', id);
+    if (b.error) return showErr('Waiter calls hatane mein error: ' + b.error.message);
+    ({ data, error } = await tryDelete(id));
+  }
+  if (error) return showErr('Table delete nahi hui: ' + error.message);
+  if (!data || !data.length) return showErr('Table delete nahi hui: database ne delete ki permission nahi di (Supabase RLS policy). Neeche wali SQL policy Supabase SQL Editor mein run karein.');
+  load();
+}
+
 document.addEventListener('click', async e => {
   const t = e.target;
-  if (t.dataset.del && confirm(tr('tb_delQ'))) { await dfClient.from('dining_tables').delete().eq('id', t.dataset.del); load(); }
+  if (t.dataset.del && confirm(tr('tb_delQ'))) { t.disabled = true; await delTable(t.dataset.del); t.disabled = false; }
   if (t.dataset.st) { const x = tables.find(a => a.id === t.dataset.st); await dfClient.from('dining_tables').update({ status: x.status === 'occupied' ? 'free' : 'occupied' }).eq('id', x.id); load(); }
 });
 
