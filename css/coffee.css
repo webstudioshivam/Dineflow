@@ -34,24 +34,6 @@ body{background:transparent;color:var(--ink2)}
 @keyframes cfSpin{to{transform:rotate(360deg)}}
 #cf-dust{position:absolute;inset:0;width:100%;height:100%}
 
-/* ---------- beans ---------- */
-.cf-beans{position:absolute;inset:0}
-.cf-eb{position:absolute;will-change:transform}
-.cf-eb img{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));animation:cfSway 9s ease-in-out infinite alternate;animation-delay:var(--sd,0s)}
-.cf-eb.dof img{filter:blur(2.6px) drop-shadow(0 22px 26px rgba(0,0,0,.5))}
-@keyframes cfSway{from{transform:translateY(-6px) rotate(-1.6deg)}to{transform:translateY(7px) rotate(1.6deg)}}
-.cf-eb.t1{top:-64px;right:9%;width:clamp(180px,26vw,380px)}
-.cf-eb.l1{left:-64px;top:13%;width:clamp(110px,15vw,230px)}
-.cf-eb.r1b{right:-64px;top:48%;width:clamp(100px,13vw,200px)}
-.cf-eb.b1{bottom:-46px;left:2%;width:clamp(140px,17vw,260px)}
-.cf-eb.b2{bottom:-42px;left:23%;width:clamp(100px,12vw,190px)}
-.cf-eb.b3{bottom:-44px;left:47%;width:clamp(110px,13vw,200px)}
-.cf-eb.b4{bottom:-40px;left:67%;width:clamp(100px,12vw,190px)}
-.cf-eb.b5{bottom:-52px;right:-30px;width:clamp(140px,18vw,270px)}
-.cf-fb{position:absolute;width:var(--s,40px);height:calc(var(--s,40px)*1.4);perspective:500px;will-change:transform;opacity:.92}
-.cf-fb i{display:block;width:100%;height:100%;transform-style:preserve-3d;animation:cfBean var(--du,18s) ease-in-out infinite alternate;animation-delay:var(--dl,0s);filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
-.cf-fb svg{width:100%;height:100%;display:block}
-@keyframes cfBean{from{transform:rotateX(-26deg) rotateY(-38deg) rotateZ(-14deg)}to{transform:rotateX(24deg) rotateY(38deg) rotateZ(38deg)}}
 
 /* ---------- caramel / cream skin for the existing UI ---------- */
 .glass{background:linear-gradient(135deg,rgba(255,250,243,.93),rgba(244,229,210,.84));border:1px solid rgba(255,236,210,.7);
@@ -161,14 +143,10 @@ footer{background:rgba(20,12,8,.94);color:#f3e4d0}
 @keyframes cfSwap{from{opacity:0;transform:perspective(900px) translateY(24px) rotateX(10deg)}to{opacity:1;transform:none}}
 
 @media(max-width:560px){
-  .cf-eb.hm{display:none}
-  .cf-fb.hm{display:none}
-  .cf-eb.t1{width:200px;top:-48px}
-  .cf-beans{opacity:.7}
   .cf-ring{opacity:.3}
 }
 @media(prefers-reduced-motion:reduce){
   .cf-js .cf-r,.cf-js .cf-wd.cf-r{opacity:1!important}
-  .cf-r.cf-in,.cf-glow,.cf-ring,.cf-eb img,.cf-fb i,.plan.best{animation:none!important}
+  .cf-r.cf-in,.cf-glow,.cf-ring,.plan.best{animation:none!important}
   #cf-dust{display:none}
 }
