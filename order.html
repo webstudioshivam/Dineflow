@@ -107,6 +107,27 @@ header{box-shadow:0 8px 20px -10px #2b1d0e66}
 .card,.help button,.add,.qty{box-shadow:0 10px 20px -10px #2b1d0e59,inset 0 1px 0 #ffffffb3}
 .btn:not(.ghost){box-shadow:0 10px 20px -8px #2b1d0e73,inset 0 1px 0 #ffffff59}
 .sheet .in{box-shadow:0 -12px 30px -8px #0000004d}
+
+/* ===== discount, portions, gallery ===== */
+.pr s.mrp,.pd-mrp s,.vopts s{color:#9a9a92;font-weight:400;text-decoration:line-through}
+.pr s.mrp{font-size:12px;margin-left:6px}
+.off{font-style:normal;font-size:11px;font-weight:800;color:#1d7a2a;background:#E4F4E2;border-radius:6px;padding:2px 6px;margin-left:6px;white-space:nowrap}
+.pr .frm{font-size:11px;color:var(--muted);font-weight:500}
+.pd-pricebox{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.pd-mrp{font-size:13px;display:flex;align-items:center}
+.pd-gal{position:relative}
+.pd-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:17px;background:#eeeee8}
+.pd-track::-webkit-scrollbar{display:none}
+.pd-track img{flex:0 0 100%;width:100%;scroll-snap-align:center;aspect-ratio:1.12;max-height:44vh;object-fit:cover;display:block}
+.pd-count{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font:600 12px var(--body);padding:3px 9px;border-radius:99px}
+.pd-thumbs{display:flex;gap:8px;overflow-x:auto;margin:10px 4px 2px;scrollbar-width:none}
+.pd-thumbs button{flex:none;width:56px;height:56px;border:2px solid transparent;border-radius:11px;padding:0;overflow:hidden;background:#eee;cursor:pointer;opacity:.7}
+.pd-thumbs button.on{border-color:var(--accent);opacity:1}
+.pd-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.vopts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vopts button{flex:1 1 96px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid #e6e6dc;background:#fafaf7;border-radius:14px;padding:10px 12px;color:#243d2c;font:600 14px var(--body);cursor:pointer}
+.vopts button b{font-size:16px}.vopts button s{font-size:11px}
+.vopts button.on{border-color:var(--accent);background:#eaf5e6;box-shadow:0 0 0 2px #2e7d3226}
 </style>
 
 <style id="fx">
@@ -501,7 +522,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P = new URLSearchParams(location.search);
 const slug = P.get('r'), tableId = P.get('t');
-let enter = true, R, T, cats = [], items = [], cart = {}, vegOnly = false, activeCat = 'all', orderId = null, pollTimer, lastKey = null, justAdded = false, celebrate = false, rating = 0;
+let enter = true, R, T, cats = [], items = [], cart = {}, allItems = [], vegOnly = false, activeCat = 'all', orderId = null, pollTimer, lastKey = null, justAdded = false, celebrate = false, rating = 0;
 
 async function init(){
   if (!slug) return fail(t('badQr'));
@@ -517,7 +538,7 @@ async function init(){
     dfClient.from('menu_categories').select('*').eq('restaurant_id', R.id).order('sort_order'),
     dfClient.from('menu_items').select('*').eq('restaurant_id', R.id).eq('is_available', true).order('name')
   ]);
-  cats = c.data || []; items = i.data || [];
+  cats = c.data || []; allItems = i.data || []; items = allItems.filter(m => !m.parent_id);
   const b = await dfClient.from('menu_banners').select('*').eq('restaurant_id', R.id).order('created_at');
   banners = b.data || [];
   const saved = localStorage.getItem('df_order_' + R.id);
@@ -536,7 +557,19 @@ let query = '', banners = [], slide = 0, slideTimer, holdUntil = 0;
 const L2 = { en: { search: 'Search dishes…', see: 'See all', none: 'No dish found', cat: 'Category' }, hi: { search: 'डिश खोजें…', see: 'सभी देखें', none: 'कोई डिश नहीं मिली', cat: 'श्रेणी' } };
 const tx = k => (L2[dfLang()] || L2.en)[k];
 const ph = (m, cls) => m.image_url ? `<img class="${cls}" src="${esc(m.image_url)}" alt="" loading="lazy">` : `<div class="${cls}">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</div>`;
-const priceRow = (m, pre = '') => { const q = cart[m.id] || 0; return `<div class="pr"><b>₹${esc(m.price)}</b>${q ? `<div class="qty"><button data-${pre}dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-${pre}inc="${m.id}" aria-label="Add one">+</button></div>` : `<button class="add" data-${pre}inc="${m.id}">${esc(t('add'))}</button>`}</div>`; };
+/* ===== portions (Half/Full), discount, photo gallery helpers ===== */
+const byId = id => allItems.find(x => x.id === id);
+const varsOf = m => allItems.filter(x => x.parent_id === m.id).sort((a, b) => (a.variant_order || 0) - (b.variant_order || 0));
+const hasVar = m => !!m.has_variants && varsOf(m).length > 0;
+const imgsOf = m => (m.images && m.images.length) ? m.images : (m.image_url ? [m.image_url] : []);
+const offPct = m => (m.mrp && +m.mrp > +m.price) ? Math.round((1 - m.price / m.mrp) * 100) : 0;
+const cntOf = m => hasVar(m) ? varsOf(m).reduce((s, v) => s + (cart[v.id] || 0), 0) : (cart[m.id] || 0);
+const priceTxt = m => `${hasVar(m) ? '<small class="frm">from</small> ' : ''}<b>₹${esc(m.price)}</b>${offPct(m) && !hasVar(m) ? `<s class="mrp">₹${esc(m.mrp)}</s><i class="off">${offPct(m)}% OFF</i>` : ''}`;
+const prHTML = (m, pre = '') => { const q = hasVar(m) ? 0 : (cart[m.id] || 0), n = cntOf(m);
+  return `<div class="pr">${priceTxt(m)}${q ? `<div class="qty"><button data-${pre}dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-${pre}inc="${m.id}" aria-label="Add one">+</button></div>` : hasVar(m) ? `<button class="add" data-open="${m.id}">${esc(t('add'))}${n ? ` (${n})` : ''}</button>` : `<button class="add" data-${pre}inc="${m.id}">${esc(t('add'))}</button>`}</div>`; };
+let selVar = {}, galIdx = {};
+const curOf = m => { if (!hasVar(m)) return m; const vs = varsOf(m); if (!vs.some(v => v.id === selVar[m.id])) selVar[m.id] = (vs.find(v => cart[v.id]) || vs[0]).id; return byId(selVar[m.id]); };
+const priceRow = (m, pre = '') => prHTML(m, pre);
 const card = m => `<div class="pc"><button class="open" data-open="${m.id}">${ph(m, 'ph')}<b class="n"><span class="dot ${m.is_veg ? 'veg' : 'nv'}"></span>${esc(m.name)}</b><span class="sub">${esc(m.description || '')}</span></button>${priceRow(m)}</div>`;
 function listHTML(){
   const q = query.trim().toLowerCase();
@@ -579,11 +612,11 @@ function startSlider(){
     tr.scrollTo({ left: ((slide + 1) % banners.length) * tr.clientWidth, behavior: 'smooth' });
   }, 3500);
 }
-let detailId = null, dq = 1, custom = {}, tracking = false, productReviewRating = 0, productReviewOrder = null;
+let productReviewItem = null, detailId = null, dq = 1, custom = {}, tracking = false, productReviewRating = 0, productReviewOrder = null;
 const OPTS = ['Less spicy', 'Extra spicy', 'No onion', 'No garlic', 'Less oil', 'Extra sauce'];
 function paintDetail(){
   const m = items.find(x => x.id === detailId); if (!m) return;
-  const box = $('sheetIn'), y = box.scrollTop, c = custom[m.id] || { o: [], n: '' };
+  const box = $('sheetIn'), y = box.scrollTop, c = custom[m.id] || { o: [], n: '' }, vs = varsOf(m), cur = curOf(m), ims = imgsOf(m);
   const more = items.filter(x => x.id !== m.id && (!vegOnly || x.is_veg)).sort((a, b) => (a.category_id === m.category_id) - (b.category_id === m.category_id)).slice(0, 5);
   const categoryName = (cats.find(x => x.id === m.category_id) || {}).name || 'MENU ITEM';
   const features = `<span class="pd-feature"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'Vegetarian' : 'Non-vegetarian'}</span>${(m.allergens || []).length ? `<span class="pd-feature">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</span>` : ''}`;
@@ -594,36 +627,46 @@ function paintDetail(){
       <button type="button" data-close="1" aria-label="Close product details" class="pd-icon">✕</button>
     </div>
     <section class="pd-product">
-      <div class="pd-photo-wrap">${ph(m, 'big')}</div>
+      <div class="pd-photo-wrap pd-gal">${ims.length ? `<div class="pd-track" id="pdTrack">${ims.map((u, i) => `<img src="${esc(u)}" alt="${esc(m.name)} ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div><span class="pd-count" id="pdCount">1/${ims.length}</span>` : ph(m, 'big')}</div>
+      ${ims.length > 1 ? `<div class="pd-thumbs" id="pdThumbs">${ims.map((u, i) => `<button type="button" data-gal="${i}" class="${i === 0 ? 'on' : ''}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       <div class="pd-meta"><span class="pd-category">${esc(categoryName)}</span><span class="pd-availability"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'VEG' : 'NON-VEG'}</span></div>
-      <div class="pd-title-row"><h2>${esc(m.name)}</h2><strong class="pd-price">₹${esc(m.price)}</strong></div>
+      <div class="pd-title-row"><h2>${esc(m.name)}</h2><div class="pd-pricebox"><strong class="pd-price">₹${esc(cur.price)}</strong>${offPct(cur) ? `<span class="pd-mrp"><s>₹${esc(cur.mrp)}</s><i class="off">${offPct(cur)}% OFF</i></span>` : ''}</div></div>
       <div class="pd-rating-inline" id="pdRatingInline"><span class="pd-stars">☆☆☆☆☆</span><span class="pd-rating-count">Loading ratings…</span></div>
       ${m.description ? `<p class="pd-description">${esc(m.description)}</p>` : ''}
       <div class="pd-features">${features}</div>
       <section class="pd-reviews" id="pdReviews"><h3>Customer reviews</h3><p class="pd-review-note">Loading reviews…</p></section>
     </section>
+    ${vs.length ? `<section class="pbox pd-var"><h3>Choose portion</h3><div class="vopts">${vs.map(v => `<button type="button" class="${v.id === cur.id ? 'on' : ''}" data-var="${v.id}"><span>${esc(v.variant_label)}</span><b>₹${esc(v.price)}</b>${offPct(v) ? `<s>₹${esc(v.mrp)}</s>` : ''}</button>`).join('')}</div></section>` : ''}
     <section class="pbox pd-custom"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></section>
-    ${more.length ? `<section class="pbox pd-more"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br><b>₹${esc(x.price)}</b></span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cart[x.id] ? ` (${cart[x.id]})` : ''}</button></div>`).join('')}</section>` : ''}
-    <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[m.id] ? 'Update item' : 'Add item'} · ₹${(dq * m.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
-  box.scrollTop = y;
+    ${more.length ? `<section class="pbox pd-more"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br>${priceTxt(x)}</span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cntOf(x) ? ` (${cntOf(x)})` : ''}</button></div>`).join('')}</section>` : ''}
+    <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[cur.id] ? 'Update item' : 'Add item'} · ₹${(dq * cur.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
+  box.scrollTop = y; bindGal(m);
 }
-function openDetail(id){ detailId = id; dq = cart[id] || 1; productReviewRating = 0; productReviewOrder = null; $('sheet').classList.add('show', 'pd'); paintDetail(); $('sheetIn').scrollTop = 0; loadProductReviews(id); }
+function bindGal(m){
+  const tr_ = $('pdTrack'); if (!tr_) return;
+  const n = tr_.children.length, i0 = galIdx[m.id] || 0;
+  const mark = i => { const c = $('pdCount'); if (c) c.textContent = (i + 1) + '/' + n; document.querySelectorAll('#pdThumbs button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  requestAnimationFrame(() => { tr_.scrollLeft = i0 * tr_.clientWidth; mark(i0); });
+  let tm; tr_.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => { const i = Math.round(tr_.scrollLeft / tr_.clientWidth); galIdx[m.id] = i; mark(i); }, 60); });
+}
+function openDetail(id){ detailId = id; galIdx[id] = 0; dq = cart[curOf(byId(id)).id] || 1; productReviewRating = 0; productReviewOrder = null; $('sheet').classList.add('show', 'pd'); paintDetail(); $('sheetIn').scrollTop = 0; loadProductReviews(id); }
 async function loadProductReviews(id){
   const host = $('pdReviews'); if (!host || !R) return;
-  const [sumRes, revRes] = await Promise.all([
-    dfClient.from('menu_item_rating_summary').select('average_rating,review_count').eq('restaurant_id', R.id).eq('menu_item_id', id).maybeSingle(),
-    dfClient.rpc('get_product_reviews', { p_menu_item: id })
+  const ids = [id, ...varsOf(byId(id) || {}).map(v => v.id)];
+  const [sumRes, ...revRes] = await Promise.all([
+    dfClient.from('menu_item_rating_summary').select('average_rating,review_count').eq('restaurant_id', R.id).in('menu_item_id', ids),
+    ...ids.map(i => dfClient.rpc('get_product_reviews', { p_menu_item: i }))
   ]);
   if (!$('pdReviews') || detailId !== id) return;
-  const sum = sumRes.data || {}, reviews = revRes.data || [];
+  const sr = sumRes.data || [], tc = sr.reduce((a, r) => a + Number(r.review_count || 0), 0), sum = { review_count: tc, average_rating: tc ? sr.reduce((a, r) => a + Number(r.average_rating || 0) * Number(r.review_count || 0), 0) / tc : 0 }, reviews = revRes.flatMap(r => r.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
   let canReview = false;
   const savedOrder = orderId || localStorage.getItem('df_order_' + R.id);
   if (savedOrder) {
     const { data: status } = await dfClient.rpc('get_order_status', { p_order: savedOrder });
     const o = status && status[0];
     if (o && o.payment_status === 'paid' && o.status !== 'cancelled') {
-      const { data: purchased } = await dfClient.from('order_items').select('id').eq('order_id', savedOrder).eq('menu_item_id', id).eq('restaurant_id', R.id).limit(1);
-      if (purchased && purchased.length) { canReview = true; productReviewOrder = savedOrder; }
+      const { data: purchased } = await dfClient.from('order_items').select('id,menu_item_id').eq('order_id', savedOrder).in('menu_item_id', ids).eq('restaurant_id', R.id).limit(1);
+      if (purchased && purchased.length) { canReview = true; productReviewOrder = savedOrder; productReviewItem = purchased[0].menu_item_id; }
     }
   }
   const avg = Number(sum.average_rating || 0), count = Number(sum.review_count || 0);
@@ -636,12 +679,12 @@ async function submitProductReview(btn){
   const msg = $('pdReviewMsg');
   if (!productReviewOrder || !productReviewRating) { if (msg) msg.textContent = 'Please select a star rating first.'; return; }
   btn.disabled = true; btn.textContent = 'Submitting…';
-  const { error } = await dfClient.rpc('submit_product_review', { p_order: productReviewOrder, p_menu_item: detailId, p_rating: productReviewRating, p_comment: ($('pdReviewComment')?.value || '').trim() || null });
+  const { error } = await dfClient.rpc('submit_product_review', { p_order: productReviewOrder, p_menu_item: productReviewItem || detailId, p_rating: productReviewRating, p_comment: ($('pdReviewComment')?.value || '').trim() || null });
   if (error) { btn.disabled = false; btn.textContent = 'Submit review'; if (msg) msg.textContent = error.message || 'Could not submit review. Please try again.'; return; }
   toast('Thanks for reviewing this item!'); productReviewRating = 0; await loadProductReviews(detailId);
 }
-function putDetail(){ cart[detailId] = dq; renderMenu(); }
-function customNote(){ return Object.entries(custom).filter(([id]) => cart[id]).map(([id, c]) => { const m = items.find(x => x.id === id), v = [...c.o, c.n.trim()].filter(Boolean).join(', '); return m && v ? `${m.name}: ${v}` : ''; }).filter(Boolean).join('; '); }
+function putDetail(){ cart[curOf(byId(detailId)).id] = dq; renderMenu(); }
+function customNote(){ return Object.entries(custom).map(([id, c]) => { const m = byId(id); if (!m) return ''; const ls = hasVar(m) ? varsOf(m).filter(v => cart[v.id]).map(v => v.variant_label) : (cart[id] ? [''] : []); if (!ls.length) return ''; const v = [...c.o, c.n.trim()].filter(Boolean).join(', '); return v ? `${m.name}${ls[0] ? ' (' + ls.join('/') + ')' : ''}: ${v}` : ''; }).filter(Boolean).join('; '); }
 function backToMenu(){ activeCat = 'all'; query = ''; enter = true; $('sheet').classList.remove('show'); renderMenu(); scrollTo(0, 0); }
 
 /* ===== PDF bill: drawn on canvas (so ₹ and Hindi print correctly), wrapped in a one-page PDF ===== */
@@ -729,7 +772,7 @@ function renderMenu(){
   const y = scrollY, cl = document.querySelector('.chips'), cx = cl ? cl.scrollLeft : 0;
   const rx = {}; document.querySelectorAll('.rail').forEach(r => rx[r.dataset.rail] = r.scrollLeft);
   const chips = cico('offer', 'Offers', '🏷️') + cico('all', t('all'), '🍽️') + cats.map(c => cico(c.id, c.name, catIcon(c))).join('');
-  const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +items.find(m => m.id === id).price, 0);
+  const total = Object.entries(cart).reduce((s,[id,q]) => s + q * +((byId(id) || {}).price || 0), 0);
   const count = Object.values(cart).reduce((a,b) => a + b, 0);
   $('app').innerHTML = `
     ${headHTML('')}
@@ -747,13 +790,12 @@ function renderMenu(){
   enter = false; stage(); startSlider();
 }
 function dish(m, i){
-  const q = cart[m.id] || 0;
   const thumb = m.image_url ? `<img class="thumb" src="${esc(m.image_url)}" alt="" loading="lazy">` : `<div class="thumb">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</div>`;
   return `<div class="dish" data-id="${m.id}" data-open="${m.id}" style="--i:${Math.min(i, 9)}">${thumb}
     <div class="in"><h3><span class="dot ${m.is_veg?'veg':'nv'}"></span>${esc(m.name)}</h3>
     ${m.description ? `<p>${esc(m.description)}</p>` : ''}
     ${(m.allergens||[]).length ? `<div class="al">⚠ ${esc(t('contains'))}: ${m.allergens.map(esc).join(', ')}</div>` : ''}
-    <div class="pr"><b>₹${esc(m.price)}</b>${q ? `<div class="qty"><button data-dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-inc="${m.id}" aria-label="Add one">+</button></div>` : `<button class="add" data-inc="${m.id}">${esc(t('add'))}</button>`}</div></div></div>`;
+    ${prHTML(m)}</div></div>`;
 }
 
 /* dish glides to the cart bar along a real arc (quadratic curve) */
@@ -824,7 +866,7 @@ const prevHTML = () => { const L = getRounds(); return L.length ? `<div class="b
 const payOptsHTML = () => `<div style="margin-top:14px"><b>${p2('how')}</b><div class="opts">${[R.upi_id ? 'upi' : '', 'counter'].filter(Boolean).map(m => `<button type="button" class="${payMethod === m ? 'on' : ''}" data-paym="${m}">${m === 'upi' ? '📱' : '💵'} ${p2(m)}</button>`).join('')}</div></div>`;
 
 let coupon = null;
-const lines = () => Object.entries(cart).map(([id, q]) => { const m = items.find(x => x.id === id); return m && { m, q }; }).filter(Boolean);
+const lines = () => Object.entries(cart).map(([id, q]) => { const m = byId(id); return m && { m, q }; }).filter(Boolean);
 const subtotal = () => lines().reduce((s, l) => s + l.q * +l.m.price, 0);
 function countTo(el, to){
   if (!el) return; if (calm) { el.textContent = '₹' + to.toFixed(2); return; }
@@ -954,7 +996,9 @@ document.addEventListener('click', async e => {
   if (d.open) openDetail(d.open);
   if (d.opt) { const c = custom[detailId] ||= { o: [], n: '' }; c.o = c.o.includes(d.opt) ? c.o.filter(x => x !== d.opt) : [...c.o, d.opt]; paintDetail(); }
   if (d.dq) { dq = Math.max(1, dq + +d.dq); paintDetail(); }
-  if (d.xadd) { addItem(d.xadd); paintDetail(); }
+  if (d.xadd) { const xm = byId(d.xadd); if (xm && hasVar(xm)) { openDetail(xm.id); } else { addItem(d.xadd); paintDetail(); } }
+  if (d['var']) { selVar[detailId] = d['var']; dq = cart[d['var']] || 1; paintDetail(); }
+  if (d.gal !== undefined && $('pdTrack')) { const tk = $('pdTrack'); tk.scrollTo({ left: +d.gal * tk.clientWidth, behavior: 'smooth' }); }
   if (d.pdadd) { putDetail(); $('sheet').classList.remove('show'); toast('Added to cart ✓'); }
   if (d.pdorder) { putDetail(); openCart(); }
   if (d.offer !== undefined) { if (items.some(m => m.id === d.offer)) openDetail(d.offer); else openOffer(banners[+d.bn]); }

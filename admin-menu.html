@@ -57,12 +57,32 @@
     <form id="itemForm">
       <div class="row">
         <div><label data-i18n="m_name">Name</label><input id="name" required maxlength="80"></div>
-        <div><label data-i18n="m_price">Price (₹)</label><input id="price" type="number" min="0" step="0.01" required inputmode="decimal"></div>
+        <div id="priceWrap"><label>Price / MRP (₹)</label><input id="price" type="number" min="0" step="0.01" inputmode="decimal"></div>
       </div>
+      <div class="chk"><input type="checkbox" id="hasVar"><label for="hasVar" style="margin:0">Portions (Half / Full / Quarter…)</label></div>
+      <div id="varBox" hidden>
+        <div id="varRows"></div>
+        <button type="button" class="btn sm ghost" id="addVar" style="margin-top:6px">+ Add portion</button>
+      </div>
+      <label>Discount</label>
+      <div class="row">
+        <select id="dtype"><option value="">No discount</option><option value="percent">Percent (%)</option><option value="flat">Flat (₹ off)</option></select>
+        <input id="dval" type="number" min="0" step="0.01" placeholder="e.g. 10" inputmode="decimal" disabled>
+      </div>
+      <div id="calc" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#EAF5E6;color:#1d5a22;font-size:14px;line-height:1.5;display:none"></div>
       <label data-i18n="m_category">Category</label><select id="cat"></select>
       <label data-i18n="m_station">Kitchen station</label><input id="station" list="stlist" placeholder="Kitchen" maxlength="30" autocomplete="off"><datalist id="stlist"></datalist>
       <label data-i18n="m_desc">Description</label><textarea id="desc" rows="2" maxlength="300"></textarea>
-      <label data-i18n="m_img">Dish photo (upload or paste link)</label><input id="img" type="url" placeholder="https://...">
+      <label>Dish photos <span id="imgCount" style="font-weight:400;color:var(--muted)"></span></label>
+      <p style="color:var(--muted);font-size:13px;margin:2px 0 6px">Minimum 4, maximum 8 photos. First photo = cover. Use ◀ ▶ to reorder.</p>
+      <div id="imgGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn sm ghost" id="imgBtn" style="flex:none">📷 Upload photos</button>
+        <input type="file" id="imgFile" accept="image/*" multiple hidden>
+        <input id="imgUrl" type="url" placeholder="or paste image link" style="flex:1;min-width:140px">
+        <button type="button" class="btn sm ghost" id="imgUrlAdd" style="flex:none">Add link</button>
+      </div>
+      <div class="msg" id="imgMsg"></div>
       <label data-i18n="m_alg">Allergens (comma separated)</label><input id="alg" data-i18n-ph="m_algPh" placeholder="nuts, dairy, gluten">
       <div class="chk"><input type="checkbox" id="veg" checked><label for="veg" style="margin:0" data-i18n="m_veg">Vegetarian</label></div>
       <div class="chk"><input type="checkbox" id="avail" checked><label for="avail" style="margin:0" data-i18n="m_avail">Available</label></div>
@@ -83,17 +103,84 @@
 <script src="js/admin.js"></script>
 <script src="js/upload.js"></script>
 <script>
-let R, cats = [], items = [], editId = null;
+let R, cats = [], items = [], dishes = [], editId = null, imgs = [], vars = [];
 const tr = (k, v) => window.t(k, v);
 const say = (t,c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c||''); };
+
+
+/* ---------- price / discount / portions ---------- */
+const money = n => '₹' + (Math.round(n * 100) / 100).toString();
+function fin(mrp){
+  mrp = +mrp || 0; const t = $('dtype').value, v = +$('dval').value || 0;
+  if (t === 'percent') return Math.max(0, Math.round(mrp * (1 - Math.min(v, 100) / 100) * 100) / 100);
+  if (t === 'flat') return Math.max(0, Math.round((mrp - v) * 100) / 100);
+  return mrp;
+}
+function varRowsHTML(){
+  $('varRows').innerHTML = vars.map((v, i) => `<div class="row" style="align-items:flex-end;margin-top:6px">
+    <div><label>Portion name</label><input data-vl="${i}" value="${esc(v.label)}" maxlength="20" placeholder="Half"></div>
+    <div><label>Price / MRP (₹)</label><input data-vm="${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(v.mrp)}"></div>
+    ${vars.length > 2 ? `<button type="button" class="btn sm danger" data-vrm="${i}" style="flex:0">✕</button>` : ''}</div>`).join('');
+}
+function calc(){
+  const box = $('calc'), hv = $('hasVar').checked, t = $('dtype').value;
+  $('dval').disabled = !t; if (!t) $('dval').value = '';
+  const rows = hv ? vars.map(v => [v.label || 'Portion', +v.mrp]) : [['', +$('price').value]];
+  const ok = rows.filter(r => r[1] > 0);
+  if (!ok.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = ok.map(([l, m]) => { const f = fin(m); return `${l ? '<b>' + esc(l) + ':</b> ' : ''}${f < m ? '<s>' + money(m) + '</s> → ' : ''}<b>${money(f)}</b>${f < m ? ` · customer saves ${money(m - f)}${m ? ' (' + Math.round((m - f) / m * 100) + '%)' : ''}` : ''}`; }).join('<br>');
+}
+function setPortions(on){
+  $('hasVar').checked = on; $('varBox').hidden = !on; $('priceWrap').style.display = on ? 'none' : '';
+  if (on && !vars.length) vars = [{ label: 'Half', mrp: '' }, { label: 'Full', mrp: '' }];
+  if (on) varRowsHTML(); calc();
+}
+$('hasVar').onchange = () => setPortions($('hasVar').checked);
+$('addVar').onclick = () => { vars.push({ label: '', mrp: '' }); varRowsHTML(); };
+['price', 'dtype', 'dval'].forEach(id => $(id).addEventListener('input', calc));
+document.addEventListener('input', e => {
+  const d = e.target.dataset; if (d.vl !== undefined) { vars[+d.vl].label = e.target.value; calc(); }
+  if (d.vm !== undefined) { vars[+d.vm].mrp = e.target.value; calc(); }
+});
+document.addEventListener('click', e => { const i = e.target.dataset.vrm; if (i !== undefined) { vars.splice(+i, 1); varRowsHTML(); calc(); } });
+
+/* ---------- photos (min 4, max 8) ---------- */
+const imSay = (m, c) => { $('imgMsg').textContent = m; $('imgMsg').className = 'msg ' + (c || ''); };
+function paintImgs(){
+  $('imgCount').textContent = `(${imgs.length}/8 · min 4)`;
+  $('imgCount').style.color = imgs.length >= 4 ? '#1d7a2a' : '#C0392B';
+  $('imgGrid').innerHTML = imgs.map((u, i) => `<div style="position:relative"><img src="${esc(u)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#eee">
+    ${i === 0 ? '<span style="position:absolute;left:6px;top:6px;background:#000b;color:#fff;font-size:11px;padding:2px 8px;border-radius:99px">Cover</span>' : ''}
+    <div style="display:flex;gap:4px;margin-top:4px"><button type="button" class="btn sm ghost" data-imv="${i}:-1" ${i === 0 ? 'disabled' : ''}>◀</button><button type="button" class="btn sm ghost" data-imv="${i}:1" ${i === imgs.length - 1 ? 'disabled' : ''}>▶</button><button type="button" class="btn sm danger" data-imx="${i}">✕</button></div></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.imx !== undefined) { imgs.splice(+b.dataset.imx, 1); paintImgs(); }
+  if (b.dataset.imv) { const [i, d] = b.dataset.imv.split(':').map(Number), j = i + d; if (imgs[j] !== undefined) { [imgs[i], imgs[j]] = [imgs[j], imgs[i]]; paintImgs(); } }
+});
+$('imgBtn').onclick = () => $('imgFile').click();
+$('imgFile').onchange = async () => {
+  const files = [...$('imgFile').files].slice(0, 8 - imgs.length);
+  if (!files.length) { $('imgFile').value = ''; return imSay('Maximum 8 photos.', 'err'); }
+  $('imgBtn').disabled = true;
+  try { for (let i = 0; i < files.length; i++) { imSay(`Uploading ${i + 1}/${files.length}…`); imgs.push(await dfUpload(files[i], R.id)); paintImgs(); } imSay('✓ Uploaded', 'ok'); }
+  catch (e) { imSay(e.message || 'Upload failed', 'err'); }
+  $('imgBtn').disabled = false; $('imgFile').value = '';
+};
+$('imgUrlAdd').onclick = () => {
+  const u = $('imgUrl').value.trim(); if (!u) return;
+  if (imgs.length >= 8) return imSay('Maximum 8 photos.', 'err');
+  imgs.push(u); $('imgUrl').value = ''; paintImgs(); imSay('');
+};
 
 async function load(){
   const [c, i] = await Promise.all([
     dfClient.from('menu_categories').select('*').eq('restaurant_id', R.id).order('sort_order').order('name'),
     dfClient.from('menu_items').select('*').eq('restaurant_id', R.id).order('name')
   ]);
-  cats = c.data || []; items = i.data || [];
-  const sts = new Set(['Kitchen', 'Pizza', 'Burger', 'Drinks', 'Desserts', 'Tandoor']); items.forEach(m => m.station && sts.add(m.station));
+  cats = c.data || []; items = i.data || []; dishes = items.filter(m => !m.parent_id);
+  const sts = new Set(['Kitchen', 'Pizza', 'Burger', 'Drinks', 'Desserts', 'Tandoor']); dishes.forEach(m => m.station && sts.add(m.station));
   $('stlist').innerHTML = [...sts].map(x => `<option value="${esc(x)}">`).join('');
   render(); loadBanners();
 }
@@ -101,19 +188,25 @@ function render(){
   $('cats').innerHTML = cats.length ? cats.map(c => `<div class="item"><div class="info">${esc(c.name)}</div><div class="acts"><button class="btn sm danger" data-delcat="${c.id}">${esc(tr('m_delete'))}</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:14px">' + esc(tr('m_noCats')) + '</p>';
   $('cat').innerHTML = '<option value="">' + esc(tr('m_noCat')) + '</option>' + cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   const cname = id => (cats.find(c => c.id === id) || {}).name || tr('m_noCat');
-  $('items').innerHTML = items.length ? items.map(m => `
+  const kids = id => items.filter(x => x.parent_id === id).sort((a, b) => (a.variant_order || 0) - (b.variant_order || 0));
+  const pr = m => { const ks = m.has_variants ? kids(m.id) : [];
+    const one = (l, x) => `${l ? esc(l) + ' ' : ''}<b>₹${esc(x.price)}</b>${x.mrp && +x.mrp > +x.price ? ` <s style="color:var(--muted)">₹${esc(x.mrp)}</s>` : ''}`;
+    return ks.length ? ks.map(k => one(k.variant_label, k)).join(' · ') : one('', m); };
+  $('items').innerHTML = dishes.length ? dishes.map(m => {
+    const im = (m.images && m.images[0]) || m.image_url, n = (m.images || []).length;
+    return `
     <div class="item">
-      ${m.image_url ? `<img src="${esc(m.image_url)}" alt="">` : '<img alt="">'}
-      <div class="info"><span class="dot ${m.is_veg?'veg':'nv'}"></span><b>${esc(m.name)}</b> · ₹${esc(m.price)}
-        <small>${esc(cname(m.category_id))}${m.station ? ' · 🍳 ' + esc(m.station) : ''}${m.is_available?'':' · ' + esc(tr('m_hidden'))}</small></div>
+      ${im ? `<img src="${esc(im)}" alt="">` : '<img alt="">'}
+      <div class="info"><span class="dot ${m.is_veg?'veg':'nv'}"></span><b>${esc(m.name)}</b> · ${pr(m)}${m.discount_type && +m.discount_value ? ` <span style="color:#1d7a2a;font-weight:700">${m.discount_type === 'percent' ? esc(m.discount_value) + '% OFF' : '₹' + esc(m.discount_value) + ' OFF'}</span>` : ''}
+        <small>${esc(cname(m.category_id))}${m.station ? ' · 🍳 ' + esc(m.station) : ''} · 📷 ${n || (m.image_url ? 1 : 0)}${n < 4 ? ' ⚠ add photos' : ''}${m.is_available?'':' · ' + esc(tr('m_hidden'))}</small></div>
       <div class="acts">
         <button class="btn sm ghost" data-toggle="${m.id}">${esc(tr(m.is_available?'m_hide':'m_show'))}</button>
         <button class="btn sm ghost" data-edit="${m.id}">${esc(tr('m_edit'))}</button>
         <button class="btn sm danger" data-del="${m.id}">${esc(tr('m_delete'))}</button>
-      </div></div>`).join('') : '<p style="color:var(--muted);font-size:14px">' + esc(tr('m_noDishes')) + '</p>';
+      </div></div>`; }).join('') : '<p style="color:var(--muted);font-size:14px">' + esc(tr('m_noDishes')) + '</p>';
 }
 function resetForm(){
-  editId = null; $('itemForm').reset(); $('veg').checked = true; $('avail').checked = true;
+  editId = null; $('itemForm').reset(); $('veg').checked = true; $('avail').checked = true; imgs = []; vars = []; setPortions(false); paintImgs(); imSay('');
   $('formTitle').textContent = tr('m_addDish'); $('cancel').style.display = 'none'; say('');
 }
 
@@ -124,19 +217,54 @@ $('catForm').addEventListener('submit', async e => {
   $('catName').value = ''; load();
 });
 
+async function syncVariants(pid, base){
+  const old = items.filter(x => x.parent_id === pid), keep = new Set();
+  if ($('hasVar').checked) for (let i = 0; i < vars.length; i++) {
+    const v = vars[i], mrp = +v.mrp, label = v.label.trim();
+    const row = { ...base, parent_id: pid, has_variants: false, variant_label: label, variant_order: i, name: base.name + ' (' + label + ')', mrp, price: fin(mrp) };
+    const ex = old[i];
+    const r = ex ? await dfClient.from('menu_items').update(row).eq('id', ex.id) : await dfClient.from('menu_items').insert(row);
+    if (r.error) throw r.error; if (ex) keep.add(ex.id);
+  }
+  for (const o of old) if (!keep.has(o.id)) {
+    const r = await dfClient.from('menu_items').delete().eq('id', o.id);
+    if (r.error) await dfClient.from('menu_items').update({ is_available: false }).eq('id', o.id); // used by past orders: just hide
+  }
+}
 $('itemForm').addEventListener('submit', async e => {
-  e.preventDefault(); $('saveBtn').disabled = true; say(tr('m_saving'));
-  const row = {
+  e.preventDefault();
+  const hv = $('hasVar').checked, t = $('dtype').value, dv = +$('dval').value || 0;
+  if (imgs.length < 4) return say(`Minimum 4 photos required (now ${imgs.length}).`, 'err');
+  if (t && !(dv > 0)) return say('Enter the discount value.', 'err');
+  if (t === 'percent' && dv > 100) return say('Percent cannot be more than 100.', 'err');
+  let mrp, price;
+  if (hv) {
+    if (vars.length < 2 || vars.some(v => !v.label.trim() || !(+v.mrp > 0))) return say('Fill name and price for every portion.', 'err');
+    if (new Set(vars.map(v => v.label.trim().toLowerCase())).size !== vars.length) return say('Portion names must be different.', 'err');
+    vars.forEach(v => v.label = v.label.trim());
+    mrp = Math.min(...vars.map(v => +v.mrp)); price = fin(mrp);
+  } else {
+    mrp = +$('price').value; if (!(mrp > 0)) return say('Enter the price.', 'err'); price = fin(mrp);
+  }
+  $('saveBtn').disabled = true; say(tr('m_saving'));
+  const base = {
     restaurant_id: R.id, category_id: $('cat').value || null, name: $('name').value.trim(),
-    description: $('desc').value.trim() || null, price: parseFloat($('price').value),
-    image_url: $('img').value.trim() || null, is_veg: $('veg').checked, is_available: $('avail').checked, station: $('station').value.trim() || 'Kitchen',
+    description: $('desc').value.trim() || null, image_url: imgs[0], images: imgs.slice(),
+    discount_type: t || null, discount_value: t ? dv : 0,
+    is_veg: $('veg').checked, is_available: $('avail').checked, station: $('station').value.trim() || 'Kitchen',
     allergens: $('alg').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
   };
-  const q = editId ? dfClient.from('menu_items').update(row).eq('id', editId) : dfClient.from('menu_items').insert(row);
-  const { error } = await q;
-  $('saveBtn').disabled = false;
-  if (error) return say(error.message, 'err');
-  resetForm(); say(tr('m_saved'), 'ok'); load();
+  const row = { ...base, mrp, price, has_variants: hv, variant_label: null, variant_order: 0, parent_id: null };
+  try {
+    let pid = editId;
+    if (editId) { const { error } = await dfClient.from('menu_items').update(row).eq('id', editId); if (error) throw error; }
+    else { const { data, error } = await dfClient.from('menu_items').insert(row).select('id').single(); if (error) throw error; pid = data.id; }
+    await syncVariants(pid, base);
+  } catch (err) {
+    $('saveBtn').disabled = false;
+    return say((err.message || 'Error') + (/column|schema/i.test(err.message || '') ? ' — run supabase-menu-variants.sql in Supabase first.' : ''), 'err');
+  }
+  $('saveBtn').disabled = false; resetForm(); say(tr('m_saved'), 'ok'); load();
 });
 $('cancel').onclick = resetForm;
 
@@ -144,12 +272,18 @@ document.addEventListener('click', async e => {
   const t = e.target;
   if (t.dataset.delcat) { if (confirm(tr('m_delCatQ'))) { await dfClient.from('menu_categories').delete().eq('id', t.dataset.delcat); load(); } }
   if (t.dataset.del) { if (confirm(tr('m_delDishQ'))) { await dfClient.from('menu_items').delete().eq('id', t.dataset.del); load(); } }
-  if (t.dataset.toggle) { const m = items.find(x => x.id === t.dataset.toggle); await dfClient.from('menu_items').update({ is_available: !m.is_available }).eq('id', m.id); load(); }
+  if (t.dataset.toggle) { const m = items.find(x => x.id === t.dataset.toggle); await dfClient.from('menu_items').update({ is_available: !m.is_available }).or(`id.eq.${m.id},parent_id.eq.${m.id}`); load(); }
   if (t.dataset.edit) {
     const m = items.find(x => x.id === t.dataset.edit); editId = m.id;
-    $('name').value = m.name; $('price').value = m.price; $('cat').value = m.category_id || '';
-    $('desc').value = m.description || ''; $('img').value = m.image_url || ''; $('img').dispatchEvent(new Event('input')); $('alg').value = (m.allergens || []).join(', '); $('station').value = m.station || '';
+    $('name').value = m.name; $('cat').value = m.category_id || '';
+    $('desc').value = m.description || ''; $('alg').value = (m.allergens || []).join(', '); $('station').value = m.station || '';
     $('veg').checked = m.is_veg; $('avail').checked = m.is_available;
+    imgs = (m.images && m.images.length) ? m.images.slice() : (m.image_url ? [m.image_url] : []); paintImgs();
+    $('dtype').value = m.discount_type || ''; $('dval').value = m.discount_type ? m.discount_value : '';
+    const ks = m.has_variants ? items.filter(x => x.parent_id === m.id && x.is_available !== undefined).sort((a, b) => (a.variant_order || 0) - (b.variant_order || 0)) : [];
+    if (ks.length) { vars = ks.map(k => ({ label: k.variant_label || '', mrp: k.mrp || k.price })); $('price').value = ''; setPortions(true); }
+    else { vars = []; setPortions(false); $('price').value = m.mrp || m.price; }
+    calc();
     $('formTitle').textContent = tr('m_editDish'); $('cancel').style.display = 'block';
     $('itemForm').scrollIntoView({ behavior: 'smooth' });
   }
@@ -161,7 +295,7 @@ async function loadBanners(){
   const { data, error } = await dfClient.from('menu_banners').select('*').eq('restaurant_id', R.id).order('created_at');
   if (error) return banSay('Run supabase-banners.sql in Supabase first. (' + error.message + ')', 'err');
   banners = data;
-  $('banList').innerHTML = data.map(b => `<div><img src="${esc(b.image_url)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:10px"><select data-banitem="${b.id}" aria-label="Order Now opens" style="width:100%;margin:6px 0"><option value="">Order Now → menu</option>${items.map(m => `<option value="${m.id}" ${m.id === b.item_id ? 'selected' : ''}>${esc(m.name)} (₹${esc(m.price)})</option>`).join('')}</select><button type="button" class="btn sm danger" data-delban="${b.id}">${esc(tr('m_delete'))}</button></div>`).join('');
+  $('banList').innerHTML = data.map(b => `<div><img src="${esc(b.image_url)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:10px"><select data-banitem="${b.id}" aria-label="Order Now opens" style="width:100%;margin:6px 0"><option value="">Order Now → menu</option>${dishes.map(m => `<option value="${m.id}" ${m.id === b.item_id ? 'selected' : ''}>${esc(m.name)} (₹${esc(m.price)})</option>`).join('')}</select><button type="button" class="btn sm danger" data-delban="${b.id}">${esc(tr('m_delete'))}</button></div>`).join('');
 }
 document.addEventListener('change', async e => {
   const id = e.target.dataset.banitem; if (!id) return;
@@ -191,7 +325,7 @@ document.addEventListener('click', async e => {
   loadBanners();
 });
 
-adminInit('admin-menu.html').then(x => { if (x) { R = x.r; dfAttachUpload($('img'), R.id); load(); } });
+adminInit('admin-menu.html').then(x => { if (x) { R = x.r; paintImgs(); load(); } });
 </script>
 
 </body></html>
