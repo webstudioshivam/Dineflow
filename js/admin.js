@@ -41,6 +41,7 @@ async function adminInit(active){
   if (!dfLive(mem[0].restaurants)) { location.href = 'dashboard.html'; return null; }
   const page = NAV.find(n => n[0] === active);
   if (page && !page[2].includes(role)) { location.href = 'kitchen.html'; return null; }
+  if (window.dfLoadCurrency) await dfLoadCurrency(mem[0].restaurants.id); // restaurant's chosen currency
   renderNav(active, role);
   $('out').onclick = async () => { await dfClient.auth.signOut(); location.href = 'login.html'; };
   return { r: mem[0].restaurants, role };

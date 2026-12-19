@@ -229,6 +229,7 @@
   window.t = function (k, v) {
     var s = (TR[cur] && TR[cur][k]) || TR.en[k] || k;
     if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]);
+    if (window.dfSym && s.indexOf('₹') > -1) s = s.split('₹').join(window.dfSym()); // restaurant currency
     return s;
   };
   window.setLang = function (c) { if (!TR[c]) return; cur = c; try { localStorage.setItem('df_lang', c); } catch (e) {} apply(); };
