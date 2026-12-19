@@ -514,6 +514,7 @@ body.df-order .ic[data-openlang]{font-size:20px!important;line-height:1;padding:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n-loyalty.js"></script>
 <script src="js/loyalty.js"></script>
@@ -530,7 +531,7 @@ async function init(){
   const { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme,paid_until,approval_status').eq('slug', slug).eq('is_active', true).eq('approval_status', 'approved').maybeSingle();
   if (re) return fail(t('closed'));
   if (!r || (r.paid_until && r.paid_until < new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }))) return fail(t('closed'));
-  R = r; mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
+  R = r; await dfLoadCurrency(R.id); mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
   try { window.Loyalty && Loyalty.start(R); } catch (e) {}
   if (R.menu_theme === 'light') { const st = document.documentElement.style; [['--bg','#FFF5E1'],['--card','#FFFAEE'],['--line','#E2CD9F'],['--text','#2B1D0E'],['--muted','#6B5436']].forEach(([k,v]) => st.setProperty(k, v)); }
   if (R.brand_color && /^#[0-9a-fA-F]{6}$/.test(R.brand_color) && R.brand_color.toLowerCase() !== '#e23744') document.documentElement.style.setProperty('--accent', R.brand_color);
@@ -565,7 +566,7 @@ const hasVar = m => !!m.has_variants && varsOf(m).length > 0;
 const imgsOf = m => (m.images && m.images.length) ? m.images : (m.image_url ? [m.image_url] : []);
 const offPct = m => (m.mrp && +m.mrp > +m.price) ? Math.round((1 - m.price / m.mrp) * 100) : 0;
 const cntOf = m => hasVar(m) ? varsOf(m).reduce((s, v) => s + (cart[v.id] || 0), 0) : (cart[m.id] || 0);
-const priceTxt = m => `${hasVar(m) ? '<small class="frm">from</small> ' : ''}<b>₹${esc(m.price)}</b>${offPct(m) && !hasVar(m) ? `<s class="mrp">₹${esc(m.mrp)}</s><i class="off">${offPct(m)}% OFF</i>` : ''}`;
+const priceTxt = m => `${hasVar(m) ? '<small class="frm">from</small> ' : ''}<b>${dfSym()}${esc(m.price)}</b>${offPct(m) && !hasVar(m) ? `<s class="mrp">${dfSym()}${esc(m.mrp)}</s><i class="off">${offPct(m)}% OFF</i>` : ''}`;
 const prHTML = (m, pre = '') => { const q = hasVar(m) ? 0 : (cart[m.id] || 0), n = cntOf(m);
   return `<div class="pr">${priceTxt(m)}${q ? `<div class="qty"><button data-${pre}dec="${m.id}" aria-label="Remove one">−</button>${q}<button data-${pre}inc="${m.id}" aria-label="Add one">+</button></div>` : hasVar(m) ? `<button class="add" data-open="${m.id}">${esc(t('add'))}${n ? ` (${n})` : ''}</button>` : `<button class="add" data-${pre}inc="${m.id}">${esc(t('add'))}</button>`}</div>`; };
 let selVar = {}, galIdx = {};
@@ -588,7 +589,7 @@ function listHTML(){
     : `<div class="cat">${esc(g.name)}</div>` + g.list.map(dish).join('')).join('');
 }
 const showBanner = () => banners.length && !query.trim() && activeCat === 'all';
-const slidePill = b => `<span class="onow">${g('now')}${(x => x ? ` · ${esc(x.name)} ₹${esc(x.price)}` : '')(items.find(m => m.id === b.item_id))} →</span>`;
+const slidePill = b => `<span class="onow">${g('now')}${(x => x ? ` · ${esc(x.name)} ${dfSym()}${esc(x.price)}` : '')(items.find(m => m.id === b.item_id))} →</span>`;
 const offerFrame = b => `<span class="fr"><img src="${esc(b.image_url)}" alt="Offer">${slidePill(b)}</span>`;
 const offerAttr = b => `type="button" data-offer="${esc(b.item_id || '')}" data-bn="${banners.indexOf(b)}"`;
 function openOffer(b){
@@ -631,16 +632,16 @@ function paintDetail(){
       <div class="pd-photo-wrap pd-gal">${ims.length ? `<div class="pd-track" id="pdTrack">${ims.map((u, i) => `<img src="${esc(u)}" alt="${esc(m.name)} ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div><span class="pd-count" id="pdCount">1/${ims.length}</span>` : ph(m, 'big')}</div>
       ${ims.length > 1 ? `<div class="pd-thumbs" id="pdThumbs">${ims.map((u, i) => `<button type="button" data-gal="${i}" class="${i === 0 ? 'on' : ''}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       <div class="pd-meta"><span class="pd-category">${esc(categoryName)}</span><span class="pd-availability"><i class="dot ${m.is_veg ? 'veg' : 'nv'}"></i>${m.is_veg ? 'VEG' : 'NON-VEG'}</span></div>
-      <div class="pd-title-row"><h2>${esc(m.name)}</h2><div class="pd-pricebox"><strong class="pd-price">₹${esc(cur.price)}</strong>${offPct(cur) ? `<span class="pd-mrp"><s>₹${esc(cur.mrp)}</s><i class="off">${offPct(cur)}% OFF</i></span>` : ''}</div></div>
+      <div class="pd-title-row"><h2>${esc(m.name)}</h2><div class="pd-pricebox"><strong class="pd-price">${dfSym()}${esc(cur.price)}</strong>${offPct(cur) ? `<span class="pd-mrp"><s>${dfSym()}${esc(cur.mrp)}</s><i class="off">${offPct(cur)}% OFF</i></span>` : ''}</div></div>
       <div class="pd-rating-inline" id="pdRatingInline"><span class="pd-stars">☆☆☆☆☆</span><span class="pd-rating-count">Loading ratings…</span></div>
       ${m.description ? `<p class="pd-description">${esc(m.description)}</p>` : ''}
       <div class="pd-features">${features}</div>
       <section class="pd-reviews" id="pdReviews"><h3>Customer reviews</h3><p class="pd-review-note">Loading reviews…</p></section>
     </section>
-    ${vs.length ? `<section class="pbox pd-var"><h3>Choose portion</h3><div class="vopts">${vs.map(v => `<button type="button" class="${v.id === cur.id ? 'on' : ''}" data-var="${v.id}"><span>${esc(v.variant_label)}</span><b>₹${esc(v.price)}</b>${offPct(v) ? `<s>₹${esc(v.mrp)}</s>` : ''}</button>`).join('')}</div></section>` : ''}
+    ${vs.length ? `<section class="pbox pd-var"><h3>Choose portion</h3><div class="vopts">${vs.map(v => `<button type="button" class="${v.id === cur.id ? 'on' : ''}" data-var="${v.id}"><span>${esc(v.variant_label)}</span><b>${dfSym()}${esc(v.price)}</b>${offPct(v) ? `<s>${dfSym()}${esc(v.mrp)}</s>` : ''}</button>`).join('')}</div></section>` : ''}
     <section class="pbox pd-custom"><h3>Customize your dish</h3><div class="opts">${OPTS.map(o => `<button class="${c.o.includes(o) ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div><input id="ctext" maxlength="80" placeholder="Any other request" value="${esc(c.n)}"></section>
     ${more.length ? `<section class="pbox pd-more"><h3>Add more items</h3>${more.map(x => `<div class="xr"><i class="dot ${x.is_veg ? 'veg' : 'nv'}"></i><span>${esc(x.name)}<br>${priceTxt(x)}</span><button class="add" data-xadd="${x.id}">${esc(t('add'))}${cntOf(x) ? ` (${cntOf(x)})` : ''}</button></div>`).join('')}</section>` : ''}
-    <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[cur.id] ? 'Update item' : 'Add item'} · ₹${(dq * cur.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
+    <div class="pfoot pd-foot"><div class="row1"><div class="step"><button data-dq="-1" aria-label="Remove one">−</button>${dq}<button data-dq="1" aria-label="Add one">+</button></div><button class="btn plain" data-pdadd="1">${cart[cur.id] ? 'Update item' : 'Add item'} · ${dfSym()}${(dq * cur.price).toFixed(2)}</button></div><button class="btn plain ghost" data-pdorder="1">Continue to order →</button></div>`;
   box.scrollTop = y; bindGal(m);
 }
 function bindGal(m){
@@ -701,12 +702,12 @@ function downloadBill(){
   b.rounds.forEach((r, i) => {
     const sub = r.lines.reduce((s, l) => s + l.q * l.p, 0), extra = r.total - (sub - r.disc);
     row(`Order ${i + 1} · ${r.mode === 'take' ? 'Take Away' : 'Dine In'} · ${new Date(r.at).toLocaleTimeString('en-IN')}`, r.paid ? 'PAID' : 'UNPAID', 14, true);
-    r.lines.forEach(l => row(`${l.q} × ${l.n}`, '₹' + (l.q * l.p).toFixed(2)));
-    if (r.disc) row('Discount ' + r.code, '−₹' + Number(r.disc).toFixed(2));
-    if (Math.abs(extra) > .009) row('Taxes / adjustments', '₹' + extra.toFixed(2));
+    r.lines.forEach(l => row(`${l.q} × ${l.n}`, dfSym() + (l.q * l.p).toFixed(2)));
+    if (r.disc) row('Discount ' + r.code, ('−' + dfSym()) + Number(r.disc).toFixed(2));
+    if (Math.abs(extra) > .009) row('Taxes / adjustments', dfSym() + extra.toFixed(2));
     line();
   });
-  row('Grand Total', '₹' + b.total.toFixed(2), 22, true); row(b.due ? 'Amount due: ₹' + b.due.toFixed(2) : 'PAID', '', 14);
+  row('Grand Total', dfSym() + b.total.toFixed(2), 22, true); row(b.due ? 'Amount due: ' + dfSym() + b.due.toFixed(2) : 'PAID', '', 14);
   const img = atob(cv.toDataURL('image/jpeg', .92).split(',')[1]), body = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
   const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,
     `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n${img}\nendstream`, `<</Length ${body.length}>>\nstream\n${body}\nendstream`];
@@ -862,7 +863,7 @@ const isCancelled = id => (roundStat[id] || {}).status === 'cancelled';
 const roundSum = r => r.bill.lines.reduce((s, l) => s + l.q * l.p, 0) - (r.bill.disc || 0);
 const roundTotal = r => roundStat[r.id] ? Number(roundStat[r.id].total) : roundSum(r);
 const roundState = r => isCancelled(r.id) ? p2('cancelled') : isPaid(r.id) ? p2('paid') : p2('unpaid');
-const roundsHTML = L => L.map((r, i) => `<div class="br" style="margin-top:8px"><b>${p2('round')} ${i + 1} · ${g(r.mode)}</b><span style="color:${isPaid(r.id) ? 'var(--ok)' : 'var(--muted)'}">${roundState(r)}</span></div>${r.bill.lines.map(l => `<div class="br" style="${isCancelled(r.id) ? 'text-decoration:line-through;opacity:.6' : ''}"><span>${l.q} × ${esc(l.n)}</span><span>₹${(l.q * l.p).toFixed(2)}</span></div>`).join('')}${r.bill.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(r.bill.code)})</span><span>−₹${Number(r.bill.disc).toFixed(2)}</span></div>` : ''}`).join('');
+const roundsHTML = L => L.map((r, i) => `<div class="br" style="margin-top:8px"><b>${p2('round')} ${i + 1} · ${g(r.mode)}</b><span style="color:${isPaid(r.id) ? 'var(--ok)' : 'var(--muted)'}">${roundState(r)}</span></div>${r.bill.lines.map(l => `<div class="br" style="${isCancelled(r.id) ? 'text-decoration:line-through;opacity:.6' : ''}"><span>${l.q} × ${esc(l.n)}</span><span>${dfSym()}${(l.q * l.p).toFixed(2)}</span></div>`).join('')}${r.bill.disc ? `<div class="br" style="color:var(--ok)"><span>${esc(t('discount'))} (${esc(r.bill.code)})</span><span>−${dfSym()}${Number(r.bill.disc).toFixed(2)}</span></div>` : ''}`).join('');
 const prevHTML = () => { const L = getRounds(); return L.length ? `<div class="billbox"><b>${p2('prev')}</b>${roundsHTML(L)}</div>` : ''; };
 const payOptsHTML = () => `<div style="margin-top:14px"><b>${p2('how')}</b><div class="opts">${[R.upi_id ? 'upi' : '', 'counter'].filter(Boolean).map(m => `<button type="button" class="${payMethod === m ? 'on' : ''}" data-paym="${m}">${m === 'upi' ? '📱' : '💵'} ${p2(m)}</button>`).join('')}</div></div>`;
 
@@ -870,24 +871,24 @@ let coupon = null;
 const lines = () => Object.entries(cart).map(([id, q]) => { const m = byId(id); return m && { m, q }; }).filter(Boolean);
 const subtotal = () => lines().reduce((s, l) => s + l.q * +l.m.price, 0);
 function countTo(el, to){
-  if (!el) return; if (calm) { el.textContent = '₹' + to.toFixed(2); return; }
-  const t0 = performance.now(), D = 520; (function f(n){ const u = Math.min(1, (n - t0) / D), e = 1 - Math.pow(1 - u, 3); el.textContent = '₹' + (to * e).toFixed(2); if (u < 1) requestAnimationFrame(f); })(t0);
+  if (!el) return; if (calm) { el.textContent = dfSym() + to.toFixed(2); return; }
+  const t0 = performance.now(), D = 520; (function f(n){ const u = Math.min(1, (n - t0) / D), e = 1 - Math.pow(1 - u, 3); el.textContent = dfSym() + (to * e).toFixed(2); if (u < 1) requestAnimationFrame(f); })(t0);
 }
 function cartHTML(){
   const L = lines(), sub = subtotal();
   if (!L.length && getRounds().length) return `<h2>${esc(t('yourOrder'))}</h2>${prevHTML()}${orderId ? `<button class="btn plain" data-viewst="1" style="margin-top:14px">${p2('view')}</button>` : ''}<button class="btn plain ghost" data-close="1" style="margin-top:8px">${esc(t('back'))}</button>`;
   if (!L.length) return `<div class="cempty"><div class="plate">🍽️</div><h2>${esc(t('c_empty'))}</h2><p>${esc(t('c_emptyD'))}</p><button class="btn plain" data-close="1">${esc(t('back'))}</button></div>`;
   const th = m => m.image_url ? `<img src="${esc(m.image_url)}" alt="">` : `<span>${esc((m.name || '?').trim().charAt(0).toUpperCase())}</span>`;
-  const rows = L.map(({ m, q }, i) => `<div class="cl" data-row="${m.id}" style="--i:${i}"><div class="cth">${th(m)}</div><div class="cn"><b>${esc(m.name)}</b><small>₹${esc(m.price)} each</small></div>
+  const rows = L.map(({ m, q }, i) => `<div class="cl" data-row="${m.id}" style="--i:${i}"><div class="cth">${th(m)}</div><div class="cn"><b>${esc(m.name)}</b><small>${dfSym()}${esc(m.price)} each</small></div>
     <button class="rm" data-crm="${m.id}" aria-label="${esc(t('c_remove'))}">✕</button>
-    <div class="qty"><button data-cdec="${m.id}" aria-label="−">−</button><span>${q}</span><button data-cinc="${m.id}" aria-label="+">+</button></div><div class="cp">₹${(q * m.price).toFixed(2)}</div></div>`).join('');
+    <div class="qty"><button data-cdec="${m.id}" aria-label="−">−</button><span>${q}</span><button data-cinc="${m.id}" aria-label="+">+</button></div><div class="cp">${dfSym()}${(q * m.price).toFixed(2)}</div></div>`).join('');
   return `<div class="shh"><h2>${esc(t('yourOrder'))} · ${g(mode)}</h2><button class="lnk" data-clear="1">${esc(t('c_clear'))}</button></div>${prevHTML()}${rows}
     <button class="btn plain ghost" data-more="1" style="margin-top:12px">${esc(t('c_more'))}</button>
     <textarea id="note" rows="2" maxlength="300" placeholder="${esc(t('note'))}">${esc(cnote)}</textarea>
     <div class="cprow"><input id="cp" placeholder="${esc(t('coupon'))}" maxlength="20" autocapitalize="characters" autocomplete="off"><button type="button" class="btn plain ghost" id="cpApply">${esc(t('apply'))}</button></div><div class="msg" id="cpmsg"></div>
-    <div class="billbox"><div class="br"><span>${esc(t('c_sub'))}</span><span>₹${sub.toFixed(2)}</span></div>
+    <div class="billbox"><div class="br"><span>${esc(t('c_sub'))}</span><span>${dfSym()}${sub.toFixed(2)}</span></div>
     <div class="br" id="discRow" style="display:none;color:var(--ok)"><span>${esc(t('discount'))} (<span id="dcode"></span>)</span><span id="dval"></span></div>
-    <div class="tot"><span>${esc(t('total'))}</span><span id="totv">₹${sub.toFixed(2)}</span></div></div>
+    <div class="tot"><span>${esc(t('total'))}</span><span id="totv">${dfSym()}${sub.toFixed(2)}</span></div></div>
     ${payOptsHTML()}
     <button class="btn plain" id="place" style="margin-top:16px" ${payMethod ? '' : 'disabled'}>${p2(payMethod ? 'go' : 'pick')}</button>
     <button class="btn plain ghost" data-close="1" style="margin-top:8px">${esc(t('back'))}</button><div class="msg err" id="cerr"></div>`;
@@ -896,15 +897,15 @@ let cnote = '';
 function paintCart(first){
   const n = $('note'); if (n) cnote = n.value;
   $('sheetIn').innerHTML = cartHTML(); const sub = subtotal(); if (first) countTo($('totv'), sub);
-  if (!first && coupon && $('discRow')) { $('cp').value = coupon.code; $('dcode').textContent = coupon.code; $('dval').textContent = '−₹' + coupon.discount.toFixed(2); $('discRow').style.display = 'flex'; $('totv').textContent = '₹' + Math.max(0, sub - coupon.discount).toFixed(2); }
+  if (!first && coupon && $('discRow')) { $('cp').value = coupon.code; $('dcode').textContent = coupon.code; $('dval').textContent = ('−' + dfSym()) + coupon.discount.toFixed(2); $('discRow').style.display = 'flex'; $('totv').textContent = dfSym() + Math.max(0, sub - coupon.discount).toFixed(2); }
   const ap = $('cpApply'); if (!ap) return;
   ap.onclick = async () => {
     const code = $('cp').value.trim(); if (!code) return; ap.disabled = true;
     const { data, error } = await (window.Loyalty ? Loyalty.validateCoupon(R.id, code, sub, Object.entries(cart).map(([item_id, qty]) => ({ item_id, qty }))) : dfClient.rpc('validate_coupon', { p_restaurant: R.id, p_code: code, p_subtotal: sub }));
     ap.disabled = false;
-    if (error || !data || !data.ok) { coupon = null; $('discRow').style.display = 'none'; $('totv').textContent = '₹' + sub.toFixed(2); $('cpmsg').textContent = error ? t('cpNA') : data.message; $('cpmsg').className = 'msg err'; return; }
+    if (error || !data || !data.ok) { coupon = null; $('discRow').style.display = 'none'; $('totv').textContent = dfSym() + sub.toFixed(2); $('cpmsg').textContent = error ? t('cpNA') : data.message; $('cpmsg').className = 'msg err'; return; }
     coupon = { code: code.toUpperCase(), discount: +data.discount };
-    $('dcode').textContent = coupon.code; $('dval').textContent = '−₹' + coupon.discount.toFixed(2); $('discRow').style.display = 'flex';
+    $('dcode').textContent = coupon.code; $('dval').textContent = ('−' + dfSym()) + coupon.discount.toFixed(2); $('discRow').style.display = 'flex';
     countTo($('totv'), Math.max(0, sub - coupon.discount)); $('cpmsg').textContent = t('cpOk'); $('cpmsg').className = 'msg';
   };
 }
@@ -959,7 +960,7 @@ async function track(){
     const live = rounds.filter(r => !isCancelled(r.id));
     const grand = live.reduce((x, r) => x + roundTotal(r), 0), due = live.filter(r => !isPaid(r.id)).reduce((x, r) => x + roundTotal(r), 0);
     billData = live.length ? { id: live[0].id, rounds: live.map(r => ({ ...r.bill, mode: r.mode, total: roundTotal(r), paid: isPaid(r.id) })), total: grand, due } : null;
-    const billH = rounds.length ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${roundsHTML(rounds)}<div class="tot" style="border-top:1px dashed var(--line);padding-top:8px"><span>${p2('grand')}</span><span>₹${grand.toFixed(2)}</span></div>${due ? `<div class="br"><span>${p2('due')}</span><span>₹${due.toFixed(2)}</span></div>` : ''}${billData ? `<button class="btn plain" data-pdf="1" style="margin-top:12px">⬇ Download bill (PDF)</button>` : ''}${!due ? `<button class="btn plain ghost" data-closebill="1" style="margin-top:8px">${p2('close')}</button>` : ''}</div>` : '';
+    const billH = rounds.length ? `<div class="card billbox"><b>${esc(t('c_bill'))}</b>${roundsHTML(rounds)}<div class="tot" style="border-top:1px dashed var(--line);padding-top:8px"><span>${p2('grand')}</span><span>${dfSym()}${grand.toFixed(2)}</span></div>${due ? `<div class="br"><span>${p2('due')}</span><span>${dfSym()}${due.toFixed(2)}</span></div>` : ''}${billData ? `<button class="btn plain" data-pdf="1" style="margin-top:12px">⬇ Download bill (PDF)</button>` : ''}${!due ? `<button class="btn plain ghost" data-closebill="1" style="margin-top:8px">${p2('close')}</button>` : ''}</div>` : '';
     const cancelH = waiting ? `<button class="btn plain ghost" data-cancel="1" style="margin-top:12px;color:var(--err);border-color:var(--err)">${esc(t('c_cancel'))}</button><div class="msg err" id="xmsg"></div>` : '';
     const upi = o.payment_status !== 'paid' && method === 'upi' && R.upi_id && o.status !== 'cancelled'
       ? `<a class="btn plain" style="margin-top:12px" href="${esc('upi://pay?pa=' + encodeURIComponent(R.upi_id) + '&pn=' + encodeURIComponent(R.name) + '&am=' + Number(o.total).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Order ' + (T ? 'Table ' + T.label : '')))}">${esc(t('payWith', { a: Number(o.total).toFixed(2) }))}</a><div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">${esc(t('afterPay'))}</div>` : '';
@@ -969,7 +970,7 @@ async function track(){
       <div class="hero">${o.status === 'cancelled' ? '' : waiting ? '<div style="font-size:56px">⏳</div>' : fin ? '<div class="done">✓</div>' : '<div class="scene"><div class="cube"><i>🍳</i><i>🍽️</i><i>🥘</i><i>🫓</i><i>🍛</i><i>☕</i></div></div>'}
         <h2>${h[0]}</h2><p>${h[1]}</p>${waiting ? `<h2>#${esc(String(orderId).slice(0, 8))}</h2>` : ''}</div>
       ${o.status === 'cancelled' || waiting ? '' : `<div class="steps">${STEPS.map((s,i) => `<div class="st ${i<=idx?'on':''} ${i===idx?'cur':''}"><i>${i<idx?'✓':s[2]}</i>${esc(t('s_' + s[0]))}</div>`).join('')}</div>`}
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 20px var(--display)">₹${Number(o.total).toFixed(2)}</b><span style="color:${o.payment_status === 'paid' ? 'var(--ok)' : 'var(--muted)'};font-size:14px">${o.payment_status === 'paid' ? '✅ ' + t('paid') : p2('wait')}</span></div>${upi}</div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 20px var(--display)">${dfSym()}${Number(o.total).toFixed(2)}</b><span style="color:${o.payment_status === 'paid' ? 'var(--ok)' : 'var(--muted)'};font-size:14px">${o.payment_status === 'paid' ? '✅ ' + t('paid') : p2('wait')}</span></div>${upi}</div>
       <div class="card"><b>${esc(t('need'))}</b><div class="help">
         <button data-call="water">💧 ${esc(t('water'))}</button><button data-call="napkin">🧻 ${esc(t('napkins'))}</button><button data-call="assistance">🙋 ${esc(t('waiter'))}</button><button data-call="bill">🧾 ${esc(t('bill'))}</button></div>
         <div class="msg" id="cmsg"></div></div>

@@ -7,7 +7,14 @@
 .r.off{opacity:.7}.r h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .meta{color:var(--muted);font-size:13px;margin:4px 0 10px}.tag{font-size:12px;border-radius:99px;padding:1px 9px;background:#DDF0D9;color:var(--ok)}
 .tag.u{background:#DCE8FF;color:#0F43AE}.tag.p{background:#F5E7A8;color:#7a5600}
-.filt{display:flex;gap:8px;margin-top:16px;overflow-x:auto}</style>
+.filt{display:flex;gap:8px;margin-top:16px;overflow-x:auto}
+.tabs{display:flex;gap:8px;margin-top:16px}.tabs button{flex:1}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}.pc h3{margin-bottom:8px}
+.chk2{display:flex;gap:8px;align-items:center;margin-top:8px}.chk2 input{width:auto}.chk2 label{margin:0}
+.tmr{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}.tmr:last-child{border-bottom:0}
+.tmr .ph{width:64px;height:88px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+.tmr .f{flex:1;min-width:0}.tmr .f .row{margin-top:6px}.tmr .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sec{font-size:13px;color:var(--muted);margin:18px 0 0}</style>
 
 
 
@@ -37,6 +44,8 @@
 </head><body class="df-app">
 <div class="top"><a class="logo" href="super-admin.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em> <small style="font-size:12px;color:var(--muted)">Super Admin</small></a><button class="outb" id="out" type="button" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
 <div class="wrap">
+  <div class="tabs"><button class="btn sm ghost on" data-tab="rest">Restaurants</button><button class="btn sm ghost" data-tab="set">⚙ Settings</button></div>
+  <div id="viewRest">
   <div class="grid">
     <div class="stat"><b id="s1">–</b><span>Restaurants</span></div>
     <div class="stat"><b id="s2">–</b><span>Live now</span></div>
@@ -51,14 +60,42 @@
     <button class="btn sm ghost" data-f="ended">Expired / Suspended</button>
   </div>
   <div id="list"></div>
+  </div>
+
+  <div id="viewSet" hidden>
+    <p class="sec">PLANS · shown on the pricing section of the website and in the plan dropdown</p>
+    <div id="planList"></div>
+    <div class="pc">
+      <h3>Add a new plan</h3>
+      <div class="row"><div><label>Plan ID (no spaces, e.g. 6months)</label><input id="npId" maxlength="30" autocapitalize="none"></div><div><label>Name</label><input id="npName" maxlength="40" placeholder="6 Months"></div></div>
+      <div class="row" style="margin-top:8px"><div><label>Price ($)</label><input id="npPrice" type="number" min="0" step="1" inputmode="decimal"></div><div><label>Duration (days)</label><input id="npDays" type="number" min="1" step="1" inputmode="numeric" placeholder="180"></div><div><label>Max tables (empty = unlimited)</label><input id="npTables" type="number" min="1" step="1" inputmode="numeric"></div></div>
+      <div class="chk2"><input type="checkbox" id="npDom"><label for="npDom">Allows custom domain</label></div>
+      <button class="btn sm" id="npAdd" style="margin-top:12px">Add plan</button><div class="msg" id="npMsg"></div>
+    </div>
+
+    <p class="sec">TEAM · shown in "Our Team" on the website</p>
+    <div class="pc" id="teamBox"><div id="teamList"></div><div class="msg" id="tmMsg"></div></div>
+    <div class="pc">
+      <h3>Add team member</h3>
+      <div class="row"><div><label>Name</label><input id="ntName" maxlength="60"></div><div><label>Role (e.g. Owner, Developer)</label><input id="ntRole" maxlength="40"></div></div>
+      <label style="margin-top:8px">Photo (portrait works best)</label>
+      <div class="row" style="align-items:center"><input id="ntPhoto" type="url" placeholder="paste image link or upload →"><button type="button" class="btn sm ghost" id="ntUp" style="flex:none;min-width:0">📷 Upload</button><input type="file" id="ntFile" accept="image/*" hidden></div>
+      <button class="btn sm" id="ntAdd" style="margin-top:12px">Add member</button><div class="msg" id="ntMsg"></div>
+    </div>
+  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/upload.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const rs = n => '$' + Math.round(n).toLocaleString('en-US');           // plan prices / subscription value
+let curMap = {};                                                        // restaurant id -> currency code
+const symOf = code => (DF_CURRENCIES.find(c => c[0] === code) || DF_CURRENCIES[0]);
+const sales = r => { const c = symOf(curMap[r.id]); return c[1] + Math.round(r.revenue || 0).toLocaleString(c[3]); };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const daysLeft = r => r.paid_until ? Math.round((Date.parse(r.paid_until + 'T00:00:00Z') - Date.parse(today() + 'T00:00:00Z')) / 864e5) : null;
@@ -71,7 +108,8 @@ $('out').onclick = async () => { await dfClient.auth.signOut(); location.href = 
 async function load(){
   const [o, p] = await Promise.all([dfClient.rpc('admin_overview'), dfClient.from('plans').select('*').order('price_inr')]);
   if (o.error) { $('list').innerHTML = `<p class="msg err">${esc(o.error.message)}</p>`; return; }
-  rows = o.data || []; plans = p.data || []; render();
+  rows = o.data || []; plans = p.data || []; render(); renderPlans();
+  dfClient.from('restaurants').select('id,currency').then(({ data }) => { if (data) { curMap = {}; data.forEach(x => curMap[x.id] = x.currency); render(); } });
 }
 function render(){
   const price = id => (plans.find(x => x.id === id) || {}).price_inr || 0;
@@ -84,9 +122,9 @@ function render(){
   const tagText = (r, s, label) => { const d = daysLeft(r); if (s === 'live' && d !== null) return (r.plan_id === 'demo' ? 'Demo' : 'Live') + ' · ' + d + 'd left'; if (s === 'expired' && r.plan_id === 'demo') return 'Demo ended'; return label[s][0]; };
   $('list').innerHTML = show.map(r => { const s = state(r); return `<div class="r ${s === 'live' ? '' : 'off'}">
     <h3><span>${esc(r.name)}</span><span class="tag ${label[s][1]}">${esc(tagText(r, s, label))}</span></h3>
-    <div class="meta">/${esc(r.slug)} · ${r.orders_count} orders · ${rs(r.revenue)} sales · ${r.staff_count} staff · joined ${new Date(r.created_at).toLocaleDateString('en-IN')}${r.last_order ? ' · last order ' + new Date(r.last_order).toLocaleDateString('en-IN') : ''}</div>
+    <div class="meta">/${esc(r.slug)} · ${r.orders_count} orders · ${sales(r)} sales · ${r.staff_count} staff · joined ${new Date(r.created_at).toLocaleDateString('en-IN')}${r.last_order ? ' · last order ' + new Date(r.last_order).toLocaleDateString('en-IN') : ''}</div>
     <div class="row">
-      <div><label>Plan</label><select data-plan="${r.id}">${plans.map(x => `<option value="${x.id}" ${x.id === r.plan_id ? 'selected' : ''}>${esc(x.name)} – ₹${x.price_inr}${x.max_tables ? ' · ' + x.max_tables + ' tables' : ''}</option>`).join('')}</select></div>
+      <div><label>Plan</label><select data-plan="${r.id}">${plans.map(x => `<option value="${x.id}" ${x.id === r.plan_id ? 'selected' : ''}>${esc(x.name)} – $${x.price_inr}${x.max_tables ? ' · ' + x.max_tables + ' tables' : ''}</option>`).join('')}</select></div>
       <div><label>Paid until</label><input type="date" data-until="${r.id}" value="${esc(r.paid_until || '')}"></div>
     </div>
     <div class="row" style="margin-top:10px"><div><label>Custom domain (Premium)</label><input data-dom="${r.id}" value="${esc(r.custom_domain || '')}" placeholder="menu.example.com" ${(plans.find(x => x.id === r.plan_id) || {}).custom_domain ? '' : 'disabled'}></div></div>
@@ -127,6 +165,103 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const id = e.target.dataset.plan; if (!id) return;
   document.querySelector(`[data-dom="${id}"]`).disabled = !(plans.find(x => x.id === e.target.value) || {}).custom_domain;
+});
+
+/* ================= Settings: plans + team ================= */
+const num = v => v === '' || v == null ? null : +v;
+const pmsg = (el, m, c) => { el.textContent = m; el.className = 'msg ' + (c || ''); };
+const sqlHint = e => /relation|does not exist|policy|permission|schema/i.test(e.message || '') ? ' — run supabase-currency-team-plans.sql in Supabase first.' : '';
+function renderPlans(){
+  $('planList').innerHTML = plans.map(p => `<div class="pc" data-pc="${esc(p.id)}">
+    <h3><span>${esc(p.name)}</span><span class="tag u">${esc(p.id)}</span></h3>
+    <div class="row"><div><label>Name</label><input data-f="name" value="${esc(p.name)}" maxlength="40"></div><div><label>Price ($)</label><input data-f="price_inr" type="number" min="0" step="1" inputmode="decimal" value="${esc(p.price_inr)}"></div></div>
+    <div class="row" style="margin-top:8px"><div><label>Duration (days)</label><input data-f="duration_days" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.duration_days ?? '')}"></div><div><label>Max tables (empty = unlimited)</label><input data-f="max_tables" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.max_tables ?? '')}"></div></div>
+    <div class="chk2"><input type="checkbox" data-f="custom_domain" id="cd-${esc(p.id)}" ${p.custom_domain ? 'checked' : ''}><label for="cd-${esc(p.id)}">Allows custom domain</label></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-psave="${esc(p.id)}">Save plan</button>${p.id === 'demo' ? '' : `<button class="btn sm danger" data-pdel="${esc(p.id)}">Delete</button>`}</div>
+    <div class="msg" data-pm="${esc(p.id)}"></div></div>`).join('') || '<p style="color:var(--muted)">No plans found.</p>';
+}
+const planPayload = box => { const g = f => box.querySelector(`[data-f="${f}"]`);
+  return { name: g('name').value.trim(), price_inr: +g('price_inr').value || 0, duration_days: num(g('duration_days').value), max_tables: num(g('max_tables').value), custom_domain: g('custom_domain').checked }; };
+$('npAdd').onclick = async () => {
+  const id = $('npId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''), name = $('npName').value.trim(), m = $('npMsg');
+  if (!id || !name) return pmsg(m, 'Plan ID and name are required.', 'err');
+  if (plans.some(p => p.id === id)) return pmsg(m, 'This plan ID already exists.', 'err');
+  const { error } = await dfClient.from('plans').insert({ id, name, price_inr: +$('npPrice').value || 0, duration_days: num($('npDays').value), max_tables: num($('npTables').value), custom_domain: $('npDom').checked });
+  if (error) return pmsg(m, error.message + sqlHint(error), 'err');
+  ['npId', 'npName', 'npPrice', 'npDays', 'npTables'].forEach(i => $(i).value = ''); $('npDom').checked = false; pmsg(m, '✓ Plan added', 'ok'); load();
+};
+
+let team = [];
+async function loadTeam(){
+  const { data, error } = await dfClient.from('team_members').select('*').order('sort_order').order('created_at');
+  if (error) { $('teamList').innerHTML = ''; return pmsg($('tmMsg'), error.message + sqlHint(error), 'err'); }
+  team = data || []; renderTeam();
+}
+function renderTeam(){
+  $('teamList').innerHTML = team.map((m, i) => `<div class="tmr" data-tm="${m.id}">
+    ${m.photo_url ? `<img class="ph" src="${esc(m.photo_url)}" alt="">` : `<div class="ph">${esc((m.name || '?').charAt(0).toUpperCase())}</div>`}
+    <div class="f">
+      <div class="row"><div><label>Name</label><input data-f="name" value="${esc(m.name)}" maxlength="60"></div><div><label>Role</label><input data-f="role" value="${esc(m.role || '')}" maxlength="40"></div></div>
+      <label style="margin-top:6px">Photo link</label><input data-f="photo_url" type="url" value="${esc(m.photo_url || '')}" placeholder="https://…">
+      <div class="acts">
+        <button class="btn sm ghost" data-tup="${m.id}">📷 Change photo</button>
+        <button class="btn sm ghost" data-tmv="${m.id}:-1" ${i === 0 ? 'disabled' : ''}>▲</button><button class="btn sm ghost" data-tmv="${m.id}:1" ${i === team.length - 1 ? 'disabled' : ''}>▼</button>
+        <button class="btn sm" data-tsave="${m.id}">Save</button><button class="btn sm danger" data-tdel="${m.id}">Delete</button>
+      </div></div></div>`).join('') || '<p style="color:var(--muted)">No team members yet. The website shows its built-in team until you add one here.</p>';
+}
+function pickPhoto(cb){
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  f.onchange = async () => { if (!f.files[0]) return; try { cb(await dfUpload(f.files[0], 'team')); } catch (e) { pmsg($('tmMsg'), (e.message || 'Upload failed') + sqlHint(e), 'err'); } };
+  f.click();
+}
+$('ntUp').onclick = () => { $('ntUp').disabled = true; pmsg($('ntMsg'), ''); const f = $('ntFile'); f.onchange = async () => {
+  if (!f.files[0]) { $('ntUp').disabled = false; return; }
+  try { pmsg($('ntMsg'), 'Uploading…'); $('ntPhoto').value = await dfUpload(f.files[0], 'team'); pmsg($('ntMsg'), '✓ Photo uploaded', 'ok'); }
+  catch (e) { pmsg($('ntMsg'), (e.message || 'Upload failed') + sqlHint(e), 'err'); }
+  $('ntUp').disabled = false; f.value = ''; }; f.click(); };
+$('ntAdd').onclick = async () => {
+  const name = $('ntName').value.trim(), m = $('ntMsg'); if (!name) return pmsg(m, 'Name is required.', 'err');
+  const { error } = await dfClient.from('team_members').insert({ name, role: $('ntRole').value.trim() || null, photo_url: $('ntPhoto').value.trim() || null, sort_order: team.length ? Math.max(...team.map(t => t.sort_order || 0)) + 1 : 0 });
+  if (error) return pmsg(m, error.message + sqlHint(error), 'err');
+  ['ntName', 'ntRole', 'ntPhoto'].forEach(i => $(i).value = ''); pmsg(m, '✓ Member added', 'ok'); loadTeam();
+};
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('viewRest').hidden = b.dataset.tab !== 'rest'; $('viewSet').hidden = b.dataset.tab !== 'set';
+    if (b.dataset.tab === 'set') loadTeam();
+  }
+  if (b.dataset.psave) {
+    const id = b.dataset.psave, box = document.querySelector(`[data-pc="${id}"]`), m = document.querySelector(`[data-pm="${id}"]`), v = planPayload(box);
+    if (!v.name) return pmsg(m, 'Name is required.', 'err');
+    const { data, error } = await dfClient.from('plans').update(v).eq('id', id).select('id');
+    if (error) return pmsg(m, error.message + sqlHint(error), 'err');
+    if (!data || !data.length) return pmsg(m, 'Not saved: no permission. Run supabase-currency-team-plans.sql first.', 'err');
+    pmsg(m, '✓ Saved', 'ok'); await load(); const mm = document.querySelector(`[data-pm="${id}"]`); if (mm) pmsg(mm, '✓ Saved', 'ok');
+  }
+  if (b.dataset.pdel) {
+    const id = b.dataset.pdel, used = rows.filter(r => r.plan_id === id).length;
+    if (used) return alert(used + ' restaurant(s) are on this plan. Move them to another plan first.');
+    if (!confirm('Delete plan "' + planOf(id).name + '"?')) return;
+    const { error } = await dfClient.from('plans').delete().eq('id', id);
+    if (error) return alert(error.message); load();
+  }
+  if (b.dataset.tsave) {
+    const id = b.dataset.tsave, box = document.querySelector(`[data-tm="${id}"]`), g = f => box.querySelector(`[data-f="${f}"]`).value.trim();
+    if (!g('name')) return pmsg($('tmMsg'), 'Name is required.', 'err');
+    const { error } = await dfClient.from('team_members').update({ name: g('name'), role: g('role') || null, photo_url: g('photo_url') || null }).eq('id', id);
+    if (error) return pmsg($('tmMsg'), error.message, 'err'); pmsg($('tmMsg'), '✓ Saved', 'ok'); loadTeam();
+  }
+  if (b.dataset.tup) { const id = b.dataset.tup, box = document.querySelector(`[data-tm="${id}"]`); pickPhoto(url => { box.querySelector('[data-f="photo_url"]').value = url; const im = box.querySelector('.ph'); if (im.tagName === 'IMG') im.src = url; pmsg($('tmMsg'), 'Photo uploaded. Press Save to keep it.', 'ok'); }); }
+  if (b.dataset.tdel && confirm('Remove this team member?')) { const { error } = await dfClient.from('team_members').delete().eq('id', b.dataset.tdel); if (error) return pmsg($('tmMsg'), error.message, 'err'); loadTeam(); }
+  if (b.dataset.tmv) {
+    const [id, d] = b.dataset.tmv.split(':'), i = team.findIndex(x => x.id === id), j = i + +d; if (!team[j]) return;
+    [team[i], team[j]] = [team[j], team[i]];
+    const res = await Promise.all(team.map((x, k) => dfClient.from('team_members').update({ sort_order: k }).eq('id', x.id)));
+    const bad = res.find(r => r.error); if (bad) return pmsg($('tmMsg'), bad.error.message, 'err'); loadTeam();
+  }
 });
 (async () => {
   const { data: { session } } = await dfClient.auth.getSession();

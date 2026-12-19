@@ -71,12 +71,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, days = 7;
 const tr = (k, v) => window.t(k, v);
 document.querySelectorAll('.rng [data-d]').forEach(b => { if (b.dataset.d !== '1') b.textContent = tr('n_days', { n: b.dataset.d }); });
-const rupee = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const rupee = n => dfMoney(n);
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 
 async function load(){
@@ -86,7 +87,7 @@ async function load(){
   if (error) { $('rev').textContent = '!'; alert(error.message); return; }
   const o = data || [];
   const rev = o.reduce((s, x) => s + Number(x.total), 0);
-  $('rev').textContent = rupee(rev); $('cnt').textContent = o.length; $('avg').textContent = o.length ? rupee(rev / o.length) : '₹0';
+  $('rev').textContent = rupee(rev); $('cnt').textContent = o.length; $('avg').textContent = o.length ? rupee(rev / o.length) : dfMoney(0);
 
   const hours = Array(24).fill(0); o.forEach(x => hours[new Date(x.created_at).getHours()]++);
   const mx = Math.max(...hours);

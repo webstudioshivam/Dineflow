@@ -41,6 +41,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/upload.js"></script>
 <script>
@@ -83,6 +84,7 @@ async function init(){
   if (mem[0].role === 'waiter') { location.href = 'floor.html'; return; }
   if (mem[0].role === 'kitchen') { location.href = 'kitchen.html'; return; }
   const r = mem[0].restaurants;
+  await dfLoadCurrency(r.id);
   const dl = dfDaysLeft(r);
   const banner = dl === null ? '' : (r.plan_id === 'demo' || dl <= 7)
     ? `<div class="panel" style="border-color:var(--accent)"><b>${esc(r.plan_id === 'demo' ? t('demoDays', { n: dl }) : t('planDays', { n: dl, d: r.paid_until }))}</b><br><small style="color:var(--muted)">${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</small></div>` : '';
@@ -99,9 +101,9 @@ async function init(){
     <div class="panel">${esc(t('publicPage'))}: <code>caffcrew.in/${esc(r.slug)}</code></div>
     <div class="grid">
       <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M5 8h14l-1 13H6zM9 9V6a3 3 0 0 1 6 0v3"/>')}</i><div><b>0</b><span>${esc(t('ordersToday'))}</span></div></a>
-      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>')}</i><div><b>₹0</b><span>${esc(t('revenueToday'))}</span></div></a>
+      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>')}</i><div><b>${dfMoney(0)}</b><span>${esc(t('revenueToday'))}</span></div></a>
       <a class="stat" href="kitchen.html"><i class="ic">${dfSvg('<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2"/>')}</i><div><b>0</b><span>${esc(t('pendingNow'))}</span></div></a>
-      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 7h16v13H3zM3 7l12-4v4M15 13h4"/>')}</i><div><b>₹0</b><span>${esc(t('avgOrder'))}</span></div></a>
+      <a class="stat" href="admin-analytics.html"><i class="ic">${dfSvg('<path d="M3 7h16v13H3zM3 7l12-4v4M15 13h4"/>')}</i><div><b>${dfMoney(0)}</b><span>${esc(t('avgOrder'))}</span></div></a>
       <a class="stat" href="admin-tables.html"><i class="ic">${dfSvg('<path d="M3 9h18M6 9v11M18 9v11M9 5h6"/>')}</i><div><b>0</b><span>${esc(t('tablesN'))}</span></div></a>
       <a class="stat" href="admin-menu.html"><i class="ic">${dfSvg('<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>')}</i><div><b>0</b><span>${esc(t('menuItems'))}</span></div></a>
     </div>
@@ -116,7 +118,7 @@ async function init(){
       </div></div>`;
   renderNav('dashboard.html', mem[0].role);
   dfClient.rpc('is_platform_admin').then(({ data }) => { if (data) $('nav').insertAdjacentHTML('beforeend', '<a href="super-admin.html">' + esc(t('nav_super')) + '</a>'); });
-  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const money = n => dfMoney(n);
   const ST = { pending: t('st_pending'), preparing: t('st_preparing'), ready: t('st_ready'), served: t('st_served'), cancelled: t('st_cancelled') };
   const ago = ts => { const m = Math.floor((Date.now() - new Date(ts)) / 60000); return m < 1 ? t('justNow') : m < 60 ? t('minAgo', { n: m }) : t('hAgo', { n: Math.floor(m / 60) }); };
   // Editable hero. Saved in the database if hero columns exist, otherwise on this device only.
@@ -162,7 +164,7 @@ async function init(){
       dfClient.from('orders').select('id,status,total,payment_status,table_id,created_at').eq('restaurant_id', r.id).order('created_at', { ascending: false }).limit(8)
     ]);
     const lab = {}; (tb.data || []).forEach(x => lab[x.id] = x.label); st[4].textContent = (tb.data || []).length;
-    if (td.data) { const sum = td.data.reduce((a, x) => a + Number(x.total), 0); st[0].textContent = td.data.length; st[1].textContent = money(sum); st[3].textContent = td.data.length ? money(sum / td.data.length) : '₹0'; }
+    if (td.data) { const sum = td.data.reduce((a, x) => a + Number(x.total), 0); st[0].textContent = td.data.length; st[1].textContent = money(sum); st[3].textContent = td.data.length ? money(sum / td.data.length) : dfMoney(0); }
     st[2].textContent = pd.count || 0;
     const SI = { pending: '<path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/>', preparing: '<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM9 4v3M15 4v3"/>', ready: '<path d="M6 17v-6a6 6 0 0 1 12 0v6M4 17h16M10 21h4"/>', served: '<path d="m4 12 5 5L20 6"/>', cancelled: '<path d="M6 6l12 12M18 6 6 18"/>' };
     $('feed').innerHTML = (fd.data || []).map(o => `<div class="item"><i class="ic">${dfSvg('<path d="M6 3v18M3 3v5a3 3 0 0 0 6 0V3M18 21V3c-4 2-4 10 0 11"/>')}</i><div class="info"><b>${lab[o.table_id] ? esc(t('table', { l: lab[o.table_id] })) : esc(t('noTableLbl'))} · ${money(o.total)}</b><small>${ago(o.created_at)}${o.payment_status === 'paid' ? ' · ' + esc(t('paid')) : ''}</small></div><span class="badge ${esc(o.status)}">${SI[o.status] ? dfSvg(SI[o.status]) : ''}${esc(ST[o.status] || o.status)}</span></div>`).join('') || '<p style="color:var(--muted);font-size:14px">' + esc(t('noOrders')) + '</p>';

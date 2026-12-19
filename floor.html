@@ -67,6 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, tables = {}, seen = null, sound = false, actx, onDuty = true, dutyOk = false;
@@ -91,7 +92,7 @@ $('duty').onclick = async () => {
   onDuty = want; paintDuty();
 };
 const pay = o => o.payment_status === 'paid' ? '<span class="tag">' + esc(t('paid')) + '</span>' : `<button class="btn sm" data-paid="${o.id}" data-method="cash">${esc(t('k_cash'))}</button><button class="btn sm ghost" data-paid="${o.id}" data-method="upi">${esc(t('k_upi'))}</button>`;
-const oCard = (o, serve) => `<div class="o"><div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ₹${Number(o.total).toFixed(0)}</span></div>
+const oCard = (o, serve) => `<div class="o"><div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ${dfMoney(o.total)}</span></div>
   ${o.status === 'pending' ? '<div class="note">💰 Payment lo, tabhi order kitchen mein jayega</div>' : ''}${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
   <ul>${(o.order_items || []).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}</li>`).join('')}</ul>
   <div class="acts">${serve ? `<button class="btn sm" data-id="${o.id}" data-to="served">${esc(t('k_markServed'))}</button>` : ''}${pay(o)}</div></div>`;

@@ -74,6 +74,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
+<script src="js/currency.js"></script>
 <script src="js/admin.js"></script>
 <script>
 let R, tables = {}, seen = null, sound = false, actx;
@@ -101,8 +102,8 @@ function card(o, fresh){
   const unpaid = o.status === 'pending' && o.payment_status !== 'paid';
   const next = { pending: ['preparing', t('k_start')], preparing: ['ready', t('k_markReady')], ready: ['served', t('k_markServed')] }[o.status];
   return `<div class="o ${fresh ? 'new' : ''}">
-    <div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ₹${Number(o.total).toFixed(0)}</span></div>
-    <ul>${mine(o).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${!STN && multi(o) ? ` <span class="stn">${esc(stn(i))}</span>` : ''}</li>`).join('')}</ul>${(o.order_items || []).length - mine(o).length ? `<div class="age">${t('k_more', { n: (o.order_items || []).length - mine(o).length })}</div>` : ''}${o.coupon_code ? `<div class="note">🏷 ${esc(o.coupon_code)} · −₹${Number(o.discount).toFixed(0)}</div>` : ''}
+    <div class="h"><b>${esc(label(o.table_id))}</b><span class="age"><span class="tm" data-ts="${o.created_at}"></span> · ${dfMoney(o.total)}</span></div>
+    <ul>${mine(o).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${!STN && multi(o) ? ` <span class="stn">${esc(stn(i))}</span>` : ''}</li>`).join('')}</ul>${(o.order_items || []).length - mine(o).length ? `<div class="age">${t('k_more', { n: (o.order_items || []).length - mine(o).length })}</div>` : ''}${o.coupon_code ? `<div class="note">🏷 ${esc(o.coupon_code)} · −${dfMoney(o.discount)}</div>` : ''}
     ${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
     <div class="acts">
       ${unpaid ? '' : `<button class="btn sm" data-id="${o.id}" data-to="${next[0]}">${next[1]}</button>`}
