@@ -37,13 +37,16 @@
 .dth.on{outline:3px solid #2e7d32}
 #dchars,#dthemes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 #cardsPrint{display:none}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
+.tcard{padding:10px!important}
+.tcard .tsvg{border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #0002;margin-bottom:6px}
 @media print{
  body.pc>*{display:none!important}
  body.pc>#cardsPrint{display:block!important}
+ #cardsPrint .pcard{display:flex;align-items:center;justify-content:center;overflow:hidden}
  #cardsPrint.m-a5 .pcard{width:148mm;height:210mm;break-after:page;page-break-after:always}
  body.pc>#cardsPrint.m-a6{display:grid!important;grid-template-columns:105mm 105mm;justify-content:center}
  #cardsPrint.m-a6 .pcard{width:105mm;height:148.5mm;break-inside:avoid;page-break-inside:avoid}
- .pcard{overflow:hidden}
 }
 </style>
 </head><body class="df-app">
@@ -64,16 +67,16 @@
   </div>
   <div class="panel noprint" id="designer">
     <h3 style="margin:0 0 4px">🎨 Table cards · Cafe x CaffCrew</h3>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Character QR card for every table. Print and place it on the table, or download as PNG for a print shop.</p>
-    <label>Cafe / restaurant name (shown on top)</label><input id="dcafe" maxlength="40" placeholder="Sky North Cafe">
-    <label>Bottom text</label><input id="dfoot" maxlength="40" value="Can I take order please?">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Every table gets a character card. Change the look here: all cards below, <b>Print all QR</b> and PNG download use it.</p>
+    <label>Cafe / restaurant name (shown in the top-right badge)</label><input id="dcafe" maxlength="40" placeholder="Sky North Cafe">
+    <label>Bottom text · line 1</label><input id="dfoot" maxlength="50" value="Can I Take your order, please!">
+    <label>Bottom text · line 2</label><input id="dfoot2" maxlength="50" value="Just scan me with google 📱">
     <label>Character</label><div id="dchars"></div>
     <label>Colour</label><div id="dthemes"></div>
-    <label>Print size</label><select id="dsize"><option value="a5">A5 · 1 card per page</option><option value="a6">A6 · 4 cards per A4 sheet</option></select>
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="dprint" style="flex:none">🖨 Print cards</button><button class="btn sm ghost" id="ddl" style="flex:none">⬇ Download all PNG</button></div>
-    <div id="cardsPrev" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px"></div>
+    <label>Print size (for Print all QR)</label><select id="dsize"><option value="a5">A5 · 1 card per page</option><option value="a6">A6 · 4 cards per A4 sheet</option></select>
+    <div class="row" style="margin-top:12px"><button class="btn sm ghost" id="ddl" style="flex:none">⬇ Download all PNG</button></div>
   </div>
-  <div class="qrgrid" id="grid"></div>
+  <div class="qrgrid tgrid" id="grid"></div>
 </div>
 
 <div id="cardsPrint"></div>
@@ -120,7 +123,8 @@ function render() {
   const addBtn = $('f').querySelector('button'); if (addBtn) addBtn.disabled = !!full;
   $('label').disabled = !!full;
   if (full && !$('msg').textContent) limMsg();
-  $('grid').innerHTML = tables.map(t => {
+  cardSvgs = tables.map((t, i) => cardSVG(t, i));
+  $('grid').innerHTML = tables.map((t, i) => {
     const head = editing === t.id
       ? `<div class="noprint" style="display:flex;gap:6px;justify-content:center;margin-bottom:6px">
            <input data-ed="${t.id}" value="${esc(t.label)}" maxlength="20" style="min-width:0;width:100%;padding:8px 10px;font-size:14px;text-align:center">
@@ -129,13 +133,13 @@ function render() {
            <button class="btn sm" data-save="${t.id}">${esc(tx('tb_save', 'Save'))}</button>
            <button class="btn sm ghost" data-cancel="1">${esc(tx('tb_cancel', 'Cancel'))}</button>
          </div>`
-      : `<h4>${esc(tr('table', { l: t.label }))}</h4>`;
+      : `<h4>${esc(tblName(t.label))}</h4>`;
     return `
-    <div class="qrcard">
+    <div class="qrcard tcard">
       ${head}
-      <div class="qrbox" id="qr-${t.id}"></div>
+      <div class="tsvg">${cardSvgs[i].replace('width="600" height="700"', 'style="width:100%;height:auto;display:block"')}</div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(tr(t.status === 'occupied' ? 'tb_occ' : 'tb_free'))}</div>
-      <div class="acts noprint" style="margin-bottom:6px"><a class="btn sm" style="text-decoration:none;display:inline-block;text-align:center" href="${urlFor(t)}" target="_blank">${esc(tr('tb_open'))}</a></div>
+      <div class="acts noprint" style="margin-bottom:6px"><a class="btn sm" style="text-decoration:none;display:inline-block;text-align:center" href="${urlFor(t)}" target="_blank">${esc(tr('tb_open'))}</a><button class="btn sm ghost" data-dl="${i}">⬇ PNG</button></div>
       <div class="acts noprint" style="margin-bottom:6px">
         <button class="btn sm ghost" data-edit="${t.id}">${esc(tr('m_edit'))}</button>
         <button class="btn sm ghost" data-st="${t.id}">${esc(tr(t.status === 'occupied' ? 'tb_markFree' : 'tb_markBusy'))}</button>
@@ -145,9 +149,9 @@ function render() {
       </div>
     </div>`;
   }).join('') || '<p style="color:var(--muted)">' + esc(tr('tb_none')) + '</p>';
-  tables.forEach(t => new QRCode($('qr-' + t.id), { text: urlFor(t), width: 130, height: 130 }));
+  $('cardsPrint').innerHTML = cardSvgs.map(s => `<div class="pcard">${s.replace('width="600" height="700"', 'style="width:100%;height:auto;display:block"')}</div>`).join('');
+  paintOptions();
   const ed = document.querySelector('[data-ed]'); if (ed) { ed.focus(); ed.select(); }
-  if (typeof buildCards === 'function') buildCards();
 }
 
 async function load() {
@@ -178,7 +182,7 @@ $('f').addEventListener('submit', async e => {
     }
   } finally { adding = false; }
 });
-$('print').onclick = () => window.print();
+$('print').onclick = () => printCards();
 
 /* ---- rename ---- */
 async function saveName(id) {
@@ -287,42 +291,51 @@ const qrCache = {};
 function qrData(url) {
   if (qrCache[url]) return qrCache[url];
   const d = document.createElement('div');
-  new QRCode(d, { text: url, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  new QRCode(d, { text: url, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M });
   const cv = d.querySelector('canvas'), im = d.querySelector('img');
   return qrCache[url] = cv ? cv.toDataURL('image/png') : (im ? im.src : '');
 }
-const fitFs = (txt, w, max, k = 0.6) => Math.max(14, Math.min(max, Math.floor(w / (Math.max(txt.length, 1) * k))));
+const fitFs = (txt, w, max, k = 0.6) => Math.max(11, Math.min(max, Math.floor(w / (Math.max(txt.length, 1) * k))));
+const tblName = l => { l = String(l).trim(); return /^table\b/i.test(l) ? l : 'Table ' + l; };
 
+/* Card layout (600 x 700): polaroid frame · pink picture panel with character + QR board ·
+   white "CAFE x CAFFCREW" badge top-right · two serif lines under the picture */
 function cardSVG(t, idx) {
   const th = THEMES[dTheme] || THEMES[0];
   const c = dChar === 'mix' ? CHARS[idx % CHARS.length] : (CHARS[+dChar] || CHARS[0]);
-  const cafe = ($('dcafe').value.trim() || R.name || 'Your Cafe'), foot = $('dfoot').value.trim() || 'Can I take order please?';
-  const top = `${cafe} x CaffCrew`, fsT = fitFs(top, 490, 42, 0.62), fsF = fitFs(foot, 500, 46, 0.58);
-  const tbl = ('TABLE ' + t.label).toUpperCase(), fsB = fitFs(tbl, 190, 26, 0.7);
+  const cafe = ($('dcafe').value.trim() || R.name || 'Your Cafe').toUpperCase();
+  const l1 = $('dfoot').value.trim(), l2 = $('dfoot2').value.trim();
+  const SERIF = "'Times New Roman',Times,'Liberation Serif',Georgia,serif";
+  // badge
+  const f1 = fitFs(cafe, 215, 20, 0.64), w1 = Math.max(88, Math.min(250, Math.round(cafe.length * f1 * 0.64 + 40))), w2 = 130;
+  const bw = Math.max(w1, w2), cx = Math.round(566 - 14 - bw / 2);
+  const tbl = tblName(t.label).toUpperCase(), fsB = fitFs(tbl, 150, 17, 0.68);
   const qr = qrData(urlFor(t));
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 860" width="600" height="860" font-family="'Trebuchet MS','Arial Black',Arial,sans-serif">
-<rect width="600" height="860" rx="34" fill="${th.bg}"/><rect x="10" y="10" width="580" height="840" rx="26" fill="none" stroke="${th.dark}" stroke-width="4"/>
-<circle cx="300" cy="430" r="272" fill="${th.circle}"/>
-<rect x="30" y="34" width="540" height="88" rx="44" fill="${th.dark}"/>
-<text x="300" y="${78 + fsT * 0.36}" text-anchor="middle" font-size="${fsT}" font-weight="900" fill="#fff">${esc(cafe)}<tspan fill="${th.acc}"> x </tspan><tspan fill="${th.acc}">CaffCrew</tspan></text>
-<rect x="300" y="290" width="270" height="350" rx="20" fill="#fff" stroke="${OUT}" stroke-width="5"/>
-<text x="435" y="324" text-anchor="middle" font-size="19" font-weight="900" fill="${th.dark}">SCAN ME TO ORDER</text>
-<image x="325" y="340" width="220" height="220" href="${qr}" xlink:href="${qr}"/>
-<rect x="325" y="580" width="220" height="44" rx="22" fill="${th.dark}"/>
-<text x="435" y="${602 + fsB * 0.36}" text-anchor="middle" font-size="${fsB}" font-weight="900" fill="#fff">${esc(tbl)}</text>
-<g transform="translate(0,160) scale(1.2)">${person(c)}</g>
-<rect x="30" y="722" width="540" height="100" rx="50" fill="${th.dark}"/>
-<text x="300" y="${768 + fsF * 0.1}" text-anchor="middle" font-size="${fsF}" font-weight="900" fill="#fff">${esc(foot)}</text>
-<text x="300" y="803" text-anchor="middle" font-size="16" font-weight="700" fill="${th.acc}">Scan the QR · Order from your table</text>
+  const fs1 = fitFs(l1, 530, 29, 0.5), fs2 = fitFs(l2, 530, 29, 0.5);
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 700" width="600" height="700" font-family="${SERIF}">
+<rect width="600" height="700" fill="#F1EFEA"/>
+<rect x="25" y="32" width="541" height="519" fill="${th.bg}"/>
+<circle cx="300" cy="294" r="206" fill="${th.circle}"/>
+<g transform="translate(90,50) scale(1.1)">${person(c)}</g>
+<rect x="356" y="262" width="200" height="236" rx="10" fill="#fff" stroke="${OUT}" stroke-width="3"/>
+<image x="372" y="276" width="168" height="168" href="${qr}" xlink:href="${qr}"/>
+<rect x="378" y="456" width="156" height="28" rx="14" fill="${th.dark}"/>
+<text x="456" y="${470 + fsB * 0.36}" text-anchor="middle" font-size="${fsB}" font-weight="700" fill="#fff" letter-spacing="1">${esc(tbl)}</text>
+<g transform="translate(90,50) scale(1.1)"><circle cx="250" cy="336" r="19" fill="${c.skin}" stroke="${OUT}" stroke-width="3"/></g>
+<rect x="${cx - w1 / 2}" y="40" width="${w1}" height="40" rx="20" fill="#fff"/>
+<rect x="${cx - 17}" y="72" width="34" height="28" fill="#fff"/>
+<rect x="${cx - w2 / 2}" y="90" width="${w2}" height="36" rx="18" fill="#fff"/>
+<text x="${cx}" y="${60 + f1 * 0.35}" text-anchor="middle" font-size="${f1}" fill="#111" letter-spacing="1">${esc(cafe)}</text>
+<text x="${cx}" y="96" text-anchor="middle" font-size="20" fill="#111">×</text>
+<text x="${cx}" y="115" text-anchor="middle" font-size="19" letter-spacing="1" fill="#111">CAFF<tspan fill="#0B4FC8">CREW</tspan></text>
+<path d="M1.5 0 V698.5 H600 M25 32 H566 V551" fill="none" stroke="#3a3030" stroke-width="3"/>
+<text x="300" y="598" text-anchor="middle" font-size="${fs1}" fill="#111">${esc(l1)}</text>
+<text x="300" y="648" text-anchor="middle" font-size="${fs2}" fill="#111">${esc(l2)}</text>
 </svg>`;
 }
 
 let cardSvgs = [];
-function buildCards() {
-  if (!$('cardsPrev')) return;
-  cardSvgs = tables.map((t, i) => cardSVG(t, i));
-  $('cardsPrev').innerHTML = cardSvgs.map((s, i) => `<div style="text-align:center"><div style="border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0002">${s.replace('width="600" height="860"', 'style="width:100%;height:auto;display:block"')}</div><button class="btn sm ghost" style="margin-top:6px" data-dl="${i}">⬇ PNG</button></div>`).join('') || '<p style="color:var(--muted)">Add a table first.</p>';
-  $('cardsPrint').innerHTML = cardSvgs.map(s => `<div class="pcard">${s.replace('width="600" height="860"', 'style="width:100%;height:100%"')}</div>`).join('');
+function paintOptions() {
   $('dchars').innerHTML = ['mix', ...CHARS.keys()].map(k => {
     const c = k === 'mix' ? null : CHARS[k], on = String(k) === String(dChar);
     return `<button type="button" class="dch ${on ? 'on' : ''}" data-ch="${k}">${c ? `<svg viewBox="30 30 240 220" width="52" height="48">${person(c)}</svg>` : '<span style="font-size:24px">🎲</span>'}<small>${c ? esc(c.n) : 'Mix all'}</small></button>`;
@@ -331,27 +344,27 @@ function buildCards() {
 }
 const svgToPng = (svg, name) => new Promise(res => {
   const img = new Image(), u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-  img.onload = () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 1720; c.getContext('2d').drawImage(img, 0, 0, 1200, 1720);
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 1500; c.height = 1750; c.getContext('2d').drawImage(img, 0, 0, 1500, 1750);
     c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); URL.revokeObjectURL(u); res(); }, 'image/png'); };
   img.src = u;
 });
-const pngName = i => (($('dcafe').value || R.name || 'cafe').trim().replace(/[^\w]+/g, '-') + '-table-' + tables[i].label.replace(/[^\w]+/g, '-') + '.png').toLowerCase();
+const pngName = i => (($('dcafe').value || R.name || 'cafe').trim().replace(/[^\w]+/g, '-') + '-' + tables[i].label.trim().replace(/[^\w]+/g, '-') + '.png').toLowerCase();
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ch !== undefined) { dChar = b.dataset.ch; lsSet('cc_char', dChar); buildCards(); }
-  if (b.dataset.th !== undefined) { dTheme = +b.dataset.th; lsSet('cc_theme', dTheme); buildCards(); }
+  if (b.dataset.ch !== undefined) { dChar = b.dataset.ch; lsSet('cc_char', dChar); render(); }
+  if (b.dataset.th !== undefined) { dTheme = +b.dataset.th; lsSet('cc_theme', dTheme); render(); }
   if (b.dataset.dl !== undefined) await svgToPng(cardSvgs[+b.dataset.dl], pngName(+b.dataset.dl));
 });
 $('ddl').onclick = async () => { for (let i = 0; i < cardSvgs.length; i++) { await svgToPng(cardSvgs[i], pngName(i)); await new Promise(r => setTimeout(r, 350)); } };
-$('dprint').onclick = () => {
+function printCards() {
   if (!tables.length) return;
   const a5 = $('dsize').value === 'a5';
   $('pageStyle').textContent = `@page{size:${a5 ? 'A5' : 'A4'};margin:0}`;
   $('cardsPrint').className = a5 ? 'm-a5' : 'm-a6';
   document.body.classList.add('pc'); setTimeout(() => window.print(), 60);
-};
+}
 window.addEventListener('afterprint', () => document.body.classList.remove('pc'));
-let dTm; ['dcafe', 'dfoot'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(dTm); dTm = setTimeout(buildCards, 250); }));
+let dTm; ['dcafe', 'dfoot', 'dfoot2'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(dTm); dTm = setTimeout(() => { if (!editing) render(); }, 250); }));
 
 adminInit('admin-tables.html').then(async x => {
   if (!x) return;
