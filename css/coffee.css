@@ -105,12 +105,13 @@ footer{background:rgba(20,12,8,.94);color:#f3e4d0}
 .cf-script{font-family:"Lobster Two","Lobster","Brush Script MT",cursive;font-style:italic;font-weight:700;letter-spacing:.01em;font-size:clamp(44px,9vw,78px)!important;line-height:1.05;color:#fff7ea}
 #team .head{text-align:center;margin:0 auto 34px;max-width:none}
 .cf-tsub{font:600 clamp(15px,3.4vw,24px)/1.2 "Barlow Condensed","Lexend",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff3e2!important;margin-top:4px}
-.tm{display:grid;grid-template-columns:repeat(2,minmax(0,310px));gap:clamp(16px,5vw,68px);justify-content:center}
+.tm{--g:clamp(16px,5vw,68px);display:grid;grid-template-columns:repeat(2,minmax(0,310px));gap:var(--g);justify-content:center}
+.tm .tmc:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - var(--g))/2)}
 .tmc{position:relative;overflow:hidden;border-radius:20.7%/11.3%;background:linear-gradient(90deg,#a9a9a9,#ffffff);box-shadow:0 26px 60px rgba(0,0,0,.45);transform-style:preserve-3d}
 .tn{aspect-ratio:377/173;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6px}
 .tn b{font:700 clamp(15px,3.6vw,27px)/1.05 "Barlow Condensed","Lexend",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#b97455}
 .tn span{font:500 clamp(13px,3vw,22px)/1.1 "Barlow Condensed","Lexend",sans-serif;text-transform:uppercase;color:#2b1a10;margin-top:2px}
-.tp{display:block;width:100%;height:auto;transition:transform .8s var(--cf-ease);transform-origin:50% 70%}
+.tp{display:block;width:100%;height:auto;aspect-ratio:491/679;object-fit:cover;transition:transform .8s var(--cf-ease);transform-origin:50% 70%}
 @media(hover:hover){
   .tmc:hover .tp{transform:scale(1.05)}
   .svc,.plan,.rc,.cc,.tile,.tmc{transition:transform .4s var(--cf-spring),box-shadow .4s}
