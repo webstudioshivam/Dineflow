@@ -24,7 +24,7 @@ const NAV_ICON = {
 };
 const dfToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // yyyy-mm-dd
 const dfDaysLeft = r => { if (!r || !r.paid_until) return null; return Math.round((Date.parse(r.paid_until + 'T00:00:00Z') - Date.parse(dfToday() + 'T00:00:00Z')) / 864e5); };
-const dfLive = r => !!r && r.is_active && (!r.paid_until || r.paid_until >= dfToday());
+const dfLive = r => !!r && r.approval_status === 'approved' && r.is_active && (!r.paid_until || r.paid_until >= dfToday());
 
 function renderNav(active, role){
   $('nav').innerHTML = NAV.filter(n => n[2].includes(role))
@@ -35,7 +35,7 @@ async function adminInit(active){
   const { data: { session } } = await dfClient.auth.getSession();
   if (!session) { location.href = 'login.html'; return null; }
   const { data: mem, error } = await dfClient.from('restaurant_members')
-    .select('role, restaurants(id,name,slug,plan_id,is_active,paid_until)').eq('user_id', session.user.id).limit(1);
+    .select('role, restaurants(id,name,slug,plan_id,is_active,paid_until,approval_status)').eq('user_id', session.user.id).limit(1);
   if (error || !mem.length) { location.href = 'dashboard.html'; return null; }
   const role = mem[0].role;
   if (!dfLive(mem[0].restaurants)) { location.href = 'dashboard.html'; return null; }
