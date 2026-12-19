@@ -1,5 +1,5 @@
 // CaffCrew service worker v2: pages/assets network-first (live data stays fresh), shell cached for offline.
-const CACHE = 'caffcrew-v15';
+const CACHE = 'caffcrew-v17';
 const SHELL = ['./', 'index.html', 'login.html', 'offline.html', 'manifest.json', 'favicon.ico',
   'css/auth.css', 'css/entry.css', 'css/brand.css', 'css/admin-ui.css', 'css/motion.css', 'css/cinematic.css', 'js/motion.js', 'js/cinematic.js', 'css/coffee.css', 'css/fonts.css', 'css/landing-white.css', 'js/coffee.js', 'css/coffee-order.css', 'js/coffee-order.js', 'js/upload.js', 'js/config.js', 'js/admin.js', 'js/splash.js', 'js/coin.js', 'js/pwa.js', 'css/loyalty.css', 'js/loyalty.js', 'js/i18n-loyalty.js',
   'icons/logo-96.png', 'icons/logo-256.png', 'icons/icon-192.png'];

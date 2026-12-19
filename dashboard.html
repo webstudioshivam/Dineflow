@@ -29,6 +29,7 @@
 <script src="js/pwa.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/fonts.css">
+<meta name="robots" content="noindex, nofollow">
 </head><body class="df-app">
 <div class="top">
   <a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a>
@@ -51,14 +52,14 @@ async function init(){
   if (!session) { location.href = 'login.html'; return; }
 
   let { data: mem, error } = await dfClient.from('restaurant_members')
-    .select('role, restaurants(id, name, slug, plan_id, is_active, paid_until)').eq('user_id', session.user.id).limit(1);
+    .select('role, restaurants(id, name, slug, plan_id, is_active, paid_until, approval_status)').eq('user_id', session.user.id).limit(1);
   if (error) { $('app').innerHTML = '<p style="color:var(--err)">' + esc(error.message) + '</p>'; return; }
 
   if (!mem.length) {
     const { data: isAdmin } = await dfClient.rpc('is_platform_admin');
     if (isAdmin) { location.href = 'super-admin.html'; return; }
     await dfClient.rpc('claim_invites');
-    ({ data: mem } = await dfClient.from('restaurant_members').select('role, restaurants(id, name, slug, plan_id, is_active, paid_until)').eq('user_id', session.user.id).limit(1));
+    ({ data: mem } = await dfClient.from('restaurant_members').select('role, restaurants(id, name, slug, plan_id, is_active, paid_until, approval_status)').eq('user_id', session.user.id).limit(1));
   }
 
   // First login after registering: create the restaurant
@@ -73,7 +74,7 @@ async function init(){
 
   if (!dfLive(mem[0].restaurants)) {
     const x = mem[0].restaurants;
-    const [h, msg] = !x.is_active && !x.paid_until ? [t('waitAct'), t('waitActD')]
+    const [h, msg] = x.approval_status !== 'approved' ? ['Waiting for Super Admin approval', 'Your registration is submitted. Your 15-day free demo or paid plan will start only after Super Admin approval.']
       : x.paid_until && x.paid_until < dfToday() ? (x.plan_id === 'demo' ? [t('demoEnd'), t('demoEndD', { d: x.paid_until })] : [t('subEnd'), t('subEndD', { d: x.paid_until })])
       : [t('suspended'), t('suspendedD')];
     $('app').innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>${h}</h2><p style="color:var(--muted);margin:10px 0">${esc(msg)}</p><p><b>${esc((window.DF_CONFIG || {}).SUPPORT_TEXT || '')}</b></p></div>`;

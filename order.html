@@ -506,6 +506,7 @@ body.df-order .ic[data-openlang]{font-size:20px!important;line-height:1;padding:
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/fonts.css">
+<meta name="robots" content="noindex, nofollow">
 </head><body class="df-order co-on">
 <div id="app"><div class="sk"><i></i><i></i><i></i><i></i></div></div>
 <div class="shade" id="shade"></div><nav class="drawer" id="drawer" aria-label="Menu"></nav>
@@ -526,8 +527,8 @@ let enter = true, R, T, cats = [], items = [], cart = {}, allItems = [], vegOnly
 
 async function init(){
   if (!slug) return fail(t('badQr'));
-  let { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme,paid_until').eq('slug', slug).eq('is_active', true).maybeSingle();
-  if (re) ({ data: r } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,paid_until').eq('slug', slug).eq('is_active', true).maybeSingle());
+  const { data: r, error: re } = await dfClient.from('restaurants').select('id,name,brand_color,upi_id,logo_url,menu_theme,paid_until,approval_status').eq('slug', slug).eq('is_active', true).eq('approval_status', 'approved').maybeSingle();
+  if (re) return fail(t('closed'));
   if (!r || (r.paid_until && r.paid_until < new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }))) return fail(t('closed'));
   R = r; mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
   try { window.Loyalty && Loyalty.start(R); } catch (e) {}
