@@ -81,6 +81,8 @@
     <label><input type="checkbox" id="lyNotify" style="width:auto"> In-app notifications</label>
     <button class="btn" type="submit">Save loyalty settings</button>
   </form>
+  <div style="margin-top:18px"><b>Pending members</b> <button type="button" class="btn sm ghost" id="lmRefresh">Refresh</button>
+    <p class="hint">Check on Instagram that they follow you, then Approve.</p><div id="lmList">Loading…</div></div>
   <div id="lyOffers" hidden>
     <b style="display:block;margin-top:18px">Offers</b>
     <label for="lyPick">Choose offer to edit</label><select id="lyPick"></select>
@@ -255,6 +257,28 @@ function lyToggle(){
   $('lcValue').required = !$('lcValue').disabled;
   $('lcItem').disabled = rt !== 'free_item'; $('lcItem').required = rt === 'free_item';
 }
+async function lmLoad(){
+  const { data, error } = await dfClient.rpc('loyalty_staff_pending', { p_restaurant: R.id });
+  if (error) return $('lmList').textContent = error.message;
+  const btn = (id, act, label) => `<button type="button" class="btn sm ghost" data-lm="${act}" data-id="${esc(id)}">${label}</button>`;
+  $('lmList').innerHTML = (data || []).map(m => {
+    const verified = m.instagram_status === 'verified';
+    return `<div class="item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><div class="info" style="flex:1"><b><a href="https://instagram.com/${encodeURIComponent(m.instagram)}" target="_blank" rel="noopener">@${esc(m.instagram)}</a></b><small>ID ${esc(m.member_code)} · ${verified ? 'Verified, follow back pending' : 'Waiting for approval'}</small></div>` +
+      (verified ? btn(m.id, 'done', 'Followed back') + btn(m.id, 'skipped', 'Skip') : btn(m.id, 'approve', 'Approve') + btn(m.id, 'reject', 'Reject')) + '</div>';
+  }).join('') || 'No pending members.';
+}
+$('lmRefresh').onclick = lmLoad;
+$('lmList').onclick = async e => {
+  const b = e.target.closest('[data-lm]'); if (!b) return;
+  const act = b.dataset.lm, id = b.dataset.id;
+  if (act === 'reject' && !confirm('Reject this member?')) return;
+  b.disabled = true;
+  const { error } = act === 'approve' || act === 'reject'
+    ? await dfClient.rpc('loyalty_staff_verify', { p_member: id, p_approve: act === 'approve' })
+    : await dfClient.rpc('loyalty_staff_follow_back', { p_member: id, p_status: act });
+  if (error) { alert(error.message); b.disabled = false; return; }
+  await lmLoad();
+};
 async function lyLoad(){
   const { data, error } = await dfClient.rpc('loyalty_owner_get', { p_restaurant: R.id });
   if (error) return lyShow('lyMsg', error.message);
@@ -295,7 +319,7 @@ $('lyCamp').onsubmit = async e => {
   lyShow('lcMsg', 'Offer saved', true);
 };
 renderGatewayFields();
-adminInit('admin-settings.html').then(x => { if (x) { R = x.r; dfAttachUpload($('logo'), R.id); load(); loadGateways(); if (x.role === 'owner') lyLoad(); else $('loyPanel').hidden = true; } });
+adminInit('admin-settings.html').then(x => { if (x) { R = x.r; dfAttachUpload($('logo'), R.id); load(); loadGateways(); if (x.role === 'owner') { lyLoad(); lmLoad(); } else $('loyPanel').hidden = true; } });
 </script>
 
 </body></html>
