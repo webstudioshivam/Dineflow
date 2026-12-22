@@ -50,6 +50,7 @@
 }
 </style>
 <meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/emerald-admin.css">
 </head><body class="df-app">
 <div class="top"><a class="logo" href="dashboard.html"><img class="lg" src="icons/logo-96.png" alt="" width="36" height="36"><em class="lt">Caff<span>Crew</span></em></a><button class="outb" id="out" type="button" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
 <div class="nav" id="nav"></div>
@@ -250,7 +251,7 @@ const THEMES = [
   { n: 'Cherry', bg: '#FFD9CF', circle: '#C1121F', dark: '#7A0C16', acc: '#FFD23F' },
   { n: 'Mint', bg: '#D8F3E6', circle: '#1B8A5F', dark: '#0F5238', acc: '#FFD23F' },
   { n: 'Sunny', bg: '#FFF0B3', circle: '#F28C00', dark: '#8A4B00', acc: '#FFFFFF' },
-  { n: 'Ocean', bg: '#D7EBFF', circle: '#2563C9', dark: '#12356F', acc: '#FFD23F' }
+  { n: 'Ocean', bg: '#DBFBF0', circle: '#1EA578', dark: '#0F5B42', acc: '#FFD23F' }
 ];
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -329,7 +330,7 @@ function cardSVG(t, idx) {
 <rect x="${cx - w2 / 2}" y="90" width="${w2}" height="36" rx="18" fill="#fff"/>
 <text x="${cx}" y="${60 + f1 * 0.35}" text-anchor="middle" font-size="${f1}" fill="#111" letter-spacing="1">${esc(cafe)}</text>
 <text x="${cx}" y="96" text-anchor="middle" font-size="20" fill="#111">×</text>
-<text x="${cx}" y="115" text-anchor="middle" font-size="19" letter-spacing="1" fill="#111">CAFF<tspan fill="#0B4FC8">CREW</tspan></text>
+<text x="${cx}" y="115" text-anchor="middle" font-size="19" letter-spacing="1" fill="#111">CAFF<tspan fill="#119C6E">CREW</tspan></text>
 <path d="M1.5 0 V698.5 H600 M25 32 H566 V551" fill="none" stroke="#3a3030" stroke-width="3"/>
 <text x="300" y="598" text-anchor="middle" font-size="${fs1}" fill="#111">${esc(l1)}</text>
 <text x="300" y="648" text-anchor="middle" font-size="${fs2}" fill="#111">${esc(l2)}</text>
