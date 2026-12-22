@@ -1,13 +1,13 @@
 /* Only the View Cart bar and banner arrows. Header and theme stay as before. */
 body.df-order.co-on .co-banner{position:relative}
 body.df-order.co-on .co-slide{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
-  display:grid;place-items:center;background:rgba(25,13,7,.72);border:1px solid rgba(255,239,210,.7);color:#fff;font-size:27px;line-height:1}
+  display:grid;place-items:center;background:rgba(6,20,16,.72);border:1px solid rgba(255,239,210,.7);color:#fff;font-size:27px;line-height:1}
 body.df-order.co-on .co-prev{left:12px}
 body.df-order.co-on .co-next{right:12px}
 body.df-order.co-on .co-cartbar{position:fixed;z-index:35;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));
   bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:760px;margin:0 auto;min-height:76px;padding:11px 14px;
   display:flex;align-items:center;gap:12px;text-align:left;border:1px solid rgba(255,222,153,.85);border-radius:23px;
-  background:linear-gradient(110deg,#1c1009,#302014 75%,#3b2414);color:#fff8e9;
+  background:linear-gradient(110deg,#071812,#0D2B21 75%,#0F3226);color:#fff8e9;
   box-shadow:0 12px 35px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12)}
 body.df-order.co-on .co-carticon{position:relative;display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px}
 body.df-order.co-on .co-carticon svg{width:33px;height:33px;fill:none;stroke:#ffe1a0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -16,7 +16,7 @@ body.df-order.co-on .co-cartmeta{display:flex;flex-direction:column;gap:3px;min-
 body.df-order.co-on .co-cartmeta strong{font-size:13px;white-space:nowrap}
 body.df-order.co-on .co-cartmeta small{font-size:11px;color:#e9cda5}
 body.df-order.df-order.co-on .co-carttotal{margin-left:auto;font-size:16px;white-space:nowrap}
-body.df-order.co-on .co-cartaction{padding:11px 13px;border-radius:22px;background:linear-gradient(180deg,#ffd86b,#e9a32c);color:#2b1808;font-weight:900;font-size:13px;white-space:nowrap}
+body.df-order.co-on .co-cartaction{padding:11px 13px;border-radius:22px;background:linear-gradient(180deg,#ffd86b,#17CC90);color:#07231A;font-weight:900;font-size:13px;white-space:nowrap}
 body.df-order.co-on .co-cartaction i{font-style:normal;margin-left:5px}
 body.df-order.co-on.co-has-cart #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 body.df-order.co-on .co-cartbar:active{transform:scale(.99)}
@@ -25,7 +25,7 @@ body.df-order.co-on .topbar .co-offerbtn svg{width:21px;height:21px;fill:none;st
 /* Rewards button, shown on the original white header */
 body.df-order.co-on header{position:relative}
 body.df-order.co-on header #loyPill{display:inline-flex;align-items:center;gap:6px;position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  padding:8px 11px;border-radius:24px;background:linear-gradient(135deg,#f6d879,#e9a932);border:0;color:#38200d;font-size:12px;font-weight:900}
+  padding:8px 11px;border-radius:24px;background:linear-gradient(135deg,#f6d879,#17D193);border:0;color:#0B2E22;font-size:12px;font-weight:900}
 body.df-order.co-on header #loyPill .loy-dot[hidden]{display:none}
 @media(min-width:760px){
 body.df-order.co-on .co-cartbar{bottom:22px;max-width:560px}
