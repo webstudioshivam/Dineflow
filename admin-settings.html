@@ -69,6 +69,45 @@
   </form>
   <p class="hint" style="margin-top:12px">Note: Saving credentials does not activate online checkout. Provider-specific checkout, webhook verification and refunds must be deployed and tested before a gateway can accept real payments. OAuth connection is not included in this initial setup.</p>
 </div>
+<div class="panel" id="loyPanel" style="margin-top:16px">
+  <b>Loyalty card</b>
+  <div class="msg" id="lyMsg" role="status"></div>
+  <form id="lyForm" hidden>
+    <label><input type="checkbox" id="lyOn" style="width:auto"> Loyalty card ON</label>
+    <label for="lyIg">Instagram link</label><input id="lyIg" placeholder="https://instagram.com/yourcafe">
+    <label for="lyTitle">Popup title</label><input id="lyTitle" maxlength="80">
+    <label for="lyText">Popup message</label><textarea id="lyText" maxlength="400" rows="3"></textarea>
+    <label for="lyZone">Time zone</label><input id="lyZone" maxlength="64" required>
+    <label><input type="checkbox" id="lyNotify" style="width:auto"> In-app notifications</label>
+    <button class="btn" type="submit">Save loyalty settings</button>
+  </form>
+  <div id="lyOffers" hidden>
+    <b style="display:block;margin-top:18px">Offers</b>
+    <label for="lyPick">Choose offer to edit</label><select id="lyPick"></select>
+    <form id="lyCamp">
+      <label for="lcName">Offer name</label><input id="lcName" maxlength="80" required>
+      <label for="lcStatus">Status</label><select id="lcStatus"><option value="active">Active</option><option value="draft">Draft</option><option value="paused">Paused</option><option value="ended">Ended</option></select>
+      <label for="lcType">Type</label><select id="lcType"><option value="visits">Visits</option><option value="weekend">Selected days only</option></select>
+      <div id="lcDays">Days: <label style="display:inline-block;margin-right:8px"><input type="checkbox" value="0" style="width:auto"> Sun</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="1" style="width:auto"> Mon</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="2" style="width:auto"> Tue</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="3" style="width:auto"> Wed</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="4" style="width:auto"> Thu</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="5" style="width:auto"> Fri</label><label style="display:inline-block;margin-right:8px"><input type="checkbox" value="6" style="width:auto"> Sat</label></div>
+      <label for="lcTarget">Visits needed</label><input id="lcTarget" type="number" min="1" max="100" required>
+      <label for="lcMin">Minimum order amount</label><input id="lcMin" type="number" min="0" step="any">
+      <label for="lcRtype">Reward type</label><select id="lcRtype"><option value="custom">Custom</option><option value="percent">% off</option><option value="flat">Flat amount off</option><option value="free_item">Free menu item</option></select>
+      <label for="lcReward">Reward name</label><input id="lcReward" maxlength="80" placeholder="Free coffee" required>
+      <label for="lcValue">Discount value</label><input id="lcValue" type="number" min="0.01" step="any">
+      <label for="lcMax">Maximum discount (optional)</label><input id="lcMax" type="number" min="0.01" step="any">
+      <label for="lcItem">Free item</label><select id="lcItem"></select>
+      <label for="lcExpiry">Reward valid for (days)</label><input id="lcExpiry" type="number" min="1" max="730">
+      <label for="lcStart">Start date</label><input id="lcStart" type="date">
+      <label for="lcEnd">End date (optional)</label><input id="lcEnd" type="date">
+      <label for="lcDesc">Offer description</label><textarea id="lcDesc" maxlength="500" rows="2"></textarea>
+      <label for="lcRdesc">Reward description</label><textarea id="lcRdesc" maxlength="300" rows="2"></textarea>
+      <label for="lcTerms">Terms</label><textarea id="lcTerms" maxlength="2000" rows="2"></textarea>
+      <label><input type="checkbox" id="lcRepeat" style="width:auto"> Repeat after reward</label>
+      <button class="btn" type="submit">Save offer</button>
+      <div class="msg" id="lcMsg" role="status"></div>
+    </form>
+  </div>
+</div>
 <div class="panel" id="cpanel"><b data-i18n="g_coupons">Coupons</b><p class="hint" style="margin:4px 0 12px" data-i18n="g_couponsD">Guests enter the code in their cart. The discount is applied before payment.</p>
   <div class="cpf"><input id="cpcode" data-i18n-ph="g_cpCode" placeholder="CODE e.g. WELCOME10" maxlength="20"><select id="cptype"><option value="percent" data-i18n="g_pctOff">% off</option><option value="flat" id="cpflat"></option></select><input id="cpval" type="number" min="1" data-i18n-ph="g_value" placeholder="Value"><input id="cpmin" type="number" min="0" id="cpmin" placeholder=""><input id="cpmax" type="number" min="1" id="cpmax" placeholder=""><input id="cpexp" type="date" title="Expires on (optional)"></div>
   <button class="btn" id="cpadd" type="button" style="margin-top:10px" data-i18n="g_addCp">Add coupon</button><div class="msg" id="cpmsg2"></div><div id="cplist" style="margin-top:8px"></div></div>
@@ -195,8 +234,68 @@ document.addEventListener('click', async e => {
   try { await gatewayAction('disconnect', { provider: b.dataset.gwremove, environment: b.dataset.env }); await loadGateways(); }
   catch(err) { alert(err.message || 'Could not disconnect provider.'); b.disabled = false; }
 });
+let LY = { campaigns: [] };
+const lyVal = id => $(id).value.trim() || null, lyNum = id => $(id).value === '' ? null : Number($(id).value);
+function lyShow(id, text, ok){ $(id).textContent = text; $(id).className = 'msg ' + (ok ? 'ok' : 'err'); }
+function lyFill(){
+  const c = LY.campaigns.find(x => x.id === $('lyPick').value) || {};
+  const set = (id, v) => $(id).value = v ?? '';
+  set('lcName', c.name); set('lcStatus', c.status || 'active'); set('lcType', c.type || 'visits'); set('lcTarget', c.target_visits || 5);
+  set('lcMin', c.min_order_value || 0); set('lcRtype', c.reward_type || 'custom'); set('lcReward', c.reward_name); set('lcValue', c.reward_value);
+  set('lcMax', c.reward_max_discount); set('lcItem', c.reward_item_id); set('lcExpiry', c.reward_expiry_days || 30);
+  set('lcStart', c.starts_on); set('lcEnd', c.ends_on); set('lcDesc', c.description); set('lcRdesc', c.reward_description); set('lcTerms', c.terms);
+  $('lcRepeat').checked = c.repeatable ?? true;
+  document.querySelectorAll('#lcDays input').forEach(i => i.checked = (c.valid_weekdays || []).includes(Number(i.value)));
+  lyToggle(); $('lcMsg').textContent = '';
+}
+function lyToggle(){
+  const rt = $('lcRtype').value;
+  $('lcDays').hidden = $('lcType').value !== 'weekend';
+  $('lcValue').disabled = $('lcMax').disabled = !['percent','flat'].includes(rt);
+  $('lcValue').required = !$('lcValue').disabled;
+  $('lcItem').disabled = rt !== 'free_item'; $('lcItem').required = rt === 'free_item';
+}
+async function lyLoad(){
+  const { data, error } = await dfClient.rpc('loyalty_owner_get', { p_restaurant: R.id });
+  if (error) return lyShow('lyMsg', error.message);
+  const s = data.settings || {};
+  $('lyOn').checked = !!s.program_enabled; $('lyIg').value = s.instagram_url || ''; $('lyTitle').value = s.popup_title || '';
+  $('lyText').value = s.popup_message || ''; $('lyZone').value = s.timezone || 'Asia/Kolkata'; $('lyNotify').checked = s.notify_in_app ?? true;
+  LY = data;
+  const keep = $('lyPick').value;
+  $('lyPick').innerHTML = '<option value="">+ New offer</option>' + data.campaigns.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.status)})</option>`).join('');
+  $('lcItem').innerHTML = '<option value="">Select item</option>' + data.items.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
+  $('lyPick').value = data.campaigns.some(c => c.id === keep) ? keep : (data.campaigns[0]?.id || '');
+  lyFill(); $('lyForm').hidden = $('lyOffers').hidden = false;
+}
+$('lyPick').onchange = lyFill; $('lcType').onchange = $('lcRtype').onchange = lyToggle;
+$('lyForm').onsubmit = async e => {
+  e.preventDefault();
+  let url = lyVal('lyIg'), handle = null;
+  if (url) {
+    handle = url.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9._]{1,30}$/.test(handle)) return lyShow('lyMsg', 'Enter a valid Instagram link');
+    url = `https://instagram.com/${handle}`;
+  }
+  const { error } = await dfClient.rpc('loyalty_owner_save_settings', { p_restaurant: R.id, p: { program_enabled: $('lyOn').checked, instagram_url: url, instagram_handle: handle, popup_title: lyVal('lyTitle'), popup_message: lyVal('lyText'), timezone: lyVal('lyZone'), notify_in_app: $('lyNotify').checked } });
+  if (error) return lyShow('lyMsg', error.message);
+  await lyLoad(); lyShow('lyMsg', 'Saved', true);
+};
+$('lyCamp').onsubmit = async e => {
+  e.preventDefault();
+  const type = $('lcType').value, rt = $('lcRtype').value, money = ['percent','flat'].includes(rt);
+  const days = [...document.querySelectorAll('#lcDays input:checked')].map(i => Number(i.value));
+  if (type === 'weekend' && !days.length) return lyShow('lcMsg', 'Select at least one day');
+  const wasNew = !$('lyPick').value;
+  const p = { id: $('lyPick').value || null, name: lyVal('lcName'), status: $('lcStatus').value, type, target_visits: lyNum('lcTarget'), min_order_value: lyNum('lcMin'), valid_weekdays: type === 'weekend' ? days : null, repeatable: $('lcRepeat').checked, reward_type: rt, reward_name: lyVal('lcReward'), reward_value: money ? lyNum('lcValue') : null, reward_max_discount: money ? lyNum('lcMax') : null, reward_item_id: rt === 'free_item' ? lyVal('lcItem') : null, reward_expiry_days: lyNum('lcExpiry'), starts_on: lyVal('lcStart'), ends_on: lyVal('lcEnd'), description: lyVal('lcDesc'), reward_description: lyVal('lcRdesc'), terms: lyVal('lcTerms') };
+  const { error } = await dfClient.rpc('loyalty_owner_save_campaign', { p_restaurant: R.id, p });
+  if (error) return lyShow('lcMsg', error.message);
+  await lyLoad();
+  if (wasNew && LY.campaigns.length) { $('lyPick').value = LY.campaigns.at(-1).id; lyFill(); }
+  lyShow('lcMsg', 'Offer saved', true);
+};
 renderGatewayFields();
-adminInit('admin-settings.html').then(x => { if (x) { R = x.r; dfAttachUpload($('logo'), R.id); load(); loadGateways(); } });
+adminInit('admin-settings.html').then(x => { if (x) { R = x.r; dfAttachUpload($('logo'), R.id); load(); loadGateways(); if (x.role === 'owner') lyLoad(); else $('loyPanel').hidden = true; } });
 </script>
 
 </body></html>
