@@ -1,52 +1,9 @@
-/* CaffCrew Order Page — focused premium layout layer.
-   Visual-only additions; existing IDs, handlers, state and backend calls remain authoritative. */
-body.df-order.co-on{--co-gold:#f4bd45;--co-gold-deep:#b86b20}
-body.df-order.co-on header{position:relative;z-index:8;padding:14px clamp(14px,3vw,28px) 10px;
-  background:linear-gradient(115deg,rgba(18,10,6,.98),rgba(43,23,11,.96) 70%,rgba(75,37,15,.94));
-  border-bottom:1px solid rgba(244,189,69,.48);border-radius:0 0 22px 22px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
-body.df-order.co-on header .brandrow{gap:12px;min-height:64px;align-items:center}
-body.df-order.co-on header .brandrow .lg{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff7e9}
-body.df-order.co-on header h1{font-size:clamp(20px,4vw,30px);font-weight:900;letter-spacing:-.035em;line-height:1.1}
-body.df-order.co-on header .tag{display:inline-flex;margin-top:5px;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:800}
-body.df-order.co-on .topbar{top:0;z-index:7;display:flex;align-items:center;gap:9px;padding:13px clamp(14px,3vw,26px);
-  background:linear-gradient(180deg,#fbf5ec 70%,rgba(251,245,236,.94))}
-body.df-order.co-on .topbar::before{display:none}
-body.df-order.co-on .topbar .search{flex:1;min-width:80px}
-body.df-order.co-on .topbar .search input{width:100%;min-height:48px;border-radius:28px;padding-inline:17px;font-size:15px}
-body.df-order.co-on .topbar .ic{width:46px;height:46px;min-width:46px;border-radius:50%;display:grid;place-items:center}
-body.df-order.co-on .topbar .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body.df-order.co-on .topbar .cartbtn{position:relative}
-body.df-order.co-on header #loyPill{position:absolute;right:clamp(14px,3vw,28px);top:50%;transform:translateY(-50%);
-  display:inline-flex;align-items:center;gap:7px;max-width:44%;padding:9px 12px;border-radius:24px;
-  background:linear-gradient(135deg,#f6d879,#e9a932);border:1px solid rgba(255,244,205,.7);color:#38200d;
-  font-size:12px;font-weight:900;box-shadow:0 5px 16px rgba(0,0,0,.25)}
-body.df-order.co-on header #loyPill .loy-dot{position:absolute;right:-2px;top:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:20px;
-  background:#d92d20;color:#fff;font-size:10px;display:grid;place-items:center}
-body.df-order.co-on header #loyPill .loy-dot[hidden]{display:none}
-body.df-order.co-on .otype{display:flex;gap:8px;width:max-content;max-width:calc(100% - 28px);margin:0 auto 16px;padding:5px;border-radius:28px}
-body.df-order.co-on .otype button{min-height:42px;padding:0 18px;border-radius:24px;font-weight:800}
-body.df-order.co-on .co-banner{position:relative;margin:10px clamp(14px,2.5vw,24px) 22px;overflow:hidden;border-radius:22px}
-body.df-order.co-on .co-banner .track{scroll-snap-type:x mandatory;scroll-behavior:smooth}
-body.df-order.co-on .co-banner .sl{scroll-snap-align:center}
+/* Only the View Cart bar and banner arrows. Header and theme stay as before. */
+body.df-order.co-on .co-banner{position:relative}
 body.df-order.co-on .co-slide{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
   display:grid;place-items:center;background:rgba(25,13,7,.72);border:1px solid rgba(255,239,210,.7);color:#fff;font-size:27px;line-height:1}
-body.df-order.co-on .co-prev{left:12px}body.df-order.co-on .co-next{right:12px}
-body.df-order.co-on .chips{display:flex;gap:9px;padding:12px 14px;scrollbar-width:none;overscroll-behavior-x:contain}
-body.df-order.co-on .chips::-webkit-scrollbar{display:none}
-body.df-order.co-on .cico{flex:0 0 auto;min-width:82px;min-height:92px;padding:9px 10px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
-body.df-order.co-on .cico i{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;overflow:hidden}
-body.df-order.co-on .cico i img{width:100%;height:100%;object-fit:cover}
-body.df-order.co-on .cico span{font-size:12px;font-weight:800}
-body.df-order.co-on .vegf{margin:12px clamp(14px,3vw,26px);padding:10px 16px;border-radius:24px;font-weight:800}
-body.df-order.co-on #list{padding:0 clamp(14px,2.5vw,24px) 22px}
-body.df-order.co-on .wrap .cat{font-size:clamp(18px,3vw,23px);font-weight:900;letter-spacing:-.02em;margin:18px 0 12px}
-body.df-order.co-on .dish{border-radius:19px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
-body.df-order.co-on .dish .thumb{width:100%;height:clamp(142px,24vw,205px);object-fit:cover}
-body.df-order.co-on .dish .in{padding:12px 14px 15px}
-body.df-order.co-on .dish h3{font-size:16px;line-height:1.25;font-weight:900}
-body.df-order.co-on .dish p{font-size:13px;line-height:1.45}
-body.df-order.co-on .dish .add,body.df-order.co-on .dish .qty{min-height:40px;border-radius:24px}
-body.df-order.co-on .dish button:active,body.df-order.co-on .cico:active,body.df-order.co-on .ic:active{transform:scale(.96)}
+body.df-order.co-on .co-prev{left:12px}
+body.df-order.co-on .co-next{right:12px}
 body.df-order.co-on .co-cartbar{position:fixed;z-index:35;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));
   bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:760px;margin:0 auto;min-height:76px;padding:11px 14px;
   display:flex;align-items:center;gap:12px;text-align:left;border:1px solid rgba(255,222,153,.85);border-radius:23px;
@@ -63,40 +20,19 @@ body.df-order.co-on .co-cartaction{padding:11px 13px;border-radius:22px;backgrou
 body.df-order.co-on .co-cartaction i{font-style:normal;margin-left:5px}
 body.df-order.co-on.co-has-cart #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 body.df-order.co-on .co-cartbar:active{transform:scale(.99)}
+
+body.df-order.co-on .topbar .co-offerbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Rewards button, shown on the original white header */
+body.df-order.co-on header{position:relative}
+body.df-order.co-on header #loyPill{display:inline-flex;align-items:center;gap:6px;position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  padding:8px 11px;border-radius:24px;background:linear-gradient(135deg,#f6d879,#e9a932);border:0;color:#38200d;font-size:12px;font-weight:900}
+body.df-order.co-on header #loyPill .loy-dot[hidden]{display:none}
 @media(min-width:760px){
- body.df-order.co-on .co-cartbar{bottom:22px}
- body.df-order.co-on #list{max-width:1180px;margin-inline:auto}
- body.df-order.co-on .co-cartbar{max-width:560px}
+body.df-order.co-on .co-cartbar{bottom:22px;max-width:560px}
 }
 @media(max-width:430px){
- body.df-order.co-on header .brandrow{gap:9px}
- body.df-order.co-on header .brandrow .lg{width:48px;height:48px}
- body.df-order.co-on header h1{font-size:19px;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- body.df-order.co-on header #loyPill{right:12px;padding:8px 9px;font-size:11px}
- body.df-order.co-on .topbar{gap:6px;padding-inline:12px}
- body.df-order.co-on .topbar .ic{width:40px;height:40px;min-width:40px}
- body.df-order.co-on .co-cartbar{gap:8px;padding:10px 11px;min-height:68px}
- body.df-order.co-on .co-cartaction{padding:10px 11px;font-size:12px}
- body.df-order.co-on .co-carttotal{font-size:14px}
- body.df-order.co-on .co-cartmeta{display:none}
+body.df-order.co-on .co-cartbar{gap:8px;padding:10px 11px;min-height:68px}
+body.df-order.co-on .co-cartaction{padding:10px 11px;font-size:12px}
+body.df-order.co-on .co-carttotal{font-size:14px}
+body.df-order.co-on .co-cartmeta{display:none}
 }
-@media(hover:hover) and (pointer:fine){
- body.df-order.co-on .dish:hover{transform:translateY(-3px)}
-}
-@media(prefers-reduced-motion:reduce){
- body.df-order.co-on .dish,body.df-order.co-on .co-cartbar,body.df-order.co-on .co-banner .track{transition:none!important;scroll-behavior:auto!important}
-}
-
-/* Category/search list cards use the same editorial image-first hierarchy. */
-body.df-order.co-on .dish{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;margin:10px 0 14px;border:1px solid rgba(184,98,42,.13)}
-body.df-order.co-on .dish .thumb{display:block;width:100%;height:clamp(150px,38vw,220px);flex:none;border-radius:18px 18px 0 0}
-body.df-order.co-on .dish .in{padding:12px 14px 15px;min-height:108px}
-body.df-order.co-on .dish .pr{gap:10px;flex-wrap:wrap}
-@media(min-width:620px){
- body.df-order.co-on #list:not(.rails) .dish{display:inline-flex;vertical-align:top;width:calc(50% - 9px);margin:8px 12px 12px 0}
- body.df-order.co-on #list:not(.rails) .dish:nth-of-type(2n){margin-right:0}
-}
-
-/* Fix: keep the cafe name readable on the dark header, and Take Away on one line. */
-body.df-order.co-on header h1{color:#fff8e9!important;-webkit-text-fill-color:#fff8e9!important;text-shadow:none!important}
-body.df-order.co-on .otype button{white-space:nowrap}
