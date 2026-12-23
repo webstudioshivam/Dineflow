@@ -528,6 +528,8 @@ async function init(){
   if (!r || (r.paid_until && r.paid_until < new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }))) return fail(t('closed'));
   R = r; await dfLoadCurrency(R.id); mode = localStorage.getItem('df_type_' + r.id) || 'dine'; document.title = R.name + ' – Menu';
   try { window.Loyalty && Loyalty.start(R); } catch (e) {}
+  // separate, non-blocking: the menu still works if supabase-splash.sql has not been run
+  dfClient.from('restaurants').select('splash_bg_url,splash_welcome').eq('id', R.id).single().then(x => { if (!x.error && x.data && window.dfSplashSet) dfSplashSet(x.data.splash_bg_url, x.data.splash_welcome); }, () => {});
   if (R.menu_theme === 'light') { const st = document.documentElement.style; [['--bg','#FFF5E1'],['--card','#FFFAEE'],['--line','#E2CD9F'],['--text','#0B241C'],['--muted','#1E664E']].forEach(([k,v]) => st.setProperty(k, v)); }
   if (R.brand_color && /^#[0-9a-fA-F]{6}$/.test(R.brand_color) && R.brand_color.toLowerCase() !== '#e23744') document.documentElement.style.setProperty('--accent', R.brand_color);
   if (tableId) { const { data: t } = await dfClient.from('dining_tables').select('id,label').eq('id', tableId).eq('restaurant_id', R.id).maybeSingle(); T = t; }
