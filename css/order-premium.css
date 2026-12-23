@@ -62,3 +62,23 @@ html body.df-order:not(#_):not(#__) header #loyPill{background:#C81E32!important
 
 /* "Table 1" label only as wide as its text */
 html body.df-order:not(#_):not(#__) header .tag{display:inline-block!important;width:auto!important;max-width:max-content!important;align-self:flex-start!important;justify-self:start!important;flex:0 0 auto!important}
+
+/* ===== borderless, small and clean ===== */
+html body.df-order:not(#_):not(#__):not(#___) :is(.topbar,.chips){border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
+html body.df-order:not(#_):not(#__):not(#___) .topbar{padding:8px 12px!important;top:0!important;gap:6px!important}
+html body.df-order:not(#_):not(#__):not(#___) .search input{height:38px!important;min-height:38px!important;border:0!important;background:#f5f6f5!important;font-size:13px!important}
+html body.df-order:not(#_):not(#__):not(#___) .topbar .ic{width:36px!important;height:36px!important;min-width:36px!important;border:0!important;border-radius:12px!important;background:#f5f6f5!important;font-size:15px!important}
+html body.df-order:not(#_):not(#__):not(#___) .topbar .ic svg{width:18px!important;height:18px!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips{padding:6px 10px!important;gap:4px!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips .cico{flex:0 0 60px!important;min-width:60px!important;min-height:0!important;padding:2px 0 5px!important;gap:4px!important;border-width:0 0 2px!important;border-radius:0!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips .cico:not(.on){border-color:transparent!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips .cico i{width:40px!important;height:40px!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background:#f5f6f5!important;font-size:22px!important;transform:none!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips .cico i::after{display:none!important}
+html body.df-order:not(#_):not(#__):not(#___) .chips .cico span{font-size:11px!important}
+html body.df-order:not(#_):not(#__):not(#___) .otype{border:0!important;box-shadow:none!important}
+html body.df-order:not(#_):not(#__):not(#___) .vegf{border:0!important;box-shadow:none!important;background:#f5f6f5!important}
+html body.df-order:not(#_):not(#__):not(#___) .co-cartbar{border:0!important;min-height:58px!important;padding:8px 10px!important;border-radius:16px!important;box-shadow:0 4px 18px rgba(0,0,0,.14)!important}
+html body.df-order:not(#_):not(#__):not(#___) .co-carticon{width:32px!important;height:32px!important;flex-basis:32px!important}
+html body.df-order:not(#_):not(#__):not(#___) .co-carticon svg{width:24px!important;height:24px!important}
+html body.df-order:not(#_):not(#__):not(#___) .co-cartaction{border:0!important;padding:9px 12px!important}
+html body.df-order:not(#_):not(#__):not(#___) header #loyPill{border:0!important;padding:6px 10px!important;font-size:11px!important}
