@@ -114,3 +114,11 @@ body.df-home .btn,body.df-home .btn *,body.df-home .av,body.df-home .dock a,body
 body.df-home .btn:not(.line),body.df-home .demo .btn:not(.line),body.df-home .dock a.on,body.df-home .tab[aria-selected="true"],body.df-home .av,body.df-home footer,body.df-home footer *,body.df-home .demo .st i{color:#fff!important;-webkit-text-fill-color:#fff!important}
 /* all page content black (the extra :not(#_) only raises priority) */
 body.df-home:not(#_):not(#__) :is(header,section) :is(h1,h2,h3,h4,p,li,summary,small,b,span:not(.ib):not(.av),.st,.tn):not(.btn *):not(.phone *):not(.demo .st i){color:#111!important;-webkit-text-fill-color:#111!important}
+/* team: thumbnail-size cards */
+html body.df-home:not(#_) #team .tm{gap:10px!important}
+html body.df-home:not(#_) #team .tm .tmc{width:96px!important;max-width:96px!important;flex:0 0 96px!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;border-radius:12px!important;display:flex!important;flex-direction:column!important;padding:0!important;transform:none!important}
+html body.df-home:not(#_) #team .tmc .tp{position:static!important;order:-1;width:100%!important;height:96px!important;object-fit:cover!important;object-position:center top!important;margin:0!important;border-radius:0!important;transform:none!important}
+html body.df-home:not(#_) #team .tmc .tn{position:static!important;padding:6px 3px!important;text-align:center!important}
+html body.df-home:not(#_) #team .tmc .tn b{display:block;font-size:11px!important;line-height:1.2!important;letter-spacing:0!important}
+html body.df-home:not(#_) #team .tmc .tn span{display:block;font-size:10px!important}
+html body.df-home:not(#_) #team .head h2{font-size:28px!important}
