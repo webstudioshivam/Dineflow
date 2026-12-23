@@ -17,7 +17,12 @@
   } catch (e) { return; }
   var css = '#dfsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#FFF;transition:opacity .5s;overflow:hidden;perspective:900px}' +
   '#dfsplash.out{opacity:0;pointer-events:none}' +
-  '#dfsplash .dfw{display:flex;transform-style:preserve-3d;font:700 clamp(52px,16vw,120px)/1.15 "Times New Roman",Times,serif;transform:rotateX(10deg) rotateY(-12deg);filter:drop-shadow(0 18px 14px rgba(6,70,50,.28))}' +
+  '#dfsplash .dfbg{position:absolute;inset:0;background:center/cover no-repeat}' +
+  '#dfsplash .dfbg:not([style*=url]){display:none}' +
+  '#dfsplash .dfc{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92%;text-align:center}' +
+  '#dfsplash.pic .dfc{background:rgba(255,255,255,.9);padding:18px 22px;border-radius:20px}' +
+  '#dfsplash .dft{font:400 18px/1.35 "Times New Roman",Times,serif;color:#065F46}' +
+  '#dfsplash .dfw{display:flex;transform-style:preserve-3d;font:700 clamp(32px,10.5vw,68px)/1.2 "Times New Roman",Times,serif;transform:rotateX(10deg) rotateY(-12deg);filter:drop-shadow(0 18px 14px rgba(6,70,50,.28))}' +
   '#dfsplash.go .dfw{animation:dfsway 3.4s ease-in-out both}' +
   '@keyframes dfsway{from{transform:rotateX(16deg) rotateY(-22deg) scale(.92)}to{transform:rotateX(6deg) rotateY(8deg) scale(1)}}' +
   '#dfsplash .dfl{position:relative;transform-style:preserve-3d;opacity:0}' +
@@ -39,7 +44,21 @@
     }
     var f = document.createElement('b'); f.textContent = ch; l.appendChild(f); word.appendChild(l);
   });
-  box.appendChild(word); document.documentElement.appendChild(box);
+  var bg = document.createElement('div'); bg.className = 'dfbg';
+  var wrap = document.createElement('div'); wrap.className = 'dfc';
+  var hello = document.createElement('div'); hello.className = 'dft';
+  wrap.appendChild(word); wrap.appendChild(hello); box.appendChild(bg); box.appendChild(wrap); document.documentElement.appendChild(box);
+  function paint(c) {
+    var u = c && /^https:\/\//.test(c.url || '') ? c.url : '';
+    bg.style.backgroundImage = u ? 'url(' + JSON.stringify(u) + ')' : '';
+    box.classList.toggle('pic', !!u); hello.textContent = (c && c.text) || '';
+  }
+  // Menu page only: each cafe's own background and welcome text (cached for the next visit).
+  if (window.DF_SPLASH_ALWAYS) {
+    var key = 'df_splash_cfg_' + new URLSearchParams(location.search).get('r');
+    try { paint(JSON.parse(localStorage.getItem(key))); } catch (e) {}
+    window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; paint(c); try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) {} };
+  }
   var done = false, started = false;
   function close() { if (done) return; done = true; try { sessionStorage.removeItem('df_splash_pending'); } catch (e) {} box.classList.add('out'); setTimeout(function () { box.remove(); st.remove(); }, 600); }
   box.addEventListener('click', close);
