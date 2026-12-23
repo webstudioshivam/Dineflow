@@ -20,8 +20,8 @@
 <script src="js/pwa.js" defer></script>
 <style>
 :root{
-  --navy:#0A2E7A; --royal:#1553D6; --sky:#2F7BFF; --ice:#EAF2FF; --mist:#BBD6FF;
-  --ink:#0B1F4D; --muted:#6B7DA3; --line:#C9D7EE; --err:#C0392B; --ok:#1F7A3F;
+  --navy:#0A593F; --royal:#0F835C; --sky:#13A977; --ice:#ECFDF7; --mist:#C2F8E6;
+  --ink:#0B4D37; --muted:#6B7DA3; --line:#C9EEE2; --err:#C0392B; --ok:#1F7A3F;
   --sweep:cubic-bezier(.76,0,.24,1);
   --poly-login:polygon(0 0,60% 0,10% 100%,0 100%);
   --poly-cover:polygon(0 0,100% 0,100% 100%,0 100%);
@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--royal);outline-offs
 .card{
   position:relative;width:min(940px,100%);height:640px;overflow:hidden;
   background:#fff;border-radius:18px;
-  box-shadow:0 34px 70px -28px rgba(10,46,122,.38),0 0 0 1px rgba(21,83,214,.08);
+  box-shadow:0 34px 70px -28px rgba(10,89,63,.38),0 0 0 1px rgba(15,131,92,.08);
 }
 
 /* form side */
@@ -95,7 +95,7 @@ h1{font:700 30px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
   position:relative;overflow:hidden;width:100%;margin-top:16px;border:0;border-radius:10px;padding:14px 18px;cursor:pointer;
   font:700 15px/1.2 inherit;font-family:inherit;color:#fff;
   background:linear-gradient(90deg,var(--navy),var(--royal) 62%,var(--sky));
-  box-shadow:0 12px 22px -10px rgba(21,83,214,.7);
+  box-shadow:0 12px 22px -10px rgba(15,131,92,.7);
   transition:transform .2s,box-shadow .2s,opacity .2s;
 }
 .btn::before{
@@ -103,7 +103,7 @@ h1{font:700 30px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
   background:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.38),transparent 70%);
 }
 .btn:hover::before{opacity:1}
-.btn:hover{transform:translateY(-2px);box-shadow:0 18px 28px -12px rgba(21,83,214,.75)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 28px -12px rgba(15,131,92,.75)}
 .btn:active{transform:translateY(0) scale(.99)}
 .btn:disabled{opacity:.8;cursor:progress;transform:none}
 .btn span{position:relative;transition:opacity .15s}
@@ -121,13 +121,13 @@ h1{font:700 30px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
 /* diagonal panel */
 .panel-wrap{
   position:absolute;inset:0;z-index:2;pointer-events:none;
-  filter:drop-shadow(8px 0 14px rgba(10,46,122,.2));
+  filter:drop-shadow(8px 0 14px rgba(10,89,63,.2));
 }
 .panel{
   position:absolute;inset:0;clip-path:var(--poly-login);
   background:
-    radial-gradient(520px 420px at 85% 20%,rgba(47,123,255,.55),transparent 65%),
-    linear-gradient(135deg,var(--navy) 0%,#0F43AE 55%,var(--royal) 100%);
+    radial-gradient(520px 420px at 85% 20%,rgba(19,169,119,.55),transparent 65%),
+    linear-gradient(135deg,var(--navy) 0%,#0E805A 55%,var(--royal) 100%);
   transition:clip-path .85s var(--sweep);
 }
 .card.cover .panel{clip-path:var(--poly-cover)}
@@ -168,6 +168,7 @@ h1{font:700 30px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/fonts.css">
 <meta name="robots" content="noindex, nofollow">
+<style>a.badge{font-size:12px!important}a.badge img{width:18px;height:18px}</style>
 </head><body class="df-entry">
 <main class="card" id="card">
   <section class="form-side">
