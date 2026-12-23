@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/brand.css">
 <script src="js/coin.js"></script>
+<script>window.DF_SPLASH_LOGIN=1;</script>
 <script src="js/splash.js"></script>
 <script src="js/pwa.js" defer></script>
 <style>
@@ -161,6 +162,7 @@ h1{font:700 32px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
 <link rel="stylesheet" href="css/fonts.css">
 <meta name="robots" content="noindex, nofollow">
 <style>a.badge{font-size:12px!important}a.badge img{width:18px;height:18px}</style>
+<link rel="stylesheet" href="css/surface.css">
 </head><body class="df-entry">
 <main class="card" id="card">
   <section class="form-side">
@@ -258,4 +260,14 @@ $('forgot').addEventListener('click', async e => {
 });
 </script>
 
+<script>
+/* Login splash background + tagline, set by the Super Admin (Super Admin > Landing page). */
+(function () {
+  var C = window.DF_CONFIG; if (!C || !C.SUPABASE_URL || !window.dfSplashSet) return;
+  fetch(C.SUPABASE_URL + '/rest/v1/site_content?select=data&id=eq.1', { headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rows) { if (!rows) return; var d = (rows[0] && rows[0].data) || {}; dfSplashSet(d.loginSplashBg, d.loginSplashTag); })
+    .catch(function () {});
+})();
+</script>
 </body></html>
