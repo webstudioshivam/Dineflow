@@ -1,4 +1,4 @@
-/* CaffCrew 3D logo coin (pure CSS 3D, no libraries) + pointer tilt for [data-tilt]. */
+/* CaffCrew 3D logo coin (pure CSS 3D, no libraries). */
 (function () {
   function build(s) {
     s = s || 120; var t = Math.max(8, Math.round(s * 0.1)), n = Math.round(t / 1.3);
@@ -17,15 +17,6 @@
   window.DFCoin = { build: build };
   function init() {
     document.querySelectorAll('[data-coin]').forEach(function (h) { if (!h.firstChild) h.appendChild(build(+h.getAttribute('data-coin'))); });
-    if (!matchMedia('(hover:hover)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    document.querySelectorAll('[data-tilt]').forEach(function (el) {
-      el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect();
-        el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 8).toFixed(2) + 'deg');
-        el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 8).toFixed(2) + 'deg');
-      });
-      el.addEventListener('pointerleave', function () { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

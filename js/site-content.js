@@ -4,6 +4,7 @@
   var F = [];
   function add(group, key, label, sel, type) { F.push({ group: group, key: key, label: label, sel: sel, type: type || 'text' }); }
   function each(group, n, parts) { for (var i = 0; i < n; i++) parts.forEach(function (p) { add(group, p[0] + i, p[1] + ' ' + (i + 1), [p[2], i, p[3]]); }); }
+  add('Splash screen', 'splashBg', 'Background image (mobile 9:16)', null, 'splashImg'); add('Splash screen', 'splashTag', 'Tagline (black text)', null, 'splashText');
   add('Top section', 'kick', 'Small label', '.hero .kick'); add('Top section', 'h1', 'Main heading', '.hero h1'); add('Top section', 'lead', 'Description', '.hero .lead');
   add('Top section', 'cta1', 'Button 1', '.hero .cta a:not(.line)'); add('Top section', 'cta2', 'Button 2', '.hero .cta a.line');
   add('Images', 'img1', 'Devices image', 'img[alt^="CaffCrew on a laptop"]', 'image'); add('Images', 'img2', 'Waiter image', 'img[alt^="Waiter taking"]', 'image'); add('Images', 'img3', 'Cafe image', 'img[alt="CaffCrew cafe storefront"]', 'image');
@@ -30,6 +31,8 @@
   }
   function footerNode(doc) { var s = doc.querySelector('footer span'); return s && s.lastChild; }
   function read(doc, f) {
+    if (f.type === 'splashImg') return '';
+    if (f.type === 'splashText') return 'Scan. Order. Enjoy.';
     if (f.type === 'phone') return '917897383084';
     if (f.type === 'footer') { var t = footerNode(doc); return t ? t.textContent.replace(/^\s*CaffCrew\.\s*/, '').trim() : ''; }
     var el = find(doc, f); if (!el) return '';
@@ -37,6 +40,7 @@
   }
   function apply(doc, data) {
     F.forEach(function (f) {
+      if (f.type === 'splashImg' || f.type === 'splashText') return;   // applied by splash.js
       var v = data[f.key]; if (typeof v !== 'string' || !v.trim()) return;
       if (f.type === 'phone') {
         var d = v.replace(/\D/g, ''); if (d.length < 8) return;

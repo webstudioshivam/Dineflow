@@ -19,7 +19,7 @@
         groups[f.group].appendChild(el('label', { htmlFor: id, textContent: f.label }));
         var input = el(f.type === 'text' && value.length > 60 ? 'textarea' : 'input', { id: id, value: value, maxLength: 600 });
         input.dataset.key = f.key; groups[f.group].appendChild(input);
-        if (f.type === 'image') {
+        if (f.type === 'image' || f.type === 'splashImg') {
           var up = el('input', { type: 'file', accept: 'image/*' });
           up.onchange = async function () {
             if (!up.files[0]) return; say('Uploading…');

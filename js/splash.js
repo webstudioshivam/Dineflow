@@ -22,6 +22,7 @@
   '#dfsplash .dfc{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92%;text-align:center}' +
   '#dfsplash.pic .dfc{background:rgba(255,255,255,.9);padding:18px 22px;border-radius:20px}' +
   '#dfsplash .dft{font:400 18px/1.35 "Times New Roman",Times,serif;color:#065F46}' +
+  '#dfsplash.land .dft{color:#000;font:700 18px/1.4 Lato,sans-serif}' +
   '#dfsplash .dfw{display:flex;transform-style:preserve-3d;font:700 clamp(32px,10.5vw,68px)/1.2 "Times New Roman",Times,serif;transform:rotateX(10deg) rotateY(-12deg);filter:drop-shadow(0 18px 14px rgba(6,70,50,.28))}' +
   '#dfsplash.go .dfw{animation:dfsway 3.4s ease-in-out both}' +
   '@keyframes dfsway{from{transform:rotateX(16deg) rotateY(-22deg) scale(.92)}to{transform:rotateX(6deg) rotateY(8deg) scale(1)}}' +
@@ -58,6 +59,14 @@
     var key = 'df_splash_cfg_' + new URLSearchParams(location.search).get('r');
     try { paint(JSON.parse(localStorage.getItem(key))); } catch (e) {}
     window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; paint(c); try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) {} };
+  }
+  // Landing page: background and black tagline set by the Super Admin (cached for the next visit).
+  if (window.DF_SPLASH_LANDING) {
+    box.classList.add('land');
+    var tag = 'Scan. Order. Enjoy.';
+    var show = function (c) { paint({ url: c.url, text: c.text || tag }); };
+    try { show(JSON.parse(localStorage.getItem('df_splash_land')) || {}); } catch (e) { show({}); }
+    window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; show(c); try { localStorage.setItem('df_splash_land', JSON.stringify(c)); } catch (e) {} };
   }
   var done = false, started = false;
   function close() { if (done) return; done = true; try { sessionStorage.removeItem('df_splash_pending'); } catch (e) {} box.classList.add('out'); setTimeout(function () { box.remove(); st.remove(); }, 600); }
