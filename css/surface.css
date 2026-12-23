@@ -1,0 +1,27 @@
+/* Grey page, white cards, clear separation. Emerald theme and accent colours are unchanged. Loaded last on every page. */
+:root{--sf-page:#F3F4F3;--sf-card:#FFFFFF;--sf-line:#DCE1DE;--sf-ink:#141917;--sf-muted:#4A534F}
+html,html body:not(#_):not(#__):not(#___){background:var(--sf-page)!important}
+html body:not(#_):not(#__):not(#___){--bg:var(--sf-page);--line:var(--sf-line);--muted:var(--sf-muted);--mut2:var(--sf-muted)}
+/* headers */
+html body:not(#_):not(#__):not(#___) :is(.top,header.top,.gnav,.topbar){background:#fff!important;border-bottom:1px solid var(--sf-line)!important}
+/* cards */
+html body:not(#_):not(#__):not(#___):not(.df-entry) :is(.panel,.stat,.item,.o,.col,.qrcard,.pc,.r,.card,.billbox,.dish,.svc,.tile,.abt .big,.plan,.rc,.tmc,.cc,.faq,.demo,.mock){background:var(--sf-card)!important;border:1px solid var(--sf-line)!important;box-shadow:0 1px 3px rgba(20,25,23,.06)!important}
+html body:not(#_):not(#__):not(#___) .plan.best{border:2px solid #0E6B4E!important}
+html body:not(#_):not(#__):not(#___) .demo .st{background:var(--sf-page)!important}
+/* rows and fields inside cards */
+html body:not(#_):not(#__):not(#___) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-color:#C9D0CC}
+html body:not(#_):not(#__):not(#___):not(.df-entry) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:1px solid #C9D0CC!important;background:#fff!important}
+html body:not(#_):not(#__):not(#___) :is(.search input,.topbar .ic,.vegf,.cico i){border:1px solid var(--sf-line)!important;background:#fff!important}
+html body:not(#_):not(#__):not(#___) .otype{background:#E7EAE8!important}
+/* text */
+html body:not(#_):not(#__):not(#___) :is(h1,h2,h3,h4):not(.hero-d *):not(.brand *):not(.loy-sheet *):not(.df-entry *){color:var(--sf-ink)!important;-webkit-text-fill-color:var(--sf-ink)!important}
+/* floating buttons */
+.dffabs{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;flex-direction:column;gap:12px}
+html body .dffab{width:52px;height:52px;min-width:0;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(20,25,23,.22)}
+.dffab svg{width:26px;height:26px}
+html body .dffab-wa{background:#25D366;color:#fff}
+html body .dffab-install{background:#0E6B4E;color:#fff}
+.dftoast{position:fixed;left:16px;right:16px;bottom:150px;z-index:99;max-width:420px;margin:auto;padding:12px 16px;border-radius:12px;background:#141917;color:#fff;font:500 14px/1.45 system-ui,sans-serif;text-align:center}
+@media print{.dffabs,.dftoast{display:none!important}}
+/* login / register card: keep its emerald panel, only separate it from the page */
+html body.df-entry main.card{border:1px solid var(--sf-line)!important}
