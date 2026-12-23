@@ -1,11 +1,11 @@
-:root{--bg:#FFFFFF;--head:#FFFFFF;--foot:#1C1C1C;--card:#FFFFFF;--soft:#F4F5F7;--line:#ECEEF2;--text:#1C1C1C;--muted:#696F7D;--accent:#1553D6;--accent2:#2F7BFF;--accent-t:#0F43AE;--err:#C0392B;--ok:#1F7A3F}
+:root{--bg:#FFFFFF;--head:#FFFFFF;--foot:#1C1C1C;--card:#FFFFFF;--soft:#F4F5F7;--line:#ECEEF2;--text:#1C1C1C;--muted:#696F7D;--accent:#0F835C;--accent2:#13A977;--accent-t:#0E805A;--err:#C0392B;--ok:#1F7A3F}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh}
 a{color:var(--accent-t);text-decoration:none}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;text-align:center;margin-bottom:6px;color:var(--text);display:block}
 .logo span{color:var(--accent-t)}
-.top .logo span{color:#1553D6}
-.center{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(500px 260px at 50% 0,rgba(21,83,214,.15),transparent)}
+.top .logo span{color:#0F835C}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(500px 260px at 50% 0,rgba(15,131,92,.15),transparent)}
 .box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
 .box h1{font-size:22px;text-align:center;margin-bottom:4px}
 .box .sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:22px}
@@ -62,6 +62,6 @@ select,textarea{width:100%;background:var(--card);border:1px solid var(--line);c
 
 /* header: small icon logout */
 .outb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #ECEEF2;background:#fff;color:#1C1C1C;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 10px #0000000f;transition:background .2s,color .2s,border-color .2s}
-.outb:hover{background:#EAF2FF;color:var(--accent);border-color:var(--accent)}
+.outb:hover{background:#ECFDF7;color:var(--accent);border-color:var(--accent)}
 .top .outb{margin-left:0}
 .top{gap:10px}

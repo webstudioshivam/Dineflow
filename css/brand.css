@@ -2,7 +2,7 @@
 :root{--df-display:"Lexend",ui-sans-serif,system-ui,sans-serif;--df-body:"Lexend",ui-sans-serif,system-ui,sans-serif}
 /* header logo */
 .logo{display:inline-flex;align-items:center;gap:10px}
-.logo .lg,.mlogo .lg{width:36px;height:36px;border-radius:50%;flex:none;box-shadow:0 2px 12px rgba(21,83,214,.28);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.logo .lg,.mlogo .lg{width:36px;height:36px;border-radius:50%;flex:none;box-shadow:0 2px 12px rgba(15,131,92,.28);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
 .logo:hover .lg{transform:perspective(200px) rotateY(360deg)}
 .brand .logo{align-self:flex-start}
 .brand .logo .lg{width:44px;height:44px}
@@ -16,10 +16,10 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .df-app h1,.df-app h2,.df-app h3,.df-app .stat b,.df-app .logo{font-family:var(--df-display);letter-spacing:-.025em}
 .df-app .logo{font-weight:800;font-size:23px;letter-spacing:-.04em}
 .df-app .stat b{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.03em}
-.df-app .top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);gap:10px}
+.df-app .top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);gap:10px}
 .df-app .nav a{transition:background .2s,color .2s}
 .df-app .stat,.df-app .panel{transition:transform .3s cubic-bezier(.2,.9,.3,1.2),border-color .2s}
-.df-app .stat:hover{transform:perspective(700px) rotateX(3deg) translateY(-3px);border-color:#BBD6FF}
+.df-app .stat:hover{transform:perspective(700px) rotateX(3deg) translateY(-3px);border-color:#C2F8E6}
 .df-home h1{font-weight:800;letter-spacing:-.045em;line-height:.98}
 .df-home .hero h1{font-size:clamp(42px,6.8vw,84px)}
 .df-home h2{font-weight:800;letter-spacing:-.035em}
@@ -31,13 +31,13 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .coin .f,.coin .b{background:#fbf6ee center/cover no-repeat;backface-visibility:hidden;overflow:hidden}
 .coin .f{transform:translateZ(calc(var(--t)/2 + .5px))}
 .coin .b{transform:rotateY(180deg) translateZ(calc(var(--t)/2 + .5px))}
-.coin .f::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:dfsheen 4s ease-in-out 1.8s infinite}
+.coin .f::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;}
 @keyframes dfsheen{0%{background-position:130% 0}45%,100%{background-position:-60% 0}}
 .hcoin{position:absolute;left:-14px;top:64px;z-index:3;perspective:700px;transform:translateZ(120px)}
-.hcoin .coin{animation:dfhero 6s ease-in-out infinite alternate;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.hcoin .coin{filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
 @keyframes dfhero{from{transform:translateY(-6px) rotateX(-6deg) rotateY(-28deg)}to{transform:translateY(8px) rotateX(5deg) rotateY(28deg)}}
 .bcoin{position:absolute;right:52px;bottom:34px;perspective:800px;z-index:1}
-.bcoin .coin{animation:dfhero 6s ease-in-out infinite alternate;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.bcoin .coin{filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
 @media(max-width:920px){.hcoin{display:none}}
 @media(max-width:860px){.bcoin{display:none}}
 /* install */
@@ -49,7 +49,7 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 @media(prefers-reduced-motion:reduce){.coin,.coin *,.logo .lg{animation:none!important;transition:none!important}}
 .lt{font-style:normal}
 
-.tag{font-size:12px;border-radius:99px;padding:1px 9px;background:#DDF0D9;color:var(--ok,#1F7A3F);white-space:nowrap}.tag.u{background:#DCE8FF;color:#0F43AE}
+.tag{font-size:12px;border-radius:99px;padding:1px 9px;background:#DDF0D9;color:var(--ok,#1F7A3F);white-space:nowrap}.tag.u{background:#E0FCF2;color:#0E805A}
 .df-order header .rlg{float:left;width:34px;height:34px;border-radius:50%;object-fit:cover;margin:2px 10px 0 0}
 .df-order .help{flex-wrap:wrap}.df-order .help button{flex:1 1 22%;padding:12px 2px;font-size:13px}
 @media(max-width:560px){.df-app .grid{grid-template-columns:repeat(2,1fr);gap:10px}.df-app .stat{padding:14px}.df-app .stat b{font-size:24px}}
@@ -60,3 +60,10 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .mo-aurora{display:none!important}
 .df-app .top,.df-home nav{border-bottom:1px solid #ECEEF2;box-shadow:0 2px 10px #0000000a}
 .df-app .panel,.df-app .stat,.df-entry .box{box-shadow:0 2px 14px #0000000d}
+
+.o.new{box-shadow:0 0 0 2px #0E7A55}
+
+/* compact CaffCrew header */
+html body .logo,html body[class] .logo,html body .mlogo{font-size:18px!important;gap:8px}
+html body .logo .lg,html body .mlogo .lg,html body[class] .logo .lg{width:28px!important;height:28px!important}
+html body .badge img{width:18px;height:18px}

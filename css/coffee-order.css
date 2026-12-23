@@ -11,8 +11,8 @@ html{background:#FFFFFF}
 body.df-order.co-on{
   --bg:#fbf5ec;--card:#fffaf3;--line:#eadbc8;--text:#0B251D;--muted:#237A5D;
   --accent:#229770;--accent-t:#147555;
-  --glass:linear-gradient(135deg,rgba(255,250,243,.97),rgba(244,229,210,.93));
-  --rim:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(25,98,74,.1);
+  --glass:linear-gradient(135deg,rgba(255,250,243,.97),rgba(244,229,210,.97));
+  --rim:0 0 0 0 transparent;
   --neu:0 14px 28px -14px rgba(0,0,0,.55);
   background:transparent;color:var(--text)}
 
@@ -38,9 +38,9 @@ body.df-order.co-on{
 /* desktop only: slow drifting glows + ring spin */
 @media(min-width:701px){
   .co-grain{opacity:.16;mix-blend-mode:overlay}
-  .co-glow.g1{animation:coDrift 28s ease-in-out infinite alternate}
-  .co-ring.r1{animation:coSpin 140s linear infinite}
-  .co-ring.r2{animation:coSpin 180s linear infinite reverse}
+  .co-glow.g1{}
+  .co-ring.r1{}
+  .co-ring.r2{}
 }
 @keyframes coDrift{to{transform:translate(-6vmax,6vmax) scale(1.1)}}
 @keyframes coSpin{to{transform:rotate(360deg)}}
@@ -58,14 +58,14 @@ body.df-order.co-on .brandrow .lg{border:2px solid rgba(255,236,210,.6);box-shad
 body.df-order.co-on header .tag{background:#f1e2cf;color:#0F4A36}
 
 /* ---------- top bar: search, language, cart, menu ---------- */
-body.df-order.co-on .topbar::before{background:linear-gradient(180deg,rgba(6,19,15,.96),rgba(6,19,15,.86));-webkit-backdrop-filter:none;backdrop-filter:none}
+body.df-order.co-on .topbar::before{background:linear-gradient(180deg,rgba(6,19,15,.96),rgba(6,19,15,.86));}
 body.df-order.co-on .search input,body.df-order.co-on .ic{background:var(--glass);color:var(--text);border:1px solid rgba(255,236,210,.65);
-  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--rim),0 8px 18px -8px rgba(0,0,0,.6)}
+  box-shadow:var(--rim),0 8px 18px -8px rgba(0,0,0,.6)}
 body.df-order.co-on .search input::placeholder{color:#2A906E}
 body.df-order.co-on .ic b{background:var(--accent);color:#fff}
 
 /* dine in / take away */
-body.df-order.co-on .otype{background:rgba(5,18,14,.5);border:1px solid rgba(255,236,210,.18);box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+body.df-order.co-on .otype{background:rgba(5,18,14,.5);border:1px solid rgba(255,236,210,.18);box-shadow:0 0 0 0 transparent}
 body.df-order.co-on .otype button{color:var(--co-on2)}
 body.df-order.co-on .otype button.on{background:var(--glass);color:var(--accent-t);box-shadow:var(--rim),0 5px 12px -4px rgba(0,0,0,.5)}
 
@@ -75,16 +75,16 @@ body.df-order.co-on .hero-d small{color:var(--muted)}
 body.df-order.co-on .hero-d h2{color:var(--text)}
 body.df-order.co-on .hero-d em{color:var(--accent-t)}
 body.df-order.co-on .hero-d button,body.df-order.co-on .onow{background:linear-gradient(180deg,#1ED296,#229770);color:#fff}
-body.df-order.co-on .fr .onow{background:rgba(7,25,19,.8);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+body.df-order.co-on .fr .onow{background:rgba(7,25,19,.8);color:#fff}
 body.df-order.co-on .fr{box-shadow:0 14px 22px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,236,210,.35)}
 body.df-order.co-on .dots i{background:rgba(255,236,210,.35)}
 body.df-order.co-on .dots i.on{background:#29E1A3}
 
 /* categories bar */
-body.df-order.co-on .chips{background:linear-gradient(180deg,rgba(6,19,15,.92),rgba(6,19,15,.8));-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid rgba(255,236,210,.16)}
+body.df-order.co-on .chips{background:linear-gradient(180deg,rgba(6,19,15,.92),rgba(6,19,15,.8));border-bottom:1px solid rgba(255,236,210,.16)}
 body.df-order.co-on .cico{color:var(--co-on2)}
 body.df-order.co-on .cico.on{color:#fff;border-color:#29E1A3}
-body.df-order.co-on .cico i{background:linear-gradient(145deg,#fffaf3,#ecd9c0);box-shadow:4px 6px 12px -3px rgba(0,0,0,.6),-2px -2px 6px rgba(255,236,210,.15)}
+body.df-order.co-on .cico i{background:linear-gradient(145deg,#fffaf3,#ecd9c0);box-shadow:4px 6px 12px -3px rgba(0,0,0,.6)}
 body.df-order.co-on .cico.on i{box-shadow:0 12px 18px -6px rgba(41,225,163,.7)}
 
 /* veg filter */
@@ -105,7 +105,7 @@ body.df-order.co-on .dish.focus{box-shadow:0 0 0 1px rgba(255,236,210,.55),var(-
 body.df-order.co-on .dish .al,body.df-order.co-on .sec button{-webkit-text-fill-color:currentColor}
 body.df-order.co-on .dish .al{color:var(--accent-t)}
 body.df-order.co-on .add{background:var(--glass);color:var(--accent-t);border:1px solid var(--accent);box-shadow:var(--rim),0 5px 10px -5px rgba(0,0,0,.5)}
-body.df-order.co-on .qty,body.df-order.co-on .btn:not(.ghost){background:linear-gradient(180deg,#1ED296,#229770);color:#fff;box-shadow:0 10px 22px -10px rgba(11,96,68,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+body.df-order.co-on .qty,body.df-order.co-on .btn:not(.ghost){background:linear-gradient(180deg,#1ED296,#229770);color:#fff;box-shadow:0 10px 22px -10px rgba(11,96,68,.8)}
 body.df-order.co-on .qty button{color:#fff}
 body.df-order.co-on .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 body.df-order.co-on #app .btn.ghost{background:rgba(5,18,14,.4);color:var(--co-on);border-color:rgba(255,236,210,.45)}
@@ -121,19 +121,19 @@ body.df-order.co-on .st.on{color:#fff}
 
 /* cart / detail sheets, drawer, toast: cream glass, no backdrop blur */
 body.df-order.co-on .sheet{background:rgba(4,12,9,.76)}
-body.df-order.co-on .sheet .in,body.df-order.co-on .sheet:not(.pd) .in{background:linear-gradient(160deg,#fffaf3,#f3e4cf);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -14px 34px -8px rgba(0,0,0,.6)}
+body.df-order.co-on .sheet .in,body.df-order.co-on .sheet:not(.pd) .in{background:linear-gradient(160deg,#fffaf3,#f3e4cf);box-shadow:0 -14px 34px -8px rgba(0,0,0,.6)}
 body.df-order.co-on .sheet.pd .in{background:#f3e6d4}
 body.df-order.co-on .pbox,body.df-order.co-on .pfoot,body.df-order.co-on .opts button{background:#fffaf3}
 body.df-order.co-on .opts button.on{background:rgba(34,151,112,.13);border-color:var(--accent);color:var(--accent-t)}
 body.df-order.co-on .step{background:rgba(34,151,112,.1);border-color:var(--accent)}
 body.df-order.co-on .step button{color:var(--accent)}
 body.df-order.co-on .px{background:#0B251D}
-body.df-order.co-on .drawer{background:linear-gradient(160deg,#fffaf3,#f3e4cf);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.df-order.co-on .drawer{background:linear-gradient(160deg,#fffaf3,#f3e4cf);}
 body.df-order.co-on .drawer .nv.on{background:rgba(34,151,112,.14);color:var(--accent-t)}
 body.df-order.co-on .drawer .x{background:#efe0cc}
 body.df-order.co-on .toast{background:#fffaf3;color:#0B251D;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(34,151,112,.4)}
 @media(min-width:921px){
-  body.df-order.co-on .sheet{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  body.df-order.co-on .sheet{}
 }
 
 /* confetti pieces: brown/caramel/gold instead of blue */
@@ -146,7 +146,7 @@ body>i.cf:nth-of-type(5n+4){background:#147555!important}
 body.df-order.co-on .cl{animation:none}
 body.df-order.co-on .wrap.enter .cat,body.df-order.co-on .wrap.enter .dish{animation:none}
 body.df-order.co-on .co-r:not(.co-in){opacity:0}
-body.df-order.co-on .co-in{animation:var(--a,coUp) var(--t,.7s) var(--e,var(--co-ease)) var(--d,0ms) both!important}
+body.df-order.co-on .co-in{}
 @keyframes coUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes coCard{from{opacity:0;transform:translateY(32px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes coPop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:none}}
