@@ -4,7 +4,8 @@
   var F = [];
   function add(group, key, label, sel, type) { F.push({ group: group, key: key, label: label, sel: sel, type: type || 'text' }); }
   function each(group, n, parts) { for (var i = 0; i < n; i++) parts.forEach(function (p) { add(group, p[0] + i, p[1] + ' ' + (i + 1), [p[2], i, p[3]]); }); }
-  add('Splash screen', 'splashBg', 'Background image (mobile 9:16)', null, 'splashImg'); add('Splash screen', 'splashTag', 'Tagline (black text)', null, 'splashText');
+  add('Landing page splash', 'splashBg', 'Background image (mobile 9:16)', null, 'splashImg'); add('Landing page splash', 'splashTag', 'Tagline (black text)', null, 'splashText');
+  add('Login page splash', 'loginSplashBg', 'Background image (mobile 9:16)', null, 'splashImg'); add('Login page splash', 'loginSplashTag', 'Tagline (black text)', null, 'splashText');
   add('Top section', 'kick', 'Small label', '.hero .kick'); add('Top section', 'h1', 'Main heading', '.hero h1'); add('Top section', 'lead', 'Description', '.hero .lead');
   add('Top section', 'cta1', 'Button 1', '.hero .cta a:not(.line)'); add('Top section', 'cta2', 'Button 2', '.hero .cta a.line');
   add('Images', 'img1', 'Devices image', 'img[alt^="CaffCrew on a laptop"]', 'image'); add('Images', 'img2', 'Waiter image', 'img[alt^="Waiter taking"]', 'image'); add('Images', 'img3', 'Cafe image', 'img[alt="CaffCrew cafe storefront"]', 'image');

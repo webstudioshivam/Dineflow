@@ -60,13 +60,14 @@
     try { paint(JSON.parse(localStorage.getItem(key))); } catch (e) {}
     window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; paint(c); try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) {} };
   }
-  // Landing page: background and black tagline set by the Super Admin (cached for the next visit).
-  if (window.DF_SPLASH_LANDING) {
+  // Landing and login pages: background and black tagline set by the Super Admin (cached for the next visit).
+  var kind = window.DF_SPLASH_LANDING ? 'land' : window.DF_SPLASH_LOGIN ? 'login' : '';
+  if (kind) {
     box.classList.add('land');
     var tag = 'Scan. Order. Enjoy.';
     var show = function (c) { paint({ url: c.url, text: c.text || tag }); };
-    try { show(JSON.parse(localStorage.getItem('df_splash_land')) || {}); } catch (e) { show({}); }
-    window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; show(c); try { localStorage.setItem('df_splash_land', JSON.stringify(c)); } catch (e) {} };
+    try { show(JSON.parse(localStorage.getItem('df_splash_' + kind)) || {}); } catch (e) { show({}); }
+    window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; show(c); try { localStorage.setItem('df_splash_' + kind, JSON.stringify(c)); } catch (e) {} };
   }
   var done = false, started = false;
   function close() { if (done) return; done = true; try { sessionStorage.removeItem('df_splash_pending'); } catch (e) {} box.classList.add('out'); setTimeout(function () { box.remove(); st.remove(); }, 600); }
