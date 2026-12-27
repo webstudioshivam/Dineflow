@@ -34,6 +34,7 @@
   '#dfsplash.go .dfl b{animation:dffill 1.2s ease-in-out both;animation-delay:calc(.9s + var(--i)*110ms)}' +
   '@keyframes dffill{from{background-position:0 0}to{background-position:0 100%}}' +
   '#dfsplash.rm *{animation:none!important;opacity:1!important}#dfsplash.rm .dfl b{background-position:0 100%}';
+  css += '@media(min-aspect-ratio:1/1){#dfsplash .dfbg{background-size:contain}}';   // desktop: show the whole 9:16 image
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var box = document.createElement('div'); box.id = 'dfsplash'; if (rm) box.className = 'rm'; box.setAttribute('role', 'presentation');
   var word = document.createElement('div'); word.className = 'dfw'; word.setAttribute('aria-label', 'CaffCrew');
@@ -67,11 +68,20 @@
     var tag = 'Scan. Order. Enjoy.';
     var show = function (c) { paint({ url: c.url, text: c.text || tag }); };
     try { show(JSON.parse(localStorage.getItem('df_splash_' + kind)) || {}); } catch (e) { show({}); }
-    window.dfSplashSet = function (url, text) { var c = { url: url, text: text }; show(c); try { localStorage.setItem('df_splash_' + kind, JSON.stringify(c)); } catch (e) {} };
+    window.dfSplashSet = function (url, text) {
+      var c = { url: url, text: text };
+      try { localStorage.setItem('df_splash_' + kind, JSON.stringify(c)); } catch (e) {}
+      function ready() { show(c); go(); }
+      if (!/^https:\/\//.test(url || '')) return ready();
+      var img = new Image(); img.onload = img.onerror = ready; img.src = url;   // start only once the picture is downloaded
+    };
   }
   var done = false, started = false;
   function close() { if (done) return; done = true; try { sessionStorage.removeItem('df_splash_pending'); } catch (e) {} box.classList.add('out'); setTimeout(function () { box.remove(); st.remove(); }, 600); }
   box.addEventListener('click', close);
   function go() { if (started) return; started = true; box.classList.add('go'); setTimeout(close, rm ? 1800 : 3400); }
-  setTimeout(go, 30);
+  // First visit on a device: nothing cached yet, so wait (max 5s) for the background to arrive.
+  var cached = true;
+  if (kind) { try { cached = !!localStorage.getItem('df_splash_' + kind); } catch (e) {} }
+  setTimeout(go, cached ? 30 : 5000);
 })();
