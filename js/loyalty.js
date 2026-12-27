@@ -204,6 +204,7 @@
       (hasOrder ? '' : '<div class="loy-note">' + esc(tt('loy_needorder')) + '</div>') +
       '<div class="loy-msg err" id="loyErr" role="alert">' + esc(S.err) + '</div>' +
       '<button type="button" class="loy-btn" id="loyGo" data-loy="join" style="margin-top:12px" disabled>' + esc(tt('loy_followed')) + '</button>' +
+      '<div class="loy-note"><a href="privacy.html" target="_blank" rel="noopener">Privacy Notice &amp; withdraw consent</a></div>' +
       '<div class="loy-note">' + esc(tt('loy_verify_note')) + '</div>' + termsHtml() +
       '<button type="button" class="loy-link" data-loy="recoverview">' + esc(tt('loy_recover_link')) + '</button>' +
       (S.mode === 'popup' ? '<button type="button" class="loy-link" data-loy="close" style="text-decoration:none;color:var(--muted)">' + esc(tt('loy_notnow')) + '</button>' : '');
