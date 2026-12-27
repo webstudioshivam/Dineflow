@@ -9,7 +9,8 @@
 .band p{color:rgba(11,91,62,1)!important}
 :root{--ink2:rgba(11,91,62,1)!important}
 .stars{color:rgba(15,123,83,1)!important}
-.coin .f, .coin .b{background:center center / cover no-repeat rgba(255,255,255,1)!important}
+.coin .f, .coin .b{background-color:rgba(255,255,255,1)!important}
+.hcoin .coin .f, .hcoin .coin .b{background-image:url(../icons/logo-96.png)!important}
 .dfinstall{color:rgba(11,91,62,1)!important}
 .tag.u{color:rgba(15,123,83,1)!important}
 .df-entry .box h1, .df-entry .brand h2{text-shadow:rgba(255, 255, 255, 0.95) 1px 1px 0px, rgba(0, 0, 0, 0.7) 2px 2px 0px, rgba(0, 0, 0, 0.4) 3px 4px 0px, rgba(15,118,80,0.18) 4px 7px 10px!important}
