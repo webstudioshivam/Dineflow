@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy Notice | CaffCrew</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:auto;padding:24px;color:#1c1c1c;background:#fff}h1,h2{color:#0F835C;line-height:1.3}select,input,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc}button{background:#0F835C;color:#fff}</style></head><body>
+<h1>Privacy Notice</h1><p>CaffCrew provides QR ordering and restaurant management software.</p>
+<h2>What we collect and why</h2><ul>
+<li><b>Cafe owners and staff:</b> email, password (handled by our authentication provider), cafe name, phone, UPI ID, staff role and duty status, to run your account.</li>
+<li><b>Guests:</b> order details, table, notes and reviews, to serve your order.</li>
+<li><b>Loyalty (optional):</b> Instagram username and, if you give it, WhatsApp number, to run rewards. WhatsApp messages only with your consent.</li></ul>
+<p>Your browser also stores preferences and recent order IDs on your device.</p>
+<h2>Who processes it</h2><p>The cafe you order from sees your order and loyalty details. We use Supabase (database and sign-in), and load files from Google Fonts and jsDelivr. These providers may process data outside India. We do not sell personal data.</p>
+<h2>How long</h2><p>We keep data while the account or loyalty membership is active, or longer only where the law requires it. You may ask us to delete it. Some records are kept for at least one year, as required by law, before erasure.</p>
+<h2>Your choices</h2><p>You can ask to see, correct or delete your data, withdraw consent (including WhatsApp messages), nominate someone to act for you, or raise a complaint. We aim to reply within 30 days. If unresolved, you may approach the Data Protection Board of India once its complaint process applies.</p>
+<h2 id="request">Send a request</h2>
+<form id="r"><select id="t"><option>Delete my data</option><option>Stop WhatsApp messages / withdraw consent</option><option>Show my data</option><option>Correct my data</option><option>Complaint</option></select>
+<input id="c" required maxlength="80" placeholder="Cafe name"><input id="w" required maxlength="80" placeholder="Your email, phone or Instagram used with us"><button>Send on WhatsApp</button></form>
+<p>Contact: WhatsApp +91 7897383084</p><p>Last updated: 27 December 2026</p>
+<script>document.getElementById('r').onsubmit=function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value};location.href='https://wa.me/917897383084?text='+encodeURIComponent('Privacy request: '+v('t')+'\nCafe: '+v('c')+'\nMy ID: '+v('w'))};</script></body></html>

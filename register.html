@@ -204,6 +204,7 @@ h1{font:700 30px/1.1 var(--display,"Playfair Display","Noto Serif",Georgia,serif
       <div class="hint" data-i18n="a_pw8">At least 8 characters</div>
       <button class="btn" id="btn"><span data-i18n="a_create">Create account</span></button>
       <div class="msg" id="msg" role="alert"></div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px"><input type="checkbox" required style="width:auto;margin-top:3px"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener" style="text-decoration:underline">Privacy Notice</a> and agree to my data being used to run my account.</span></label>
     </form>
     <p class="alt">
       <span><span data-i18n="a_already">Already registered?</span> <a href="login.html" id="log" data-i18n="a_login">Log in</a></span>
@@ -274,7 +275,7 @@ $('pw').addEventListener('input', e => {
 });
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); busy(true); say('');
-  const { data, error } = await dfClient.auth.signUp({ email: $('email').value.trim(), password: $('pw').value });
+  const { data, error } = await dfClient.auth.signUp({ email: $('email').value.trim(), password: $('pw').value, options: { data: { privacy_accepted_at: new Date().toISOString(), privacy_version: '2026-12-27' } } });
   if (error) { say(error.message, 'err'); busy(false); return; }
   // Restaurant is created on first dashboard load (works even if email confirmation is on)
   localStorage.setItem('df_pending', JSON.stringify({ name: $('rname').value.trim(), slug: $('slug').value }));
