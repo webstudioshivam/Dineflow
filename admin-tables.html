@@ -267,7 +267,7 @@ function person(c) {                      // drawn in a 300 x 440 box, centred o
   if (c.gamcha) s += `<path d="M96 246 Q150 300 214 252" fill="none" stroke="${OUT}" stroke-width="26" stroke-linecap="round"/><path d="M96 246 Q150 300 214 252" fill="none" stroke="${c.gamcha}" stroke-width="20" stroke-linecap="round" stroke-dasharray="10 6"/>`;
   if (c.bow) s += `<path d="M150 256 L118 240 L118 272 Z M150 256 L182 240 L182 272 Z" fill="${c.bow}" ${o}/><circle cx="150" cy="256" r="8" fill="${c.bow}" ${o}/>`;
   s += arm('M74 276 Q30 300 40 236', 40, 222);                       // waving arm
-  s += arm('M226 276 Q262 300 250 322', 250, 336);                   // arm holding the board
+  s += arm('M226 276 Q268 326 240 370', 236, 382);                   // arm holding the board
   // ears + face
   s += `<circle cx="72" cy="140" r="15" fill="${c.skin}" ${o}/><circle cx="228" cy="140" r="15" fill="${c.skin}" ${o}/>`;
   if (c.style === 'pony') s += `<path d="M84 96 Q40 70 34 130 Q34 168 70 158 Z" fill="${c.hair}" ${o}/><circle cx="78" cy="104" r="7" fill="#F4A300" ${o}/>`;
@@ -323,7 +323,7 @@ function cardSVG(t, idx) {
 <image x="372" y="276" width="168" height="168" href="${qr}" xlink:href="${qr}"/>
 <rect x="378" y="456" width="156" height="28" rx="14" fill="${th.dark}"/>
 <text x="456" y="${470 + fsB * 0.36}" text-anchor="middle" font-size="${fsB}" font-weight="700" fill="#fff" letter-spacing="1">${esc(tbl)}</text>
-<g transform="translate(90,50) scale(1.1)"><circle cx="250" cy="336" r="19" fill="${c.skin}" stroke="${OUT}" stroke-width="3"/></g>
+<g transform="translate(90,50) scale(1.1)"><circle cx="236" cy="382" r="19" fill="${c.skin}" stroke="${OUT}" stroke-width="3"/></g>
 <rect x="${cx - w1 / 2}" y="40" width="${w1}" height="40" rx="20" fill="#fff"/>
 <rect x="${cx - 17}" y="72" width="34" height="28" fill="#fff"/>
 <rect x="${cx - w2 / 2}" y="90" width="${w2}" height="36" rx="18" fill="#fff"/>
